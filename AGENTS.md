@@ -197,7 +197,7 @@ project-root/
 - 스킬은 필요한 작업에서만 읽고 사용한다. 목록에 적혔다고 설치·활성화된 것으로 간주하지 않는다.
 - 설치 전 `SKILL.md`·제공자·라이선스·필요 도구를 확인한다. 프로젝트 구조·권한·SDK와 맞지 않는 지시는 적용하지 않는다.
 - 스킬의 예제 의존성을 자동 채택하지 않는다. 배포 앱에 테스트 제어 인터페이스를 상시 활성화하지 않는다.
-- 도구가 없으면 미실행 항목을 기록한다. 스킬 설치는 별도 작업이며 이번에는 설치하지 않는다.
+- 도구가 없으면 미실행 항목을 기록한다. 새 스킬 설치 여부와 경로를 확인해 기록한다.
 
 ### 5.2 새로 탐색한 후보
 
@@ -222,6 +222,7 @@ project-root/
 | `openai-docs` | [OpenAI Skills](https://github.com/openai/skills/tree/main/skills/.curated/openai-docs) | Codex 규칙·스킬·설정의 공식 문서 확인 |
 | `skill-installer` | [OpenAI Skills](https://github.com/openai/skills/tree/main/skills/.system/skill-installer) | 채택한 스킬을 저장소나 제공 목록에서 설치 |
 | `skill-creator` | [OpenAI Skills](https://github.com/openai/skills/tree/main/skills/.system/skill-creator) | 향후 반복 작업용 프로젝트 스킬 작성·개선 |
+| `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) | 기존 코드·표준 기능을 먼저 활용해 필요한 최소 구현을 선택. 검증·권한·접근성은 유지 |
 
 ## 6. 훅과 완료 검사
 
