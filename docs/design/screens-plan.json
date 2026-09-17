@@ -1,0 +1,261 @@
+[
+  {
+    "key": "login",
+    "title": "가까이에서,\n함께하는 곁",
+    "subtitle": "수술·입원 동행 서비스",
+    "role": "시연",
+    "nav": "none"
+  },
+  {
+    "key": "patient",
+    "title": "하늘 님, 안녕하세요",
+    "subtitle": "9월 10일 목요일 · 오늘의 일정",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "surgery",
+    "title": "수술 과정",
+    "subtitle": "지금은 수술 전 대기 중이에요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "guidance",
+    "title": "오늘의 안내",
+    "subtitle": "지금 필요한 준비를 확인해요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "share",
+    "title": "보호자 공유",
+    "subtitle": "공유할 정보는 내가 선택해요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "shareSaved",
+    "title": "공유 설정을 저장했어요",
+    "subtitle": "허용한 정보만 보호자가 볼 수 있어요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "revokeConfirm",
+    "title": "공유를 중단할까요?",
+    "subtitle": "중단하면 보호자는 내 정보를 볼 수 없어요",
+    "role": "환자",
+    "nav": "none"
+  },
+  {
+    "key": "shareRevoked",
+    "title": "공유가 중단되었어요",
+    "subtitle": "지금부터 보호자에게 정보를 제공하지 않아요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "invite",
+    "title": "보호자 연결",
+    "subtitle": "환자에게 받은 초대코드를 확인해요",
+    "role": "보호자",
+    "nav": "none"
+  },
+  {
+    "key": "connection",
+    "title": "공유 내용을 확인해 주세요",
+    "subtitle": "연결 대상과 허용 기간을 확인해요",
+    "role": "보호자",
+    "nav": "none"
+  },
+  {
+    "key": "guardian",
+    "title": "기다림에도, 곁이 함께해요",
+    "subtitle": "김하늘 님이 허용한 정보예요",
+    "role": "보호자",
+    "nav": "guardian"
+  },
+  {
+    "key": "location",
+    "title": "보호자 대기장소",
+    "subtitle": "안내된 장소에서 편하게 기다려 주세요",
+    "role": "시설 안내",
+    "nav": "none"
+  },
+  {
+    "key": "public",
+    "title": "수술센터 운영 현황",
+    "subtitle": "시설 운영 정보 · 오늘 오후 2:20 기준",
+    "role": "시설 안내",
+    "nav": "none"
+  },
+  {
+    "key": "nurse",
+    "title": "담당 환자",
+    "subtitle": "간호사 이다온 · 가상 담당 1명",
+    "role": "간호사",
+    "nav": "nurse"
+  },
+  {
+    "key": "nurseStatus",
+    "title": "진행 상태 변경",
+    "subtitle": "김하늘 · 준비·이동 상태",
+    "role": "간호사",
+    "nav": "nurse"
+  },
+  {
+    "key": "nurseDelay",
+    "title": "지연 안내 등록",
+    "subtitle": "김하늘 · 기승인 안내문 선택",
+    "role": "간호사",
+    "nav": "nurse"
+  },
+  {
+    "key": "nurseSaved",
+    "title": "변경 내용을 반영했어요",
+    "subtitle": "환자와 보호자가 허용 범위에서 확인해요",
+    "role": "간호사",
+    "nav": "nurse"
+  },
+  {
+    "key": "doctor",
+    "title": "담당 환자",
+    "subtitle": "의사 박지온 · 가상 담당 1명",
+    "role": "의사",
+    "nav": "doctor"
+  },
+  {
+    "key": "doctorSchedule",
+    "title": "예상시간 변경",
+    "subtitle": "김하늘 · 수술·회진 일정",
+    "role": "의사",
+    "nav": "doctor"
+  },
+  {
+    "key": "doctorApproval",
+    "title": "공개 문구 승인",
+    "subtitle": "환자용과 보호자용 문구를 각각 확인해요",
+    "role": "의사",
+    "nav": "doctor"
+  },
+  {
+    "key": "doctorSaved",
+    "title": "변경 내용을 반영했어요",
+    "subtitle": "일정 변경 알림이 등록되었어요",
+    "role": "의사",
+    "nav": "doctor"
+  },
+  {
+    "key": "patientDelay",
+    "title": "입실 예상시간이 바뀌었어요",
+    "subtitle": "9월 10일 목요일 · 오후 2:30 갱신",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "guardianDelay",
+    "title": "입실 예상시간이 바뀌었어요",
+    "subtitle": "김하늘 님이 허용한 정보예요",
+    "role": "보호자",
+    "nav": "guardian"
+  },
+  {
+    "key": "patientAlerts",
+    "title": "알림",
+    "subtitle": "내 일정에 생긴 변화를 확인해요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "guardianAlerts",
+    "title": "알림",
+    "subtitle": "공유받은 일정의 변화를 확인해요",
+    "role": "보호자",
+    "nav": "guardian"
+  },
+  {
+    "key": "recovery",
+    "title": "회복실에서 관찰 중이에요",
+    "subtitle": "다음 단계는 병실 복귀예요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "ward",
+    "title": "병실로 돌아왔어요",
+    "subtitle": "수술 후 이동이 완료되었어요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "guardianRevoked",
+    "title": "공유가 종료되었어요",
+    "subtitle": "현재 조회할 수 있는 환자 정보가 없어요",
+    "role": "보호자",
+    "nav": "none"
+  },
+  {
+    "key": "stale",
+    "title": "최신 정보 확인 중",
+    "subtitle": "예상시간을 다시 확인하고 있어요",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "error",
+    "title": "정보를 불러오지 못했어요",
+    "subtitle": "연결 상태를 확인한 후 다시 시도해 주세요",
+    "role": "환자",
+    "nav": "none"
+  },
+  {
+    "key": "empty",
+    "title": "새로운 알림이 없어요",
+    "subtitle": "일정이 변경되면 이곳에서 알려드릴게요",
+    "role": "간호사",
+    "nav": "nurse"
+  },
+  {
+    "key": "patientAfterSchedule",
+    "title": "수술·회진 안내가 바뀌었어요",
+    "subtitle": "9월 10일 목요일 · 오후 2:30 갱신",
+    "role": "환자",
+    "nav": "patient"
+  },
+  {
+    "key": "guardianAfterSchedule",
+    "title": "예상 종료시간이 바뀌었어요",
+    "subtitle": "김하늘 님이 허용한 정보예요",
+    "role": "보호자",
+    "nav": "guardian"
+  },
+  {
+    "key": "guardianRecovery",
+    "title": "회복실에서 관찰 중이에요",
+    "subtitle": "다음 단계는 병실 복귀예요",
+    "role": "보호자",
+    "nav": "guardian"
+  },
+  {
+    "key": "guardianWard",
+    "title": "병실로 돌아왔어요",
+    "subtitle": "수술 후 이동이 완료되었어요",
+    "role": "보호자",
+    "nav": "guardian"
+  },
+  {
+    "key": "doctorSurgery",
+    "title": "수술 진행 상태",
+    "subtitle": "김하늘 · 수술 상태 확인",
+    "role": "의사",
+    "nav": "doctor"
+  },
+  {
+    "key": "denied",
+    "title": "현재 단계에서 변경할 수 없어요",
+    "subtitle": "현재 상태를 확인한 뒤 다시 시도해 주세요",
+    "role": "의료진",
+    "nav": "none"
+  }
+]

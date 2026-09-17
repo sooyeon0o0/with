@@ -1,0 +1,96 @@
+{
+  "patient": [
+    [
+      "오늘",
+      "house",
+      "patient",
+      "patient"
+    ],
+    [
+      "수술 과정",
+      "list-checks",
+      "surgery",
+      "status"
+    ],
+    [
+      "안내",
+      "map-pin",
+      "guidance"
+    ],
+    [
+      "보호자 공유",
+      "shield-check",
+      "share",
+      "sharing"
+    ]
+  ],
+  "guardian": [
+    [
+      "오늘",
+      "house",
+      "guardian",
+      "guardian"
+    ],
+    [
+      "수술 과정",
+      "list-checks",
+      "guardian",
+      "guardianStatus"
+    ],
+    [
+      "대기장소",
+      "map-pin",
+      "location"
+    ],
+    [
+      "알림",
+      "bell",
+      "guardianAlerts",
+      "guardianAlerts"
+    ]
+  ],
+  "nurse": [
+    [
+      "담당 환자",
+      "users",
+      "nurse"
+    ],
+    [
+      "상태 변경",
+      "list-checks",
+      "nurseStatus"
+    ],
+    [
+      "지연 안내",
+      "clock-3",
+      "nurseDelay"
+    ],
+    [
+      "알림",
+      "bell",
+      "empty"
+    ]
+  ],
+  "doctor": [
+    [
+      "담당 환자",
+      "users",
+      "doctor"
+    ],
+    [
+      "수술 상태",
+      "stethoscope",
+      "doctorSurgery"
+    ],
+    [
+      "일정 변경",
+      "clock-3",
+      "doctorSchedule"
+    ],
+    [
+      "문구 승인",
+      "shield-check",
+      "doctorApproval"
+    ]
+  ]
+}

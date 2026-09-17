@@ -1,0 +1,202 @@
+{
+  "updatedAt": "2026-09-16",
+  "fileKey": "CbopzDjY4qCvBEwZA41dou",
+  "scope": "사용자 요청으로 기획서 7.6~7.8의 병실 투약·수액·회진을 Figma 시연에 추가. 앱 구현 범위 확정과 별개.",
+  "navigationLabel": "나의 여정",
+  "newScreen": {
+    "id": "54:1286",
+    "timeline": "54:1295",
+    "body": "54:1293",
+    "nav": "54:1376",
+    "created": [
+      "54:1286"
+    ]
+  },
+  "patientWard": "10:154",
+  "guardianWard": "10:562",
+  "variables": {
+    "share/medication": "VariableID:52:1268",
+    "draft/medication": "VariableID:52:1269",
+    "share/infusion": "VariableID:52:1270",
+    "draft/infusion": "VariableID:52:1271",
+    "share/rounds": "VariableID:52:1272",
+    "draft/rounds": "VariableID:52:1273",
+    "ward/rounds": "VariableID:52:1274"
+  },
+  "toggles": {
+    "rounds": "53:1291",
+    "medication": "53:1298",
+    "infusion": "53:1305"
+  },
+  "qa": {
+    "checks": [
+      {
+        "name": "initial patient",
+        "ok": true,
+        "detail": "7:68"
+      },
+      {
+        "name": "premature recovery denied",
+        "ok": true,
+        "detail": "10:648"
+      },
+      {
+        "name": "nurse waiting",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "duplicate waiting denied",
+        "ok": true,
+        "detail": "10:648"
+      },
+      {
+        "name": "admission",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "surgery sequence",
+        "ok": true,
+        "detail": 5
+      },
+      {
+        "name": "patient recovery",
+        "ok": true,
+        "detail": "10:138"
+      },
+      {
+        "name": "patient ward",
+        "ok": true,
+        "detail": "10:154"
+      },
+      {
+        "name": "reset",
+        "ok": true,
+        "detail": 0
+      },
+      {
+        "name": "patient delayed",
+        "ok": true,
+        "detail": "10:68"
+      },
+      {
+        "name": "doctor schedule reflected",
+        "ok": true,
+        "detail": "10:514"
+      },
+      {
+        "name": "guardian connected and current",
+        "ok": true,
+        "detail": "10:530"
+      },
+      {
+        "name": "sharing save",
+        "ok": true,
+        "detail": {
+          "stage": false,
+          "time": false,
+          "summary": false
+        }
+      },
+      {
+        "name": "revoked guardian blocked",
+        "ok": true,
+        "detail": "10:170"
+      },
+      {
+        "name": "journey delay time",
+        "ok": true,
+        "detail": "15:40–\n16:30"
+      },
+      {
+        "name": "waiting preserves updated estimate",
+        "ok": true,
+        "detail": "15:40–\n16:30"
+      },
+      {
+        "name": "admission records actual time",
+        "ok": true,
+        "detail": "15:40"
+      },
+      {
+        "name": "guardian early journey",
+        "ok": true,
+        "detail": "54:1286"
+      },
+      {
+        "name": "guardian recovery journey",
+        "ok": true,
+        "detail": "10:546"
+      },
+      {
+        "name": "guardian ward journey",
+        "ok": true,
+        "detail": "10:562"
+      },
+      {
+        "name": "revoked journey denied",
+        "ok": true,
+        "detail": "10:170"
+      },
+      {
+        "name": "ward private defaults",
+        "ok": true
+      },
+      {
+        "name": "only medication consent saved",
+        "ok": true
+      },
+      {
+        "name": "independent ward consent",
+        "ok": true
+      },
+      {
+        "name": "ward consent reset",
+        "ok": true
+      },
+      {
+        "name": "rounds update reflected",
+        "ok": true
+      }
+    ],
+    "bounds": [
+      {
+        "id": "10:154",
+        "bodyHeight": 1442,
+        "width": 364,
+        "horizontalOverflow": []
+      },
+      {
+        "id": "10:562",
+        "bodyHeight": 896,
+        "width": 364,
+        "horizontalOverflow": []
+      },
+      {
+        "id": "54:1286",
+        "bodyHeight": 794,
+        "width": 364,
+        "horizontalOverflow": []
+      },
+      {
+        "id": "8:300",
+        "bodyHeight": 1150,
+        "width": 364,
+        "horizontalOverflow": []
+      }
+    ],
+    "screenCount": 38
+  },
+  "browserVerified": [
+    "병실 카드 렌더링",
+    "완료 여정 마지막 단계까지 스크롤",
+    "병실 공유 항목 표시 및 투약 토글 체크/해제"
+  ],
+  "limitations": [
+    "가상 시연 정보",
+    "Flutter 코드 미수정·검사 미실행",
+    "실제 시간 산식 Q04 미결정"
+  ],
+  "bugs": []
+}

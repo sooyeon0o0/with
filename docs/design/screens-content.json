@@ -1,0 +1,995 @@
+{
+  "login": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "곁",
+      "value": "일정은 알기 쉽게,\n마음은 더 편안하게.",
+      "detail": "입원부터 수술·회복까지\n필요한 순간을 함께해요."
+    },
+    {
+      "type": "note",
+      "text": "가상 데이터로 체험하는 시연입니다.\n실제 계정이나 환자 정보는 사용하지 않아요."
+    },
+    {
+      "type": "button",
+      "label": "환자로 둘러보기",
+      "to": "patient",
+      "route": "patient"
+    },
+    {
+      "type": "button",
+      "label": "보호자로 둘러보기",
+      "to": "invite"
+    },
+    {
+      "type": "button",
+      "label": "간호사로 둘러보기",
+      "to": "nurse",
+      "tone": "secondary"
+    },
+    {
+      "type": "button",
+      "label": "의사로 둘러보기",
+      "to": "doctor",
+      "tone": "secondary"
+    },
+    {
+      "type": "button",
+      "label": "시설 운영 현황",
+      "to": "public",
+      "tone": "secondary"
+    }
+  ],
+  "patient": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "다음 일정 · 수술실 입실",
+      "value": "오후 3:10–3:40",
+      "detail": "예상 범위예요 · 오후 2:20 갱신",
+      "to": "surgery"
+    },
+    {
+      "type": "section",
+      "title": "오늘의 일정",
+      "rows": [
+        [
+          "08:00",
+          "아침 검사",
+          "확인이 끝났어요",
+          "완료"
+        ],
+        [
+          "10:00",
+          "의료진 회진",
+          "오전 10:00–11:00 예상",
+          "완료"
+        ],
+        [
+          "12:00",
+          "금식 시작",
+          "의료진의 안내를 따라주세요",
+          "진행 중"
+        ],
+        [
+          "14:00",
+          "수술장 이동",
+          "이동 확인이 끝났어요",
+          "완료"
+        ]
+      ]
+    },
+    {
+      "type": "card",
+      "title": "지금 준비할 일",
+      "value": "차근차근 확인해 주세요",
+      "detail": "장신구 제거 · 완료\n보호자 연락처 확인 · 완료\n틀니·보청기 보관 · 확인 필요",
+      "to": "guidance"
+    },
+    {
+      "type": "button",
+      "label": "수술 과정 확인하기",
+      "to": "surgery"
+    }
+  ],
+  "surgery": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "나의 예상 입실시간",
+      "value": "오후 3:10–3:40",
+      "detail": "앞 일정 1건 · 잔여 약 30–50분\n정리·소독 약 20–30분\n오후 2:20 갱신 · 변경될 수 있어요"
+    },
+    {
+      "type": "timeline",
+      "stage": 2
+    },
+    {
+      "type": "button",
+      "label": "대기 중 안내 보기",
+      "to": "guidance",
+      "tone": "secondary"
+    }
+  ],
+  "guidance": [
+    {
+      "type": "card",
+      "tone": "warning",
+      "title": "금식 안내",
+      "value": "낮 12:00부터 금식 중",
+      "detail": "의료진에게 안내받은 금식 시간을 지켜 주세요."
+    },
+    {
+      "type": "card",
+      "title": "검사 안내",
+      "value": "오전 8:00 · 아침 검사 완료",
+      "detail": "추가 준비가 필요하면 의료진이 안내해 드려요."
+    },
+    {
+      "type": "card",
+      "title": "오늘 회진 · 완료",
+      "value": "오전 10:00–11:00 회진 완료",
+      "detail": "다음 회진 예상시간은 오늘 일정에서 확인해 주세요."
+    },
+    {
+      "type": "card",
+      "title": "면회 안내",
+      "value": "안내된 장소에서 만나세요",
+      "detail": "면회 가능 여부와 시간은 병동 안내를 확인해 주세요.",
+      "to": "location"
+    },
+    {
+      "type": "button",
+      "label": "보호자 대기장소 보기",
+      "to": "location",
+      "tone": "secondary"
+    }
+  ],
+  "share": [
+    {
+      "type": "card",
+      "title": "연결된 보호자 · 가상 계정",
+      "value": "윤보호",
+      "detail": "공유기간 9월 10일 08:00–20:00\n공유 시작·만료·철회가 적용돼요."
+    },
+    {
+      "type": "toggles",
+      "title": "공유할 정보",
+      "items": [
+        [
+          "수술 진행 단계",
+          true
+        ],
+        [
+          "예상 입실·종료시간",
+          true
+        ],
+        [
+          "예상 지연시간",
+          true
+        ],
+        [
+          "일반적인 지연 안내",
+          true
+        ],
+        [
+          "보호자 대기실 위치",
+          true
+        ],
+        [
+          "본인 검사 관련 지연 사유",
+          false
+        ],
+        [
+          "본인 건강상태 관련 지연 사유",
+          false
+        ],
+        [
+          "진단명 및 수술명",
+          false
+        ]
+      ]
+    },
+    {
+      "type": "note",
+      "text": "진단명·수술명·상세 지연 사유는 기본 비공개예요.\n투약·수액 정보도 공유하지 않아요."
+    },
+    {
+      "type": "button",
+      "label": "선택한 범위 저장",
+      "to": "shareSaved"
+    },
+    {
+      "type": "button",
+      "label": "공유 중단하기",
+      "to": "revokeConfirm",
+      "tone": "danger"
+    }
+  ],
+  "shareSaved": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "설정 저장 완료",
+      "value": "선택한 범위로 공유해요",
+      "detail": "공유기간은 오늘 오후 8:00까지예요.\n언제든지 공유를 중단할 수 있어요."
+    },
+    {
+      "type": "button",
+      "label": "공유 설정으로 돌아가기",
+      "to": "share"
+    },
+    {
+      "type": "button",
+      "label": "오늘 일정 보기",
+      "to": "patient",
+      "route": "patient",
+      "tone": "secondary"
+    }
+  ],
+  "revokeConfirm": [
+    {
+      "type": "card",
+      "tone": "warning",
+      "title": "공유 중단 전 확인",
+      "value": "윤보호 님과 공유를 중단해요",
+      "detail": "진행 단계와 예상시간을 포함해\n공유 중인 정보의 조회가 종료돼요."
+    },
+    {
+      "type": "button",
+      "label": "공유 중단",
+      "to": "shareRevoked",
+      "tone": "danger",
+      "set": "revoked"
+    },
+    {
+      "type": "button",
+      "label": "계속 공유하기",
+      "to": "share",
+      "tone": "secondary"
+    }
+  ],
+  "shareRevoked": [
+    {
+      "type": "card",
+      "title": "보호자 공유",
+      "value": "공유 중인 보호자가 없어요",
+      "detail": "공유 중단이 반영되었어요."
+    },
+    {
+      "type": "button",
+      "label": "오늘 일정 보기",
+      "to": "patient",
+      "route": "patient"
+    }
+  ],
+  "invite": [
+    {
+      "type": "card",
+      "title": "보호자 초대코드",
+      "value": "GYEOT-0910",
+      "detail": "시연용 코드예요.\n다음 화면에서 대상과 공유 범위를 확인해요."
+    },
+    {
+      "type": "button",
+      "label": "초대코드 확인",
+      "to": "connection"
+    },
+    {
+      "type": "note",
+      "text": "가족관계나 초대코드만으로 의료정보를 제공하지 않아요.\n이 흐름은 가상 보호자 연결 시연이에요."
+    }
+  ],
+  "connection": [
+    {
+      "type": "card",
+      "title": "연결 대상 · 가상 계정",
+      "value": "김하늘 ↔ 윤보호",
+      "detail": "공유기간 9월 10일 08:00–20:00\n수술 단계 · 예상시간 · 일반 지연 안내\n대기장소만 공유해요."
+    },
+    {
+      "type": "card",
+      "title": "기본 비공개",
+      "value": "진단명·수술명·상세 사유",
+      "detail": "환자가 별도로 허용하지 않은 정보는 볼 수 없어요."
+    },
+    {
+      "type": "button",
+      "label": "공유 정보 확인하기",
+      "to": "guardian",
+      "route": "guardian"
+    },
+    {
+      "type": "button",
+      "label": "돌아가기",
+      "to": "invite",
+      "tone": "secondary"
+    }
+  ],
+  "guardian": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "현재 수술 단계",
+      "value": "수술 전 대기 중",
+      "detail": "예상 입실 오후 3:10–3:40\n예상 종료 오후 5:10–6:10\n오후 2:20 갱신 · 변경될 수 있어요"
+    },
+    {
+      "type": "card",
+      "title": "보호자 복귀 권장시간",
+      "value": "오후 5:00까지 돌아와 주세요",
+      "detail": "변경 안내를 확인하며 연락 가능한 상태로 기다려 주세요."
+    },
+    {
+      "type": "card",
+      "title": "보호자 대기장소",
+      "value": "본관 3층 B구역",
+      "detail": "보호자 대기실 · 도보 약 3분",
+      "to": "location"
+    },
+    {
+      "type": "button",
+      "label": "대기장소 확인하기",
+      "to": "location"
+    }
+  ],
+  "location": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "보호자 대기실",
+      "value": "본관 3층 B구역",
+      "detail": "현재 위치에서 도보 약 3분\n가상 병원 안내예요."
+    },
+    {
+      "type": "section",
+      "title": "이렇게 찾아오세요",
+      "rows": [
+        [
+          "01",
+          "본관 엘리베이터",
+          "3층에서 내리세요",
+          ""
+        ],
+        [
+          "02",
+          "B구역 안내표지",
+          "공용 복도를 따라 이동하세요",
+          ""
+        ],
+        [
+          "03",
+          "보호자 대기실",
+          "대기실 입구를 확인하세요",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "card",
+      "title": "면회·설명 장소",
+      "value": "현장 안내를 확인해 주세요",
+      "detail": "출입이 허용된 공용 구역에서 기다려 주세요."
+    },
+    {
+      "type": "button",
+      "label": "이전 화면으로",
+      "action": "back",
+      "tone": "secondary"
+    }
+  ],
+  "public": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "시설 운영 집계",
+      "value": "수술센터 운영 중",
+      "detail": "환자와 연결되지 않은 시설 정보예요."
+    },
+    {
+      "type": "section",
+      "title": "수술실 상태",
+      "rows": [
+        [
+          "03",
+          "사용 중",
+          "수술실 집계",
+          "3실"
+        ],
+        [
+          "01",
+          "소독 중",
+          "수술실 집계",
+          "1실"
+        ],
+        [
+          "02",
+          "준비 중",
+          "수술실 집계",
+          "2실"
+        ],
+        [
+          "01",
+          "미사용",
+          "수술실 집계",
+          "1실"
+        ]
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "warning",
+      "title": "전체 평균 지연시간",
+      "value": "약 30–50분",
+      "detail": "운영 상황에 따라 달라질 수 있어요."
+    },
+    {
+      "type": "button",
+      "label": "대기장소 보기",
+      "to": "location",
+      "tone": "secondary"
+    },
+    {
+      "type": "button",
+      "label": "처음으로",
+      "to": "login",
+      "tone": "secondary"
+    }
+  ],
+  "nurse": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "담당 환자 · 가상 계정",
+      "value": "김하늘",
+      "detail": "담당 환자의 상태와 안내를 확인해 주세요.",
+      "to": "nurseStatus"
+    },
+    {
+      "type": "card",
+      "title": "준비사항 확인",
+      "value": "수술 전 확인",
+      "detail": "금식 확인 · 완료\n수술 준비 확인 · 완료\n보호자 연락처 확인 · 완료"
+    },
+    {
+      "type": "button",
+      "label": "준비·이동 상태 변경",
+      "to": "nurseStatus"
+    },
+    {
+      "type": "button",
+      "label": "지연 안내 등록",
+      "to": "nurseDelay",
+      "tone": "secondary"
+    }
+  ],
+  "nurseStatus": [
+    {
+      "type": "card",
+      "title": "현재 상태",
+      "value": "수술장 이동 완료",
+      "detail": "변경할 다음 단계를 선택해 주세요.",
+      "bind": "stageLabel"
+    },
+    {
+      "type": "button",
+      "label": "수술 전 대기로 변경",
+      "to": "nurseSaved",
+      "set": "waiting"
+    },
+    {
+      "type": "button",
+      "label": "회복실 관찰로 변경",
+      "to": "nurseSaved",
+      "set": "recovery",
+      "tone": "secondary"
+    },
+    {
+      "type": "button",
+      "label": "병실 복귀로 변경",
+      "to": "nurseSaved",
+      "set": "ward",
+      "tone": "secondary"
+    },
+    {
+      "type": "note",
+      "text": "담당 환자의 준비·이동 상태만 변경할 수 있어요."
+    }
+  ],
+  "nurseDelay": [
+    {
+      "type": "card",
+      "title": "예상 지연 범위",
+      "value": "30–50분",
+      "detail": "변경 후 입실 예상 오후 3:40–4:30"
+    },
+    {
+      "type": "card",
+      "title": "의료진 전용 상세",
+      "value": "앞 일정 연장",
+      "detail": "선행 일정 운영시간이 연장됨.\n공개 문구와 분리하여 관리해요."
+    },
+    {
+      "type": "card",
+      "title": "환자용 · 기승인 문구",
+      "value": "이전 일정이 예상보다\n길어지고 있습니다.",
+      "detail": "앞 일정의 개인 정보는 포함하지 않아요."
+    },
+    {
+      "type": "card",
+      "title": "보호자용 · 기승인 문구",
+      "value": "수술 일정 조정으로\n입실시간이 변경되었습니다.",
+      "detail": "보호자에게 허용된 범위에서 표시해요."
+    },
+    {
+      "type": "button",
+      "label": "선택한 안내 반영",
+      "to": "nurseSaved",
+      "set": "delay"
+    }
+  ],
+  "nurseSaved": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "변경 완료",
+      "value": "안내를 업데이트했어요",
+      "detail": "최신 상태와 공개 범위를 반영했어요."
+    },
+    {
+      "type": "button",
+      "label": "담당 환자로 돌아가기",
+      "to": "nurse"
+    },
+    {
+      "type": "button",
+      "label": "시연 역할 선택",
+      "to": "login",
+      "tone": "secondary"
+    }
+  ],
+  "doctor": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "담당 환자 · 가상 계정",
+      "value": "김하늘",
+      "detail": "입실 예상 오후 3:40–4:30\n수술 예정시간 확인이 필요해요."
+    },
+    {
+      "type": "button",
+      "label": "수술·회진 예상시간 변경",
+      "to": "doctorSchedule"
+    },
+    {
+      "type": "button",
+      "label": "새로운 공개 문구 승인",
+      "to": "doctorApproval",
+      "tone": "secondary"
+    },
+    {
+      "type": "button",
+      "label": "수술 진행 상태 변경",
+      "to": "doctorSurgery",
+      "tone": "secondary"
+    }
+  ],
+  "doctorSchedule": [
+    {
+      "type": "card",
+      "title": "수술 예상 소요시간",
+      "value": "2시간 30분–3시간",
+      "detail": "확인 후 예상 범위를 반영해요."
+    },
+    {
+      "type": "card",
+      "title": "변경 후 예상 종료",
+      "value": "오후 6:10–7:30",
+      "detail": "입실 예상 오후 3:40–4:30 기준"
+    },
+    {
+      "type": "card",
+      "title": "다음 회진 예상시간",
+      "value": "내일 오전 9:30–10:30",
+      "detail": "수술·응급진료로 변경될 수 있어요."
+    },
+    {
+      "type": "button",
+      "label": "예상시간 변경 저장",
+      "to": "doctorSaved",
+      "set": "schedule"
+    }
+  ],
+  "doctorApproval": [
+    {
+      "type": "card",
+      "title": "환자용 신규 문구",
+      "value": "의료진의 추가 안전 확인이\n진행 중입니다.",
+      "detail": "앞 일정의 민감정보를 포함하지 않아요."
+    },
+    {
+      "type": "card",
+      "title": "보호자용 신규 문구",
+      "value": "예상시간을 다시\n계산하고 있습니다.",
+      "detail": "공유 허용 여부를 확인한 뒤 표시해요."
+    },
+    {
+      "type": "button",
+      "label": "공개 문구 승인",
+      "to": "doctorSaved",
+      "set": "approved"
+    },
+    {
+      "type": "button",
+      "label": "승인하지 않고 돌아가기",
+      "to": "doctor",
+      "tone": "secondary"
+    }
+  ],
+  "doctorSaved": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "저장 완료",
+      "value": "변경 안내를 등록했어요",
+      "detail": "공개 승인이 필요한 문구는 승인 후 제공해요."
+    },
+    {
+      "type": "button",
+      "label": "담당 환자로 돌아가기",
+      "to": "doctor"
+    },
+    {
+      "type": "button",
+      "label": "시연 역할 선택",
+      "to": "login",
+      "tone": "secondary"
+    }
+  ],
+  "patientDelay": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "변경된 입실 예상시간",
+      "value": "오후 3:40–4:30",
+      "detail": "앞 일정 잔여 약 50–80분\n정리·소독 약 20–40분\n오후 2:30 갱신 · 변경될 수 있어요"
+    },
+    {
+      "type": "card",
+      "tone": "warning",
+      "title": "예상 지연 · 30–50분",
+      "value": "이전 일정이 예상보다\n길어지고 있습니다.",
+      "detail": "의료진의 안내를 기다려 주세요."
+    },
+    {
+      "type": "card",
+      "title": "다음 회진",
+      "value": "내일 오전 10:00–11:00",
+      "detail": "예상시간이에요 · 변경될 수 있어요."
+    },
+    {
+      "type": "button",
+      "label": "변경 알림 확인하기",
+      "to": "patientAlerts"
+    }
+  ],
+  "guardianDelay": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "변경된 입실 예상시간",
+      "value": "오후 3:40–4:30",
+      "detail": "예상 종료 오후 5:40–7:00\n오후 2:30 갱신 · 변경될 수 있어요"
+    },
+    {
+      "type": "card",
+      "tone": "warning",
+      "title": "예상 지연 · 30–50분",
+      "value": "수술 일정 조정으로\n입실시간이 변경되었습니다.",
+      "detail": "연락 가능한 상태로 기다려 주세요."
+    },
+    {
+      "type": "card",
+      "title": "보호자 복귀 권장시간",
+      "value": "오후 5:30까지 돌아와 주세요",
+      "detail": "본관 3층 B구역 보호자 대기실",
+      "to": "location"
+    },
+    {
+      "type": "button",
+      "label": "변경 알림 확인하기",
+      "to": "guardianAlerts"
+    }
+  ],
+  "patientAlerts": [
+    {
+      "type": "card",
+      "title": "새로운 알림 · 오후 2:30",
+      "value": "일정 안내가 변경되었어요",
+      "detail": "자세한 내용은 내 일정에서 확인해 주세요.",
+      "to": "patientDelay"
+    },
+    {
+      "type": "button",
+      "label": "변경된 일정 보기",
+      "to": "patientDelay"
+    },
+    {
+      "type": "button",
+      "label": "수술 과정 확인",
+      "to": "surgery",
+      "route": "status",
+      "tone": "secondary"
+    }
+  ],
+  "guardianAlerts": [
+    {
+      "type": "card",
+      "title": "새로운 알림 · 오후 2:30",
+      "value": "공유받은 일정 안내가 변경되었어요",
+      "detail": "자세한 내용은 앱에서 확인해 주세요.",
+      "to": "guardianDelay"
+    },
+    {
+      "type": "button",
+      "label": "변경된 일정 보기",
+      "to": "guardian",
+      "route": "guardian"
+    }
+  ],
+  "recovery": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "현재 상태",
+      "value": "회복실 관찰",
+      "detail": "의료진이 회복 상태를 확인하고 있어요.\n이동 안내가 있을 때까지 기다려 주세요."
+    },
+    {
+      "type": "timeline",
+      "stage": 6
+    },
+    {
+      "type": "button",
+      "label": "오늘 안내 보기",
+      "to": "guidance",
+      "tone": "secondary"
+    }
+  ],
+  "ward": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "현재 상태",
+      "value": "병실 복귀 완료",
+      "detail": "이후 일정은 병동 의료진의 안내를 확인해 주세요."
+    },
+    {
+      "type": "timeline",
+      "stage": 7
+    },
+    {
+      "type": "button",
+      "label": "오늘 안내 보기",
+      "to": "guidance",
+      "tone": "secondary"
+    }
+  ],
+  "guardianRevoked": [
+    {
+      "type": "card",
+      "title": "접근 안내",
+      "value": "환자의 공유가 종료되었어요",
+      "detail": "공유 중단 또는 기간 만료로\n기존 정보는 더 이상 표시하지 않아요."
+    },
+    {
+      "type": "button",
+      "label": "연결 안내로 돌아가기",
+      "to": "invite"
+    },
+    {
+      "type": "button",
+      "label": "시설 운영 현황",
+      "to": "public",
+      "tone": "secondary"
+    }
+  ],
+  "stale": [
+    {
+      "type": "card",
+      "title": "수술 대기 현황",
+      "value": "예상시간 재산정 중",
+      "detail": "확인된 최신 정보가 없어\n이전 예상시간을 표시하지 않아요."
+    },
+    {
+      "type": "button",
+      "label": "다시 확인",
+      "to": "surgery"
+    },
+    {
+      "type": "button",
+      "label": "오늘로 돌아가기",
+      "to": "patient",
+      "route": "patient",
+      "tone": "secondary"
+    }
+  ],
+  "error": [
+    {
+      "type": "card",
+      "title": "연결 확인",
+      "value": "잠시 후 다시 시도해 주세요",
+      "detail": "정보를 불러오면 최신 상태로 보여드릴게요."
+    },
+    {
+      "type": "button",
+      "label": "다시 시도",
+      "to": "patient",
+      "route": "patient"
+    },
+    {
+      "type": "button",
+      "label": "처음으로",
+      "to": "login",
+      "tone": "secondary"
+    }
+  ],
+  "empty": [
+    {
+      "type": "card",
+      "title": "알림",
+      "value": "새로운 알림 없음",
+      "detail": "담당 환자와 업무 변경 알림이 이곳에 표시돼요."
+    },
+    {
+      "type": "button",
+      "label": "담당 환자 보기",
+      "to": "nurse"
+    }
+  ],
+  "patientAfterSchedule": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "변경된 입실 예상시간",
+      "value": "오후 3:40–4:30",
+      "detail": "앞 일정 잔여 약 50–80분\n정리·소독 약 20–40분\n오후 2:30 갱신 · 변경될 수 있어요"
+    },
+    {
+      "type": "card",
+      "tone": "warning",
+      "title": "예상 지연 · 30–50분",
+      "value": "이전 일정이 예상보다\n길어지고 있습니다.",
+      "detail": "의료진의 안내를 기다려 주세요."
+    },
+    {
+      "type": "card",
+      "title": "다음 회진",
+      "value": "내일 오전 9:30–10:30",
+      "detail": "예상시간이에요 · 변경될 수 있어요."
+    },
+    {
+      "type": "button",
+      "label": "변경 알림 확인하기",
+      "to": "patientAlerts"
+    }
+  ],
+  "guardianAfterSchedule": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "변경된 입실 예상시간",
+      "value": "오후 3:40–4:30",
+      "detail": "예상 종료 오후 6:10–7:30\n의료진이 갱신한 예상 범위예요."
+    },
+    {
+      "type": "card",
+      "tone": "warning",
+      "title": "예상 지연 · 30–50분",
+      "value": "수술 일정 조정으로\n입실시간이 변경되었습니다.",
+      "detail": "연락 가능한 상태로 기다려 주세요."
+    },
+    {
+      "type": "card",
+      "title": "보호자 복귀 권장시간",
+      "value": "오후 6:00까지 돌아와 주세요",
+      "detail": "본관 3층 B구역 보호자 대기실",
+      "to": "location"
+    },
+    {
+      "type": "button",
+      "label": "변경 알림 확인하기",
+      "to": "guardianAlerts"
+    }
+  ],
+  "guardianRecovery": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "현재 상태",
+      "value": "회복실 관찰",
+      "detail": "의료진이 회복 상태를 확인하고 있어요.\n이동 안내가 있을 때까지 기다려 주세요."
+    },
+    {
+      "type": "timeline",
+      "stage": 6
+    },
+    {
+      "type": "button",
+      "label": "대기장소 보기",
+      "to": "location",
+      "tone": "secondary"
+    }
+  ],
+  "guardianWard": [
+    {
+      "type": "card",
+      "tone": "emphasis",
+      "title": "현재 상태",
+      "value": "병실 복귀 완료",
+      "detail": "이후 일정은 병동 의료진의 안내를 확인해 주세요."
+    },
+    {
+      "type": "timeline",
+      "stage": 7
+    },
+    {
+      "type": "button",
+      "label": "대기장소 보기",
+      "to": "location",
+      "tone": "secondary"
+    }
+  ],
+  "doctorSurgery": [
+    {
+      "type": "card",
+      "title": "현재 수술 단계",
+      "value": "수술장 이동 완료",
+      "detail": "앞 단계 확인 후 다음 상태로 변경해 주세요.",
+      "bind": "stageLabel"
+    },
+    {
+      "type": "button",
+      "label": "수술실 입실 확인",
+      "to": "doctorSurgery",
+      "set": "admission"
+    },
+    {
+      "type": "button",
+      "label": "마취 준비 확인",
+      "to": "doctorSurgery",
+      "set": "anesthesia",
+      "tone": "secondary"
+    },
+    {
+      "type": "button",
+      "label": "수술 시작 확인",
+      "to": "doctorSurgery",
+      "set": "surgery",
+      "tone": "secondary"
+    },
+    {
+      "type": "button",
+      "label": "수술 종료 확인",
+      "to": "doctorSaved",
+      "set": "ended",
+      "tone": "secondary"
+    }
+  ],
+  "denied": [
+    {
+      "type": "card",
+      "title": "현재 상태",
+      "value": "수술장 이동 완료",
+      "detail": "허용된 역할과 앞 단계 완료 여부를 확인해 주세요.",
+      "bind": "stageLabel"
+    },
+    {
+      "type": "button",
+      "label": "이전 화면으로",
+      "action": "back",
+      "tone": "secondary"
+    }
+  ]
+}

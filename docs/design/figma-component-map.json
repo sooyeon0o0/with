@@ -1,0 +1,26 @@
+{
+  "button": "3:2",
+  "secondary": "3:4",
+  "danger": "3:6",
+  "card": "3:9",
+  "emphasis": "3:13",
+  "warning": "3:17",
+  "row": "3:22",
+  "toggle": "7:10",
+  "tab": "6:4",
+  "selectedTab": "6:10",
+  "icons": {
+    "heart-handshake": "3:28",
+    "house": "3:31",
+    "list-checks": "3:35",
+    "shield-check": "3:42",
+    "bell": "5:2",
+    "map-pin": "5:6",
+    "chevron-right": "5:10",
+    "arrow-left": "5:13",
+    "clock-3": "5:17",
+    "check": "5:21",
+    "users": "5:24",
+    "stethoscope": "5:30"
+  }
+}

@@ -1,0 +1,1189 @@
+{
+  "fileKey": "CbopzDjY4qCvBEwZA41dou",
+  "pageId": "0:1",
+  "owner": "spec_audit",
+  "status": "13 owned frames filled; actions ready for root wiring",
+  "frames": {
+    "share": {
+      "id": "8:300",
+      "body": "8:314",
+      "viewport": "8:313",
+      "header": "8:302",
+      "nav": "8:315",
+      "key": "share",
+      "blocks": [
+        {
+          "id": "10:578",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:598",
+          "index": 1,
+          "type": "toggles"
+        },
+        {
+          "id": "10:663",
+          "index": 2,
+          "type": "note"
+        },
+        {
+          "id": "10:664",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "10:666",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:668",
+        "10:677",
+        "10:689",
+        "10:698"
+      ],
+      "createdNodeIds": [
+        "10:578",
+        "10:598",
+        "10:599",
+        "10:600",
+        "10:606",
+        "10:612",
+        "10:618",
+        "10:624",
+        "10:630",
+        "10:636",
+        "10:642",
+        "10:663",
+        "10:664",
+        "10:666",
+        "10:668",
+        "10:677",
+        "10:689",
+        "10:698"
+      ],
+      "actionNodeIds": [
+        "10:600",
+        "10:606",
+        "10:612",
+        "10:618",
+        "10:624",
+        "10:630",
+        "10:636",
+        "10:642",
+        "10:664",
+        "10:666",
+        "10:668",
+        "10:677",
+        "10:689",
+        "10:698"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "shareSaved": {
+      "id": "8:316",
+      "body": "8:330",
+      "viewport": "8:329",
+      "header": "8:318",
+      "nav": "8:331",
+      "key": "shareSaved",
+      "blocks": [
+        {
+          "id": "10:707",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:711",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:713",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:715",
+        "10:724",
+        "10:736",
+        "10:745"
+      ],
+      "createdNodeIds": [
+        "10:707",
+        "10:711",
+        "10:713",
+        "10:715",
+        "10:724",
+        "10:736",
+        "10:745"
+      ],
+      "actionNodeIds": [
+        "10:711",
+        "10:713",
+        "10:715",
+        "10:724",
+        "10:736",
+        "10:745"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "revokeConfirm": {
+      "id": "8:332",
+      "body": "8:346",
+      "viewport": "8:345",
+      "header": "8:334",
+      "nav": null,
+      "key": "revokeConfirm",
+      "blocks": [
+        {
+          "id": "10:754",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:758",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:760",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:754",
+        "10:758",
+        "10:760"
+      ],
+      "actionNodeIds": [
+        "10:758",
+        "10:760"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "shareRevoked": {
+      "id": "8:347",
+      "body": "8:361",
+      "viewport": "8:360",
+      "header": "8:349",
+      "nav": "8:362",
+      "key": "shareRevoked",
+      "blocks": [
+        {
+          "id": "10:813",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:817",
+          "index": 1,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:819",
+        "10:828",
+        "10:840",
+        "10:849"
+      ],
+      "createdNodeIds": [
+        "10:813",
+        "10:817",
+        "10:819",
+        "10:828",
+        "10:840",
+        "10:849"
+      ],
+      "actionNodeIds": [
+        "10:817",
+        "10:819",
+        "10:828",
+        "10:840",
+        "10:849"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "invite": {
+      "id": "8:363",
+      "body": "8:377",
+      "viewport": "8:376",
+      "header": "8:365",
+      "nav": null,
+      "key": "invite",
+      "blocks": [
+        {
+          "id": "10:858",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:862",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:864",
+          "index": 2,
+          "type": "note"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:858",
+        "10:862",
+        "10:864"
+      ],
+      "actionNodeIds": [
+        "10:862"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "connection": {
+      "id": "8:378",
+      "body": "8:392",
+      "viewport": "8:391",
+      "header": "8:380",
+      "nav": null,
+      "key": "connection",
+      "blocks": [
+        {
+          "id": "10:865",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:869",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:873",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:875",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:865",
+        "10:869",
+        "10:873",
+        "10:875"
+      ],
+      "actionNodeIds": [
+        "10:873",
+        "10:875"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "guardian": {
+      "id": "8:393",
+      "body": "8:407",
+      "viewport": "8:406",
+      "header": "8:395",
+      "nav": "8:408",
+      "key": "guardian",
+      "blocks": [
+        {
+          "id": "10:985",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:989",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:993",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:997",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1048",
+        "10:1057",
+        "10:1069",
+        "10:1078"
+      ],
+      "createdNodeIds": [
+        "10:985",
+        "10:989",
+        "10:993",
+        "10:997",
+        "10:1048",
+        "10:1057",
+        "10:1069",
+        "10:1078"
+      ],
+      "actionNodeIds": [
+        "10:993",
+        "10:997",
+        "10:1048",
+        "10:1057",
+        "10:1069",
+        "10:1078"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "location": {
+      "id": "8:409",
+      "body": "8:423",
+      "viewport": "8:422",
+      "header": "8:411",
+      "nav": null,
+      "key": "location",
+      "blocks": [
+        {
+          "id": "10:1193",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1197",
+          "index": 1,
+          "type": "section"
+        },
+        {
+          "id": "10:1217",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1221",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:1193",
+        "10:1197",
+        "10:1198",
+        "10:1199",
+        "10:1205",
+        "10:1211",
+        "10:1217",
+        "10:1221"
+      ],
+      "actionNodeIds": [
+        "10:1221"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "public": {
+      "id": "8:424",
+      "body": "8:438",
+      "viewport": "8:437",
+      "header": "8:426",
+      "nav": null,
+      "key": "public",
+      "blocks": [
+        {
+          "id": "10:1270",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1274",
+          "index": 1,
+          "type": "section"
+        },
+        {
+          "id": "10:1300",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1304",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "10:1306",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:1270",
+        "10:1274",
+        "10:1275",
+        "10:1276",
+        "10:1282",
+        "10:1288",
+        "10:1294",
+        "10:1300",
+        "10:1304",
+        "10:1306"
+      ],
+      "actionNodeIds": [
+        "10:1304",
+        "10:1306"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "nurse": {
+      "id": "8:439",
+      "body": "8:453",
+      "viewport": "8:452",
+      "header": "8:441",
+      "nav": "8:454",
+      "key": "nurse",
+      "blocks": [
+        {
+          "id": "10:1308",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1312",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1316",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:1318",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1320",
+        "10:1331",
+        "10:1343",
+        "10:1352"
+      ],
+      "createdNodeIds": [
+        "10:1308",
+        "10:1312",
+        "10:1316",
+        "10:1318",
+        "10:1320",
+        "10:1331",
+        "10:1343",
+        "10:1352"
+      ],
+      "actionNodeIds": [
+        "10:1308",
+        "10:1316",
+        "10:1318",
+        "10:1320",
+        "10:1331",
+        "10:1343",
+        "10:1352"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "nurseStatus": {
+      "id": "8:455",
+      "body": "8:469",
+      "viewport": "8:468",
+      "header": "8:457",
+      "nav": "8:470",
+      "key": "nurseStatus",
+      "blocks": [
+        {
+          "id": "10:1406",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1410",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1412",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:1414",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "10:1416",
+          "index": 4,
+          "type": "note"
+        }
+      ],
+      "navIds": [
+        "10:1470",
+        "10:1481",
+        "10:1493",
+        "10:1502"
+      ],
+      "createdNodeIds": [
+        "10:1406",
+        "10:1410",
+        "10:1412",
+        "10:1414",
+        "10:1416",
+        "10:1470",
+        "10:1481",
+        "10:1493",
+        "10:1502"
+      ],
+      "actionNodeIds": [
+        "10:1410",
+        "10:1412",
+        "10:1414",
+        "10:1470",
+        "10:1481",
+        "10:1493",
+        "10:1502"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "nurseDelay": {
+      "id": "8:471",
+      "body": "8:485",
+      "viewport": "8:484",
+      "header": "8:473",
+      "nav": "8:486",
+      "key": "nurseDelay",
+      "blocks": [
+        {
+          "id": "10:1605",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1609",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1613",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1617",
+          "index": 3,
+          "type": "card"
+        },
+        {
+          "id": "10:1621",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1664",
+        "10:1675",
+        "10:1687",
+        "10:1696"
+      ],
+      "createdNodeIds": [
+        "10:1605",
+        "10:1609",
+        "10:1613",
+        "10:1617",
+        "10:1621",
+        "10:1664",
+        "10:1675",
+        "10:1687",
+        "10:1696"
+      ],
+      "actionNodeIds": [
+        "10:1621",
+        "10:1664",
+        "10:1675",
+        "10:1687",
+        "10:1696"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    },
+    "nurseSaved": {
+      "id": "8:487",
+      "body": "8:501",
+      "viewport": "8:500",
+      "header": "8:489",
+      "nav": "8:502",
+      "key": "nurseSaved",
+      "blocks": [
+        {
+          "id": "10:1713",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1717",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1719",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1721",
+        "10:1732",
+        "10:1744",
+        "10:1753"
+      ],
+      "createdNodeIds": [
+        "10:1713",
+        "10:1717",
+        "10:1719",
+        "10:1721",
+        "10:1732",
+        "10:1744",
+        "10:1753"
+      ],
+      "actionNodeIds": [
+        "10:1717",
+        "10:1719",
+        "10:1721",
+        "10:1732",
+        "10:1744",
+        "10:1753"
+      ],
+      "contentComplete": true,
+      "reactionsWired": false
+    }
+  },
+  "actions": [
+    {
+      "node": "10:600",
+      "toggle": 0,
+      "checked": true,
+      "screen": "share"
+    },
+    {
+      "node": "10:606",
+      "toggle": 1,
+      "checked": true,
+      "screen": "share"
+    },
+    {
+      "node": "10:612",
+      "toggle": 2,
+      "checked": true,
+      "screen": "share"
+    },
+    {
+      "node": "10:618",
+      "toggle": 3,
+      "checked": true,
+      "screen": "share"
+    },
+    {
+      "node": "10:624",
+      "toggle": 4,
+      "checked": true,
+      "screen": "share"
+    },
+    {
+      "node": "10:630",
+      "toggle": 5,
+      "checked": false,
+      "screen": "share"
+    },
+    {
+      "node": "10:636",
+      "toggle": 6,
+      "checked": false,
+      "screen": "share"
+    },
+    {
+      "node": "10:642",
+      "toggle": 7,
+      "checked": false,
+      "screen": "share"
+    },
+    {
+      "node": "10:664",
+      "to": "shareSaved",
+      "screen": "share"
+    },
+    {
+      "node": "10:666",
+      "to": "revokeConfirm",
+      "screen": "share"
+    },
+    {
+      "node": "10:668",
+      "to": "patient",
+      "route": "patient",
+      "screen": "share"
+    },
+    {
+      "node": "10:677",
+      "to": "surgery",
+      "route": "status",
+      "screen": "share"
+    },
+    {
+      "node": "10:689",
+      "to": "guidance",
+      "screen": "share"
+    },
+    {
+      "node": "10:698",
+      "to": "share",
+      "route": "sharing",
+      "screen": "share"
+    },
+    {
+      "node": "10:711",
+      "to": "share",
+      "screen": "shareSaved"
+    },
+    {
+      "node": "10:713",
+      "to": "patient",
+      "route": "patient",
+      "screen": "shareSaved"
+    },
+    {
+      "node": "10:715",
+      "to": "patient",
+      "route": "patient",
+      "screen": "shareSaved"
+    },
+    {
+      "node": "10:724",
+      "to": "surgery",
+      "route": "status",
+      "screen": "shareSaved"
+    },
+    {
+      "node": "10:736",
+      "to": "guidance",
+      "screen": "shareSaved"
+    },
+    {
+      "node": "10:745",
+      "to": "share",
+      "route": "sharing",
+      "screen": "shareSaved"
+    },
+    {
+      "node": "10:758",
+      "to": "shareRevoked",
+      "set": "revoked",
+      "screen": "revokeConfirm"
+    },
+    {
+      "node": "10:760",
+      "to": "share",
+      "screen": "revokeConfirm"
+    },
+    {
+      "node": "10:817",
+      "to": "patient",
+      "route": "patient",
+      "screen": "shareRevoked"
+    },
+    {
+      "node": "10:819",
+      "to": "patient",
+      "route": "patient",
+      "screen": "shareRevoked"
+    },
+    {
+      "node": "10:828",
+      "to": "surgery",
+      "route": "status",
+      "screen": "shareRevoked"
+    },
+    {
+      "node": "10:840",
+      "to": "guidance",
+      "screen": "shareRevoked"
+    },
+    {
+      "node": "10:849",
+      "to": "share",
+      "route": "sharing",
+      "screen": "shareRevoked"
+    },
+    {
+      "node": "10:862",
+      "to": "connection",
+      "screen": "invite"
+    },
+    {
+      "node": "10:873",
+      "to": "guardian",
+      "route": "guardian",
+      "screen": "connection"
+    },
+    {
+      "node": "10:875",
+      "to": "invite",
+      "screen": "connection"
+    },
+    {
+      "node": "10:993",
+      "to": "location",
+      "screen": "guardian"
+    },
+    {
+      "node": "10:997",
+      "to": "location",
+      "screen": "guardian"
+    },
+    {
+      "node": "10:1048",
+      "to": "guardian",
+      "route": "guardian",
+      "screen": "guardian"
+    },
+    {
+      "node": "10:1057",
+      "to": "guardian",
+      "route": "guardianStatus",
+      "screen": "guardian"
+    },
+    {
+      "node": "10:1069",
+      "to": "location",
+      "screen": "guardian"
+    },
+    {
+      "node": "10:1078",
+      "to": "guardianAlerts",
+      "route": "guardianAlerts",
+      "screen": "guardian"
+    },
+    {
+      "node": "10:1221",
+      "action": "back",
+      "screen": "location"
+    },
+    {
+      "node": "10:1304",
+      "to": "location",
+      "screen": "public"
+    },
+    {
+      "node": "10:1306",
+      "to": "login",
+      "screen": "public"
+    },
+    {
+      "node": "10:1308",
+      "to": "nurseStatus",
+      "screen": "nurse"
+    },
+    {
+      "node": "10:1316",
+      "to": "nurseStatus",
+      "screen": "nurse"
+    },
+    {
+      "node": "10:1318",
+      "to": "nurseDelay",
+      "screen": "nurse"
+    },
+    {
+      "node": "10:1320",
+      "to": "nurse",
+      "screen": "nurse"
+    },
+    {
+      "node": "10:1331",
+      "to": "nurseStatus",
+      "screen": "nurse"
+    },
+    {
+      "node": "10:1343",
+      "to": "nurseDelay",
+      "screen": "nurse"
+    },
+    {
+      "node": "10:1352",
+      "to": "empty",
+      "screen": "nurse"
+    },
+    {
+      "node": "10:1410",
+      "to": "nurseSaved",
+      "set": "waiting",
+      "screen": "nurseStatus"
+    },
+    {
+      "node": "10:1412",
+      "to": "nurseSaved",
+      "set": "recovery",
+      "screen": "nurseStatus"
+    },
+    {
+      "node": "10:1414",
+      "to": "nurseSaved",
+      "set": "ward",
+      "screen": "nurseStatus"
+    },
+    {
+      "node": "10:1470",
+      "to": "nurse",
+      "screen": "nurseStatus"
+    },
+    {
+      "node": "10:1481",
+      "to": "nurseStatus",
+      "screen": "nurseStatus"
+    },
+    {
+      "node": "10:1493",
+      "to": "nurseDelay",
+      "screen": "nurseStatus"
+    },
+    {
+      "node": "10:1502",
+      "to": "empty",
+      "screen": "nurseStatus"
+    },
+    {
+      "node": "10:1621",
+      "to": "nurseSaved",
+      "set": "delay",
+      "screen": "nurseDelay"
+    },
+    {
+      "node": "10:1664",
+      "to": "nurse",
+      "screen": "nurseDelay"
+    },
+    {
+      "node": "10:1675",
+      "to": "nurseStatus",
+      "screen": "nurseDelay"
+    },
+    {
+      "node": "10:1687",
+      "to": "nurseDelay",
+      "screen": "nurseDelay"
+    },
+    {
+      "node": "10:1696",
+      "to": "empty",
+      "screen": "nurseDelay"
+    },
+    {
+      "node": "10:1717",
+      "to": "nurse",
+      "screen": "nurseSaved"
+    },
+    {
+      "node": "10:1719",
+      "to": "login",
+      "screen": "nurseSaved"
+    },
+    {
+      "node": "10:1721",
+      "to": "nurse",
+      "screen": "nurseSaved"
+    },
+    {
+      "node": "10:1732",
+      "to": "nurseStatus",
+      "screen": "nurseSaved"
+    },
+    {
+      "node": "10:1744",
+      "to": "nurseDelay",
+      "screen": "nurseSaved"
+    },
+    {
+      "node": "10:1753",
+      "to": "empty",
+      "screen": "nurseSaved"
+    }
+  ],
+  "reactionsWired": false,
+  "visualQa": {
+    "scope": "owned frame rendering only; interactions not tested",
+    "fullFrameScale": 1,
+    "fullFrameSize": {
+      "width": 412,
+      "height": 892
+    },
+    "inspectedScreens": [
+      "guardian",
+      "share",
+      "nurseDelay",
+      "public"
+    ],
+    "issuesFound": [],
+    "verticalOverflowIsIntentional": [
+      "share",
+      "nurseDelay",
+      "public"
+    ],
+    "pending": "Verify actual prototype scrolling and wire/check action, permission, and stage transitions in root workflow.",
+    "nurseSummaryNeutral": true,
+    "nurseStageBindingVerified": true
+  },
+  "structuralQa": {
+    "metrics": [
+      {
+        "screen": "share",
+        "bodyHeight": 958,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 5
+      },
+      {
+        "screen": "shareSaved",
+        "bodyHeight": 312,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 3
+      },
+      {
+        "screen": "revokeConfirm",
+        "bodyHeight": 312,
+        "viewportHeight": 682,
+        "scroll": "VERTICAL",
+        "blocks": 3
+      },
+      {
+        "screen": "shareRevoked",
+        "bodyHeight": 218,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 2
+      },
+      {
+        "screen": "invite",
+        "bodyHeight": 296,
+        "viewportHeight": 682,
+        "scroll": "VERTICAL",
+        "blocks": 3
+      },
+      {
+        "screen": "connection",
+        "bodyHeight": 472,
+        "viewportHeight": 682,
+        "scroll": "VERTICAL",
+        "blocks": 4
+      },
+      {
+        "screen": "guardian",
+        "bodyHeight": 538,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 4
+      },
+      {
+        "screen": "location",
+        "bodyHeight": 618,
+        "viewportHeight": 682,
+        "scroll": "VERTICAL",
+        "blocks": 4
+      },
+      {
+        "screen": "public",
+        "bodyHeight": 722,
+        "viewportHeight": 682,
+        "scroll": "VERTICAL",
+        "blocks": 5
+      },
+      {
+        "screen": "nurse",
+        "bodyHeight": 472,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 4
+      },
+      {
+        "screen": "nurseStatus",
+        "bodyHeight": 398,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 5
+      },
+      {
+        "screen": "nurseDelay",
+        "bodyHeight": 714,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 5
+      },
+      {
+        "screen": "nurseSaved",
+        "bodyHeight": 290,
+        "viewportHeight": 602,
+        "scroll": "VERTICAL",
+        "blocks": 3
+      }
+    ],
+    "boundsViolations": [],
+    "nurseStage": {
+      "node": "I10:1406;3:11",
+      "text": "수술장 이동 완료",
+      "boundVariables": {
+        "characters": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:7:52"
+        },
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:13"
+          }
+        ]
+      }
+    },
+    "nurseSummary": "담당 환자의 상태와 안내를 확인해 주세요."
+  },
+  "bindings": {
+    "stageLabel": {
+      "node": "I10:1406;3:11",
+      "text": "수술장 이동 완료",
+      "boundVariables": {
+        "characters": {
+          "type": "VARIABLE_ALIAS",
+          "id": "VariableID:7:52"
+        },
+        "fills": [
+          {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:13"
+          }
+        ]
+      }
+    }
+  },
+  "completedDate": "2026-09-10"
+}
