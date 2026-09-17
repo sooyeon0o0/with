@@ -1,0 +1,2111 @@
+{
+  "updatedAt": "2026-09-16",
+  "fileKey": "CbopzDjY4qCvBEwZA41dou",
+  "fileUrl": "https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou",
+  "prototypeUrl": "https://www.figma.com/proto/CbopzDjY4qCvBEwZA41dou?node-id=7-53&starting-point-node-id=7%3A53&page-id=0%3A1&scaling=scale-down",
+  "team": "with",
+  "teamId": "1679726691913115574",
+  "pages": {
+    "screens": "0:1",
+    "guide": "2:2",
+    "ds": "2:3"
+  },
+  "components": {
+    "button": "3:2",
+    "secondary": "3:4",
+    "danger": "3:6",
+    "card": "3:9",
+    "emphasis": "3:13",
+    "warning": "3:17",
+    "row": "3:22",
+    "toggle": "7:10",
+    "icons": {
+      "heart-handshake": "3:28",
+      "house": "3:31",
+      "list-checks": "3:35",
+      "shield-check": "3:42",
+      "bell": "5:2",
+      "map-pin": "5:6",
+      "chevron-right": "5:10",
+      "arrow-left": "5:13",
+      "clock-3": "5:17",
+      "check": "5:21",
+      "users": "5:24",
+      "stethoscope": "5:30"
+    },
+    "header": "5:37",
+    "tabs": {
+      "tab": "6:4",
+      "selectedTab": "6:10"
+    }
+  },
+  "screens": {
+    "login": {
+      "id": "7:53",
+      "body": "7:67",
+      "viewport": "7:66",
+      "header": "7:55",
+      "nav": null,
+      "key": "login",
+      "blocks": [
+        {
+          "id": "8:38",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "8:42",
+          "index": 1,
+          "type": "note"
+        },
+        {
+          "id": "8:43",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "8:45",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "8:47",
+          "index": 4,
+          "type": "button"
+        },
+        {
+          "id": "8:49",
+          "index": 5,
+          "type": "button"
+        },
+        {
+          "id": "8:51",
+          "index": 6,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "patient": {
+      "id": "7:68",
+      "body": "7:82",
+      "viewport": "7:81",
+      "header": "7:70",
+      "nav": "7:83",
+      "key": "patient",
+      "blocks": [
+        {
+          "id": "8:53",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "8:57",
+          "index": 1,
+          "type": "section"
+        },
+        {
+          "id": "8:83",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "8:87",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "surgery": {
+      "id": "7:84",
+      "body": "7:98",
+      "viewport": "7:97",
+      "header": "7:86",
+      "nav": "7:99",
+      "key": "surgery",
+      "blocks": [
+        {
+          "id": "8:97",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "8:101",
+          "index": 1,
+          "type": "timeline"
+        },
+        {
+          "id": "8:150",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guidance": {
+      "id": "7:100",
+      "body": "7:114",
+      "viewport": "7:113",
+      "header": "7:102",
+      "nav": "7:115",
+      "key": "guidance",
+      "blocks": [
+        {
+          "id": "8:152",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "8:156",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "8:160",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "8:164",
+          "index": 3,
+          "type": "card"
+        },
+        {
+          "id": "8:168",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "share": {
+      "id": "8:300",
+      "body": "8:314",
+      "viewport": "8:313",
+      "header": "8:302",
+      "nav": "8:315",
+      "key": "share",
+      "blocks": [
+        {
+          "id": "10:578",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:598",
+          "index": 1,
+          "type": "toggles"
+        },
+        {
+          "id": "10:663",
+          "index": 2,
+          "type": "note"
+        },
+        {
+          "id": "10:664",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "10:666",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:668",
+        "10:677",
+        "10:689",
+        "10:698"
+      ],
+      "createdNodeIds": [
+        "10:578",
+        "10:598",
+        "10:599",
+        "10:600",
+        "10:606",
+        "10:612",
+        "10:618",
+        "10:624",
+        "10:630",
+        "10:636",
+        "10:642",
+        "10:663",
+        "10:664",
+        "10:666",
+        "10:668",
+        "10:677",
+        "10:689",
+        "10:698"
+      ],
+      "actionNodeIds": [
+        "10:600",
+        "10:606",
+        "10:612",
+        "10:618",
+        "10:624",
+        "10:630",
+        "10:636",
+        "10:642",
+        "10:664",
+        "10:666",
+        "10:668",
+        "10:677",
+        "10:689",
+        "10:698"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "shareSaved": {
+      "id": "8:316",
+      "body": "8:330",
+      "viewport": "8:329",
+      "header": "8:318",
+      "nav": "8:331",
+      "key": "shareSaved",
+      "blocks": [
+        {
+          "id": "10:707",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:711",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:713",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:715",
+        "10:724",
+        "10:736",
+        "10:745"
+      ],
+      "createdNodeIds": [
+        "10:707",
+        "10:711",
+        "10:713",
+        "10:715",
+        "10:724",
+        "10:736",
+        "10:745"
+      ],
+      "actionNodeIds": [
+        "10:711",
+        "10:713",
+        "10:715",
+        "10:724",
+        "10:736",
+        "10:745"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "revokeConfirm": {
+      "id": "8:332",
+      "body": "8:346",
+      "viewport": "8:345",
+      "header": "8:334",
+      "nav": null,
+      "key": "revokeConfirm",
+      "blocks": [
+        {
+          "id": "10:754",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:758",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:760",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:754",
+        "10:758",
+        "10:760"
+      ],
+      "actionNodeIds": [
+        "10:758",
+        "10:760"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "shareRevoked": {
+      "id": "8:347",
+      "body": "8:361",
+      "viewport": "8:360",
+      "header": "8:349",
+      "nav": "8:362",
+      "key": "shareRevoked",
+      "blocks": [
+        {
+          "id": "10:813",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:817",
+          "index": 1,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:819",
+        "10:828",
+        "10:840",
+        "10:849"
+      ],
+      "createdNodeIds": [
+        "10:813",
+        "10:817",
+        "10:819",
+        "10:828",
+        "10:840",
+        "10:849"
+      ],
+      "actionNodeIds": [
+        "10:817",
+        "10:819",
+        "10:828",
+        "10:840",
+        "10:849"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "invite": {
+      "id": "8:363",
+      "body": "8:377",
+      "viewport": "8:376",
+      "header": "8:365",
+      "nav": null,
+      "key": "invite",
+      "blocks": [
+        {
+          "id": "10:858",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:862",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:864",
+          "index": 2,
+          "type": "note"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:858",
+        "10:862",
+        "10:864"
+      ],
+      "actionNodeIds": [
+        "10:862"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "connection": {
+      "id": "8:378",
+      "body": "8:392",
+      "viewport": "8:391",
+      "header": "8:380",
+      "nav": null,
+      "key": "connection",
+      "blocks": [
+        {
+          "id": "10:865",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:869",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:873",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:875",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:865",
+        "10:869",
+        "10:873",
+        "10:875"
+      ],
+      "actionNodeIds": [
+        "10:873",
+        "10:875"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardian": {
+      "id": "8:393",
+      "body": "8:407",
+      "viewport": "8:406",
+      "header": "8:395",
+      "nav": "8:408",
+      "key": "guardian",
+      "blocks": [
+        {
+          "id": "10:985",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:989",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:993",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:997",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1048",
+        "10:1057",
+        "10:1069",
+        "10:1078"
+      ],
+      "createdNodeIds": [
+        "10:985",
+        "10:989",
+        "10:993",
+        "10:997",
+        "10:1048",
+        "10:1057",
+        "10:1069",
+        "10:1078"
+      ],
+      "actionNodeIds": [
+        "10:993",
+        "10:997",
+        "10:1048",
+        "10:1057",
+        "10:1069",
+        "10:1078"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "location": {
+      "id": "8:409",
+      "body": "8:423",
+      "viewport": "8:422",
+      "header": "8:411",
+      "nav": null,
+      "key": "location",
+      "blocks": [
+        {
+          "id": "10:1193",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1197",
+          "index": 1,
+          "type": "section"
+        },
+        {
+          "id": "10:1217",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1221",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:1193",
+        "10:1197",
+        "10:1198",
+        "10:1199",
+        "10:1205",
+        "10:1211",
+        "10:1217",
+        "10:1221"
+      ],
+      "actionNodeIds": [
+        "10:1221"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "public": {
+      "id": "8:424",
+      "body": "8:438",
+      "viewport": "8:437",
+      "header": "8:426",
+      "nav": null,
+      "key": "public",
+      "blocks": [
+        {
+          "id": "10:1270",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1274",
+          "index": 1,
+          "type": "section"
+        },
+        {
+          "id": "10:1300",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1304",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "10:1306",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "navIds": [],
+      "createdNodeIds": [
+        "10:1270",
+        "10:1274",
+        "10:1275",
+        "10:1276",
+        "10:1282",
+        "10:1288",
+        "10:1294",
+        "10:1300",
+        "10:1304",
+        "10:1306"
+      ],
+      "actionNodeIds": [
+        "10:1304",
+        "10:1306"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "nurse": {
+      "id": "8:439",
+      "body": "8:453",
+      "viewport": "8:452",
+      "header": "8:441",
+      "nav": "8:454",
+      "key": "nurse",
+      "blocks": [
+        {
+          "id": "10:1308",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1312",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1316",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:1318",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1320",
+        "10:1331",
+        "10:1343",
+        "10:1352"
+      ],
+      "createdNodeIds": [
+        "10:1308",
+        "10:1312",
+        "10:1316",
+        "10:1318",
+        "10:1320",
+        "10:1331",
+        "10:1343",
+        "10:1352"
+      ],
+      "actionNodeIds": [
+        "10:1308",
+        "10:1316",
+        "10:1318",
+        "10:1320",
+        "10:1331",
+        "10:1343",
+        "10:1352"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "nurseStatus": {
+      "id": "8:455",
+      "body": "8:469",
+      "viewport": "8:468",
+      "header": "8:457",
+      "nav": "8:470",
+      "key": "nurseStatus",
+      "blocks": [
+        {
+          "id": "10:1406",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1410",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1412",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:1414",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "10:1416",
+          "index": 4,
+          "type": "note"
+        }
+      ],
+      "navIds": [
+        "10:1470",
+        "10:1481",
+        "10:1493",
+        "10:1502"
+      ],
+      "createdNodeIds": [
+        "10:1406",
+        "10:1410",
+        "10:1412",
+        "10:1414",
+        "10:1416",
+        "10:1470",
+        "10:1481",
+        "10:1493",
+        "10:1502"
+      ],
+      "actionNodeIds": [
+        "10:1410",
+        "10:1412",
+        "10:1414",
+        "10:1470",
+        "10:1481",
+        "10:1493",
+        "10:1502"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "nurseDelay": {
+      "id": "8:471",
+      "body": "8:485",
+      "viewport": "8:484",
+      "header": "8:473",
+      "nav": "8:486",
+      "key": "nurseDelay",
+      "blocks": [
+        {
+          "id": "10:1605",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1609",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1613",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1617",
+          "index": 3,
+          "type": "card"
+        },
+        {
+          "id": "10:1621",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1664",
+        "10:1675",
+        "10:1687",
+        "10:1696"
+      ],
+      "createdNodeIds": [
+        "10:1605",
+        "10:1609",
+        "10:1613",
+        "10:1617",
+        "10:1621",
+        "10:1664",
+        "10:1675",
+        "10:1687",
+        "10:1696"
+      ],
+      "actionNodeIds": [
+        "10:1621",
+        "10:1664",
+        "10:1675",
+        "10:1687",
+        "10:1696"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "nurseSaved": {
+      "id": "8:487",
+      "body": "8:501",
+      "viewport": "8:500",
+      "header": "8:489",
+      "nav": "8:502",
+      "key": "nurseSaved",
+      "blocks": [
+        {
+          "id": "10:1713",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1717",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1719",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "navIds": [
+        "10:1721",
+        "10:1732",
+        "10:1744",
+        "10:1753"
+      ],
+      "createdNodeIds": [
+        "10:1713",
+        "10:1717",
+        "10:1719",
+        "10:1721",
+        "10:1732",
+        "10:1744",
+        "10:1753"
+      ],
+      "actionNodeIds": [
+        "10:1717",
+        "10:1719",
+        "10:1721",
+        "10:1732",
+        "10:1744",
+        "10:1753"
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "doctor": {
+      "id": "10:2",
+      "body": "10:18",
+      "viewport": "10:17",
+      "header": "10:4",
+      "nav": "10:19",
+      "key": "doctor",
+      "blocks": [
+        {
+          "id": "10:762",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:766",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:768",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:770",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "doctorSchedule": {
+      "id": "10:20",
+      "body": "10:34",
+      "viewport": "10:33",
+      "header": "10:22",
+      "nav": "10:35",
+      "key": "doctorSchedule",
+      "blocks": [
+        {
+          "id": "10:877",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:881",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:885",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:889",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "doctorApproval": {
+      "id": "10:36",
+      "body": "10:50",
+      "viewport": "10:49",
+      "header": "10:38",
+      "nav": "10:51",
+      "key": "doctorApproval",
+      "blocks": [
+        {
+          "id": "10:932",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:936",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:940",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:942",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "doctorSaved": {
+      "id": "10:52",
+      "body": "10:66",
+      "viewport": "10:65",
+      "header": "10:54",
+      "nav": "10:67",
+      "key": "doctorSaved",
+      "blocks": [
+        {
+          "id": "10:999",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1003",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1005",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "patientDelay": {
+      "id": "10:68",
+      "body": "10:82",
+      "viewport": "10:81",
+      "header": "10:70",
+      "nav": "10:83",
+      "key": "patientDelay",
+      "blocks": [
+        {
+          "id": "10:1087",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1091",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1095",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1099",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardianDelay": {
+      "id": "10:84",
+      "body": "10:98",
+      "viewport": "10:97",
+      "header": "10:86",
+      "nav": "10:99",
+      "key": "guardianDelay",
+      "blocks": [
+        {
+          "id": "10:1140",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1144",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1148",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1152",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "patientAlerts": {
+      "id": "10:100",
+      "body": "10:114",
+      "viewport": "10:113",
+      "header": "10:102",
+      "nav": "10:115",
+      "key": "patientAlerts",
+      "blocks": [
+        {
+          "id": "10:1223",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1227",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1229",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardianAlerts": {
+      "id": "10:122",
+      "body": "10:136",
+      "viewport": "10:135",
+      "header": "10:124",
+      "nav": "10:137",
+      "key": "guardianAlerts",
+      "blocks": [
+        {
+          "id": "10:1361",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1365",
+          "index": 1,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "recovery": {
+      "id": "10:138",
+      "body": "10:152",
+      "viewport": "10:151",
+      "header": "10:140",
+      "nav": "10:153",
+      "key": "recovery",
+      "blocks": [
+        {
+          "id": "10:1417",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1421",
+          "index": 1,
+          "type": "timeline"
+        },
+        {
+          "id": "10:1511",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "ward": {
+      "id": "10:154",
+      "body": "10:168",
+      "viewport": "10:167",
+      "header": "10:156",
+      "nav": "10:169",
+      "key": "ward",
+      "blocks": [
+        {
+          "id": "10:1552",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1556",
+          "index": 1,
+          "type": "timeline"
+        },
+        {
+          "id": "10:1623",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardianRevoked": {
+      "id": "10:170",
+      "body": "10:184",
+      "viewport": "10:183",
+      "header": "10:172",
+      "nav": null,
+      "key": "guardianRevoked",
+      "blocks": [
+        {
+          "id": "10:1705",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1709",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1711",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "stale": {
+      "id": "10:467",
+      "body": "10:481",
+      "viewport": "10:480",
+      "header": "10:469",
+      "nav": "10:482",
+      "key": "stale",
+      "blocks": [
+        {
+          "id": "10:1762",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1766",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1768",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "error": {
+      "id": "10:483",
+      "body": "10:497",
+      "viewport": "10:496",
+      "header": "10:485",
+      "nav": null,
+      "key": "error",
+      "blocks": [
+        {
+          "id": "10:1809",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1813",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:1815",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "empty": {
+      "id": "10:498",
+      "body": "10:512",
+      "viewport": "10:511",
+      "header": "10:500",
+      "nav": "10:513",
+      "key": "empty",
+      "blocks": [
+        {
+          "id": "10:1817",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1821",
+          "index": 1,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "patientAfterSchedule": {
+      "id": "10:514",
+      "body": "10:528",
+      "viewport": "10:527",
+      "header": "10:516",
+      "nav": "10:529",
+      "key": "patientAfterSchedule",
+      "blocks": [
+        {
+          "id": "10:1864",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1868",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1872",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1876",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardianAfterSchedule": {
+      "id": "10:530",
+      "body": "10:544",
+      "viewport": "10:543",
+      "header": "10:532",
+      "nav": "10:545",
+      "key": "guardianAfterSchedule",
+      "blocks": [
+        {
+          "id": "10:1917",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1921",
+          "index": 1,
+          "type": "card"
+        },
+        {
+          "id": "10:1925",
+          "index": 2,
+          "type": "card"
+        },
+        {
+          "id": "10:1929",
+          "index": 3,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardianRecovery": {
+      "id": "10:546",
+      "body": "10:560",
+      "viewport": "10:559",
+      "header": "10:548",
+      "nav": "10:561",
+      "key": "guardianRecovery",
+      "blocks": [
+        {
+          "id": "10:1970",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:1974",
+          "index": 1,
+          "type": "timeline"
+        },
+        {
+          "id": "10:2023",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardianWard": {
+      "id": "10:562",
+      "body": "10:576",
+      "viewport": "10:575",
+      "header": "10:564",
+      "nav": "10:577",
+      "key": "guardianWard",
+      "blocks": [
+        {
+          "id": "10:2064",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:2068",
+          "index": 1,
+          "type": "timeline"
+        },
+        {
+          "id": "10:2117",
+          "index": 2,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "doctorSurgery": {
+      "id": "10:582",
+      "body": "10:596",
+      "viewport": "10:595",
+      "header": "10:584",
+      "nav": "10:597",
+      "key": "doctorSurgery",
+      "blocks": [
+        {
+          "id": "10:2158",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:2162",
+          "index": 1,
+          "type": "button"
+        },
+        {
+          "id": "10:2164",
+          "index": 2,
+          "type": "button"
+        },
+        {
+          "id": "10:2166",
+          "index": 3,
+          "type": "button"
+        },
+        {
+          "id": "10:2168",
+          "index": 4,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "denied": {
+      "id": "10:648",
+      "body": "10:662",
+      "viewport": "10:661",
+      "header": "10:650",
+      "nav": null,
+      "key": "denied",
+      "blocks": [
+        {
+          "id": "10:2211",
+          "index": 0,
+          "type": "card"
+        },
+        {
+          "id": "10:2215",
+          "index": 1,
+          "type": "button"
+        }
+      ],
+      "contentComplete": true,
+      "reactionsWired": true
+    },
+    "guardianJourney": {
+      "id": "54:1286",
+      "timeline": "54:1295",
+      "body": "54:1293",
+      "nav": "54:1376",
+      "created": [
+        "54:1286"
+      ]
+    }
+  },
+  "demoVariables": {
+    "collection": "VariableCollectionId:7:44",
+    "variables": {
+      "stage": "VariableID:7:45",
+      "role": "VariableID:7:46",
+      "connected": "VariableID:7:47",
+      "revoked": "VariableID:7:48",
+      "delay": "VariableID:7:49",
+      "schedule": "VariableID:7:50",
+      "approved": "VariableID:7:51",
+      "stageLabel": "VariableID:7:52",
+      "share/stage": "VariableID:11:837",
+      "share/time": "VariableID:11:838",
+      "share/delay": "VariableID:11:839",
+      "share/reason": "VariableID:11:840",
+      "share/location": "VariableID:11:841",
+      "share/exam": "VariableID:11:842",
+      "share/health": "VariableID:11:843",
+      "share/diagnosis": "VariableID:11:844",
+      "draft/stage": "VariableID:11:845",
+      "draft/time": "VariableID:11:846",
+      "draft/delay": "VariableID:11:847",
+      "draft/reason": "VariableID:11:848",
+      "draft/location": "VariableID:11:849",
+      "draft/exam": "VariableID:11:850",
+      "draft/health": "VariableID:11:851",
+      "draft/diagnosis": "VariableID:11:852",
+      "entryRange": "VariableID:12:1468",
+      "queueDetail": "VariableID:12:1469",
+      "guardianExpected": "VariableID:12:1470",
+      "stepStatus0": "VariableID:12:1471",
+      "stepDetail0": "VariableID:12:1472",
+      "stepStatus1": "VariableID:12:1473",
+      "stepDetail1": "VariableID:12:1474",
+      "stepStatus2": "VariableID:12:1475",
+      "stepDetail2": "VariableID:12:1476",
+      "stepStatus3": "VariableID:12:1477",
+      "stepDetail3": "VariableID:12:1478",
+      "stepStatus4": "VariableID:12:1479",
+      "stepDetail4": "VariableID:12:1480",
+      "stepStatus5": "VariableID:12:1481",
+      "stepDetail5": "VariableID:12:1482",
+      "stepStatus6": "VariableID:12:1483",
+      "stepDetail6": "VariableID:12:1484",
+      "stepStatus7": "VariableID:12:1485",
+      "stepDetail7": "VariableID:12:1486",
+      "share/summary": "VariableID:18:1686",
+      "share/delayCard": "VariableID:18:1687"
+    }
+  },
+  "qa": {
+    "behavior": {
+      "checks": [
+        {
+          "name": "initial patient",
+          "ok": true,
+          "detail": "7:68"
+        },
+        {
+          "name": "premature recovery denied",
+          "ok": true,
+          "detail": "10:648"
+        },
+        {
+          "name": "nurse waiting",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "duplicate waiting denied",
+          "ok": true,
+          "detail": "10:648"
+        },
+        {
+          "name": "admission",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "surgery sequence",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "patient recovery",
+          "ok": true,
+          "detail": "10:138"
+        },
+        {
+          "name": "patient ward",
+          "ok": true,
+          "detail": "10:154"
+        },
+        {
+          "name": "reset",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "patient delayed",
+          "ok": true,
+          "detail": "10:68"
+        },
+        {
+          "name": "doctor schedule reflected",
+          "ok": true,
+          "detail": "10:514"
+        },
+        {
+          "name": "guardian connected and current",
+          "ok": true,
+          "detail": "10:530"
+        },
+        {
+          "name": "sharing save",
+          "ok": true,
+          "detail": {
+            "stage": false,
+            "time": false,
+            "summary": false
+          }
+        },
+        {
+          "name": "revoked guardian blocked",
+          "ok": true,
+          "detail": "10:170"
+        },
+        {
+          "name": "journey delay time",
+          "ok": true,
+          "detail": "15:40–\n16:30"
+        },
+        {
+          "name": "waiting preserves updated estimate",
+          "ok": true,
+          "detail": "15:40–\n16:30"
+        },
+        {
+          "name": "admission records actual time",
+          "ok": true,
+          "detail": "15:40"
+        }
+      ],
+      "screens": [
+        {
+          "id": "10:2",
+          "name": "doctor · 담당 환자",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:20",
+          "name": "doctorSchedule · 예상시간 변경",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:36",
+          "name": "doctorApproval · 공개 문구 승인",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:52",
+          "name": "doctorSaved · 변경 내용을 반영했어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:68",
+          "name": "patientDelay · 입실 예상시간이 바뀌었어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:84",
+          "name": "guardianDelay · 입실 예상시간이 바뀌었어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:100",
+          "name": "patientAlerts · 알림",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:122",
+          "name": "guardianAlerts · 알림",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:138",
+          "name": "recovery · 회복실에서 관찰 중이에요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:154",
+          "name": "ward · 병실로 돌아왔어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:170",
+          "name": "guardianRevoked · 공유가 종료되었어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:467",
+          "name": "stale · 최신 정보 확인 중",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:483",
+          "name": "error · 정보를 불러오지 못했어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:498",
+          "name": "empty · 새로운 알림이 없어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:514",
+          "name": "patientAfterSchedule · 수술·회진 안내가 바뀌었어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:530",
+          "name": "guardianAfterSchedule · 예상 종료시간이 바뀌었어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:546",
+          "name": "guardianRecovery · 회복실에서 관찰 중이에요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:562",
+          "name": "guardianWard · 병실로 돌아왔어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:582",
+          "name": "doctorSurgery · 수술 진행 상태",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "10:648",
+          "name": "denied · 현재 단계에서 변경할 수 없어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "7:53",
+          "name": "login · 가까이에서, 함께하는 곁",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "7:68",
+          "name": "patient · 하늘 님, 안녕하세요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "7:84",
+          "name": "surgery · 수술 과정",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "7:100",
+          "name": "guidance · 오늘의 안내",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:300",
+          "name": "share · 보호자 공유",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:316",
+          "name": "shareSaved · 공유 설정을 저장했어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:332",
+          "name": "revokeConfirm · 공유를 중단할까요?",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:347",
+          "name": "shareRevoked · 공유가 중단되었어요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:363",
+          "name": "invite · 보호자 연결",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:378",
+          "name": "connection · 공유 내용을 확인해 주세요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:393",
+          "name": "guardian · 기다림에도, 곁이 함께해요",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:409",
+          "name": "location · 보호자 대기장소",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:424",
+          "name": "public · 수술센터 운영 현황",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:439",
+          "name": "nurse · 담당 환자",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:455",
+          "name": "nurseStatus · 진행 상태 변경",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:471",
+          "name": "nurseDelay · 지연 안내 등록",
+          "width": 412,
+          "height": 892
+        },
+        {
+          "id": "8:487",
+          "name": "nurseSaved · 변경 내용을 반영했어요",
+          "width": 412,
+          "height": 892
+        }
+      ],
+      "nodeCounts": {
+        "text": 799,
+        "instances": 445
+      },
+      "variables": 61
+    },
+    "layout": {
+      "screenCount": 37,
+      "stats": {
+        "text": 799,
+        "instances": 485,
+        "clickNodes": 218
+      },
+      "issues": [],
+      "destinationCount": 35,
+      "flowStartingPoints": [
+        {
+          "nodeId": "7:53",
+          "name": "곁 · 역할별 시연"
+        },
+        {
+          "nodeId": "7:68",
+          "name": "Flow 1"
+        },
+        {
+          "nodeId": "10:68",
+          "name": "Flow 2"
+        },
+        {
+          "nodeId": "8:300",
+          "name": "Flow 3"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Virtual fixed-date Figma demo; not app authentication or clinical calculations",
+    "No Flutter/Dart/Android code changed or tests run"
+  ],
+  "browserQA": {
+    "date": "2026-09-16",
+    "browser": "Codex in-app browser",
+    "passed": [
+      "환자 첫 진입과 수술 타임라인",
+      "간호사 수술 전 대기 변경 성공",
+      "수술 종료 전 회복 변경 거부 및 뒤로가기",
+      "보호자 초대·연결 확인",
+      "간호사 변경 단계의 보호자 화면 반영",
+      "공유 설정 스크롤·개별 선택·저장",
+      "수술 단계 공유 해제 후 보호자 화면에서 해당 단계 숨김",
+      "공유 철회 후 보호자 접근 종료",
+      "역할 선택으로 복귀·시연 초기화 버튼 실행"
+    ],
+    "notRun": [
+      "전체 클릭 조합의 브라우저 자동화",
+      "실제 앱 인증·저장·알림",
+      "Flutter/Dart/Android 테스트"
+    ]
+  },
+  "journeyUpdate": {
+    "date": "2026-09-16",
+    "details": "journey-timeline-update.json",
+    "screens": 5,
+    "rows": 40,
+    "variables": [
+      {
+        "time": "VariableID:37:1468",
+        "done": "VariableID:37:1469"
+      },
+      {
+        "time": "VariableID:37:1470",
+        "done": "VariableID:37:1471"
+      },
+      {
+        "time": "VariableID:37:1472",
+        "done": "VariableID:37:1473"
+      },
+      {
+        "time": "VariableID:37:1474",
+        "done": "VariableID:37:1475"
+      },
+      {
+        "time": "VariableID:37:1476",
+        "done": "VariableID:37:1477"
+      },
+      {
+        "time": "VariableID:37:1478",
+        "done": "VariableID:37:1479"
+      },
+      {
+        "time": "VariableID:37:1480",
+        "done": "VariableID:37:1481"
+      },
+      {
+        "time": "VariableID:37:1482",
+        "done": "VariableID:37:1483"
+      }
+    ],
+    "editableRows": "native auto-layout frames"
+  },
+  "wardUpdate": {
+    "updatedAt": "2026-09-16",
+    "fileKey": "CbopzDjY4qCvBEwZA41dou",
+    "scope": "사용자 요청으로 기획서 7.6~7.8의 병실 투약·수액·회진을 Figma 시연에 추가. 앱 구현 범위 확정과 별개.",
+    "navigationLabel": "나의 여정",
+    "newScreen": {
+      "id": "54:1286",
+      "timeline": "54:1295",
+      "body": "54:1293",
+      "nav": "54:1376",
+      "created": [
+        "54:1286"
+      ]
+    },
+    "patientWard": "10:154",
+    "guardianWard": "10:562",
+    "variables": {
+      "share/medication": "VariableID:52:1268",
+      "draft/medication": "VariableID:52:1269",
+      "share/infusion": "VariableID:52:1270",
+      "draft/infusion": "VariableID:52:1271",
+      "share/rounds": "VariableID:52:1272",
+      "draft/rounds": "VariableID:52:1273",
+      "ward/rounds": "VariableID:52:1274"
+    },
+    "toggles": {
+      "rounds": "53:1291",
+      "medication": "53:1298",
+      "infusion": "53:1305"
+    },
+    "qa": {
+      "checks": [
+        {
+          "name": "initial patient",
+          "ok": true,
+          "detail": "7:68"
+        },
+        {
+          "name": "premature recovery denied",
+          "ok": true,
+          "detail": "10:648"
+        },
+        {
+          "name": "nurse waiting",
+          "ok": true,
+          "detail": 1
+        },
+        {
+          "name": "duplicate waiting denied",
+          "ok": true,
+          "detail": "10:648"
+        },
+        {
+          "name": "admission",
+          "ok": true,
+          "detail": 2
+        },
+        {
+          "name": "surgery sequence",
+          "ok": true,
+          "detail": 5
+        },
+        {
+          "name": "patient recovery",
+          "ok": true,
+          "detail": "10:138"
+        },
+        {
+          "name": "patient ward",
+          "ok": true,
+          "detail": "10:154"
+        },
+        {
+          "name": "reset",
+          "ok": true,
+          "detail": 0
+        },
+        {
+          "name": "patient delayed",
+          "ok": true,
+          "detail": "10:68"
+        },
+        {
+          "name": "doctor schedule reflected",
+          "ok": true,
+          "detail": "10:514"
+        },
+        {
+          "name": "guardian connected and current",
+          "ok": true,
+          "detail": "10:530"
+        },
+        {
+          "name": "sharing save",
+          "ok": true,
+          "detail": {
+            "stage": false,
+            "time": false,
+            "summary": false
+          }
+        },
+        {
+          "name": "revoked guardian blocked",
+          "ok": true,
+          "detail": "10:170"
+        },
+        {
+          "name": "journey delay time",
+          "ok": true,
+          "detail": "15:40–\n16:30"
+        },
+        {
+          "name": "waiting preserves updated estimate",
+          "ok": true,
+          "detail": "15:40–\n16:30"
+        },
+        {
+          "name": "admission records actual time",
+          "ok": true,
+          "detail": "15:40"
+        },
+        {
+          "name": "guardian early journey",
+          "ok": true,
+          "detail": "54:1286"
+        },
+        {
+          "name": "guardian recovery journey",
+          "ok": true,
+          "detail": "10:546"
+        },
+        {
+          "name": "guardian ward journey",
+          "ok": true,
+          "detail": "10:562"
+        },
+        {
+          "name": "revoked journey denied",
+          "ok": true,
+          "detail": "10:170"
+        },
+        {
+          "name": "ward private defaults",
+          "ok": true
+        },
+        {
+          "name": "only medication consent saved",
+          "ok": true
+        },
+        {
+          "name": "independent ward consent",
+          "ok": true
+        },
+        {
+          "name": "ward consent reset",
+          "ok": true
+        },
+        {
+          "name": "rounds update reflected",
+          "ok": true
+        }
+      ],
+      "bounds": [
+        {
+          "id": "10:154",
+          "bodyHeight": 1442,
+          "width": 364,
+          "horizontalOverflow": []
+        },
+        {
+          "id": "10:562",
+          "bodyHeight": 896,
+          "width": 364,
+          "horizontalOverflow": []
+        },
+        {
+          "id": "54:1286",
+          "bodyHeight": 794,
+          "width": 364,
+          "horizontalOverflow": []
+        },
+        {
+          "id": "8:300",
+          "bodyHeight": 1150,
+          "width": 364,
+          "horizontalOverflow": []
+        }
+      ],
+      "screenCount": 38
+    },
+    "browserVerified": [
+      "병실 카드 렌더링",
+      "완료 여정 마지막 단계까지 스크롤",
+      "병실 공유 항목 표시 및 투약 토글 체크/해제"
+    ],
+    "limitations": [
+      "가상 시연 정보",
+      "Flutter 코드 미수정·검사 미실행",
+      "실제 시간 산식 Q04 미결정"
+    ],
+    "bugs": []
+  },
+  "status": "38 editable screens; journey navigation and ward schedules added; 26 stored-interaction checks passed"
+}

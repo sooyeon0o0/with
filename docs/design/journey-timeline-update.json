@@ -1,0 +1,439 @@
+{
+  "date": "2026-09-16",
+  "branch": "design/codex/journey-timeline",
+  "screens": [
+    "7:84",
+    "10:138",
+    "10:154",
+    "10:546",
+    "10:562"
+  ],
+  "variables": [
+    {
+      "time": "VariableID:37:1468",
+      "done": "VariableID:37:1469"
+    },
+    {
+      "time": "VariableID:37:1470",
+      "done": "VariableID:37:1471"
+    },
+    {
+      "time": "VariableID:37:1472",
+      "done": "VariableID:37:1473"
+    },
+    {
+      "time": "VariableID:37:1474",
+      "done": "VariableID:37:1475"
+    },
+    {
+      "time": "VariableID:37:1476",
+      "done": "VariableID:37:1477"
+    },
+    {
+      "time": "VariableID:37:1478",
+      "done": "VariableID:37:1479"
+    },
+    {
+      "time": "VariableID:37:1480",
+      "done": "VariableID:37:1481"
+    },
+    {
+      "time": "VariableID:37:1482",
+      "done": "VariableID:37:1483"
+    }
+  ],
+  "layout": {
+    "checks": [
+      {
+        "id": "8:101",
+        "rows": 8,
+        "markers": 8,
+        "times": [
+          "13:40",
+          "14:00",
+          "확인 중",
+          "15:10–\n15:40",
+          "입실 후",
+          "마취 후",
+          "수술 후",
+          "회복 후"
+        ],
+        "overflow": [],
+        "binding": {
+          "paddingLeft": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingTop": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingRight": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingBottom": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:2:11"
+            }
+          ]
+        }
+      },
+      {
+        "id": "10:1421",
+        "rows": 8,
+        "markers": 8,
+        "times": [
+          "13:40",
+          "14:00",
+          "14:20",
+          "15:40",
+          "15:50",
+          "16:00",
+          "18:30",
+          "19:00–\n19:30"
+        ],
+        "overflow": [],
+        "binding": {
+          "paddingLeft": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingTop": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingRight": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingBottom": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:2:11"
+            }
+          ]
+        }
+      },
+      {
+        "id": "10:1556",
+        "rows": 8,
+        "markers": 8,
+        "times": [
+          "13:40",
+          "14:00",
+          "14:20",
+          "15:40",
+          "15:50",
+          "16:00",
+          "18:30",
+          "19:20"
+        ],
+        "overflow": [],
+        "binding": {
+          "paddingLeft": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingTop": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingRight": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingBottom": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:2:11"
+            }
+          ]
+        }
+      },
+      {
+        "id": "10:1974",
+        "rows": 8,
+        "markers": 8,
+        "times": [
+          "13:40",
+          "14:00",
+          "14:20",
+          "15:40",
+          "15:50",
+          "16:00",
+          "18:30",
+          "19:00–\n19:30"
+        ],
+        "overflow": [],
+        "binding": {
+          "paddingLeft": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingTop": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingRight": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingBottom": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "visible": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:11:837"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:2:11"
+            }
+          ]
+        }
+      },
+      {
+        "id": "10:2068",
+        "rows": 8,
+        "markers": 8,
+        "times": [
+          "13:40",
+          "14:00",
+          "14:20",
+          "15:40",
+          "15:50",
+          "16:00",
+          "18:30",
+          "19:20"
+        ],
+        "overflow": [],
+        "binding": {
+          "paddingLeft": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingTop": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingRight": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "paddingBottom": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:30"
+          },
+          "visible": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:11:837"
+          },
+          "topLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "topRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomLeftRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "bottomRightRadius": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:2:32"
+          },
+          "fills": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:2:11"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "behavior": [
+    {
+      "name": "initial patient",
+      "ok": true,
+      "detail": "7:68"
+    },
+    {
+      "name": "premature recovery denied",
+      "ok": true,
+      "detail": "10:648"
+    },
+    {
+      "name": "nurse waiting",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "duplicate waiting denied",
+      "ok": true,
+      "detail": "10:648"
+    },
+    {
+      "name": "admission",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "surgery sequence",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "name": "patient recovery",
+      "ok": true,
+      "detail": "10:138"
+    },
+    {
+      "name": "patient ward",
+      "ok": true,
+      "detail": "10:154"
+    },
+    {
+      "name": "reset",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "patient delayed",
+      "ok": true,
+      "detail": "10:68"
+    },
+    {
+      "name": "doctor schedule reflected",
+      "ok": true,
+      "detail": "10:514"
+    },
+    {
+      "name": "guardian connected and current",
+      "ok": true,
+      "detail": "10:530"
+    },
+    {
+      "name": "sharing save",
+      "ok": true,
+      "detail": {
+        "stage": false,
+        "time": false,
+        "summary": false
+      }
+    },
+    {
+      "name": "revoked guardian blocked",
+      "ok": true,
+      "detail": "10:170"
+    },
+    {
+      "name": "journey delay time",
+      "ok": true,
+      "detail": "15:40–\n16:30"
+    },
+    {
+      "name": "waiting preserves updated estimate",
+      "ok": true,
+      "detail": "15:40–\n16:30"
+    },
+    {
+      "name": "admission records actual time",
+      "ok": true,
+      "detail": "15:40"
+    }
+  ],
+  "browser": [
+    "회복 화면 상단 시간·연결선 확인",
+    "스크롤 후 회복 현재 단계·병실 복귀 19:00–19:30 예상 확인"
+  ],
+  "notes": [
+    "가상 진행 기록: 13:40,14:00,14:20,15:40,15:50,16:00,18:30,19:20",
+    "수술 과정은 단계 변경 시 시간·완료 점을 갱신. 확인 전 후속 시간은 입실 후/마취 후/수술 후/회복 후로 표기",
+    "보호자 시간은 share/time에 바인딩. 빈 시간 열 너비 유지",
+    "단계 행은 편집 가능한 Auto Layout 프레임으로 전환. 기존 일반 일정 행 컴포넌트는 유지",
+    "Flutter 미수정·검사 미실행"
+  ]
+}

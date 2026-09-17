@@ -1,0 +1,241 @@
+{
+  "login": {
+    "id": "7:53",
+    "body": "7:67",
+    "viewport": "7:66",
+    "header": "7:55",
+    "nav": null,
+    "key": "login",
+    "blocks": [
+      {
+        "id": "8:38",
+        "index": 0,
+        "type": "card"
+      },
+      {
+        "id": "8:42",
+        "index": 1,
+        "type": "note"
+      },
+      {
+        "id": "8:43",
+        "index": 2,
+        "type": "button"
+      },
+      {
+        "id": "8:45",
+        "index": 3,
+        "type": "button"
+      },
+      {
+        "id": "8:47",
+        "index": 4,
+        "type": "button"
+      },
+      {
+        "id": "8:49",
+        "index": 5,
+        "type": "button"
+      },
+      {
+        "id": "8:51",
+        "index": 6,
+        "type": "button"
+      }
+    ]
+  },
+  "patient": {
+    "id": "7:68",
+    "body": "7:82",
+    "viewport": "7:81",
+    "header": "7:70",
+    "nav": "7:83",
+    "key": "patient",
+    "blocks": [
+      {
+        "id": "8:53",
+        "index": 0,
+        "type": "card"
+      },
+      {
+        "id": "8:57",
+        "index": 1,
+        "type": "section"
+      },
+      {
+        "id": "8:83",
+        "index": 2,
+        "type": "card"
+      },
+      {
+        "id": "8:87",
+        "index": 3,
+        "type": "button"
+      }
+    ]
+  },
+  "surgery": {
+    "id": "7:84",
+    "body": "7:98",
+    "viewport": "7:97",
+    "header": "7:86",
+    "nav": "7:99",
+    "key": "surgery",
+    "blocks": [
+      {
+        "id": "8:97",
+        "index": 0,
+        "type": "card"
+      },
+      {
+        "id": "8:101",
+        "index": 1,
+        "type": "timeline"
+      },
+      {
+        "id": "8:150",
+        "index": 2,
+        "type": "button"
+      }
+    ]
+  },
+  "guidance": {
+    "id": "7:100",
+    "body": "7:114",
+    "viewport": "7:113",
+    "header": "7:102",
+    "nav": "7:115",
+    "key": "guidance",
+    "blocks": [
+      {
+        "id": "8:152",
+        "index": 0,
+        "type": "card"
+      },
+      {
+        "id": "8:156",
+        "index": 1,
+        "type": "card"
+      },
+      {
+        "id": "8:160",
+        "index": 2,
+        "type": "card"
+      },
+      {
+        "id": "8:164",
+        "index": 3,
+        "type": "card"
+      },
+      {
+        "id": "8:168",
+        "index": 4,
+        "type": "button"
+      }
+    ]
+  },
+  "share": {
+    "id": "8:300",
+    "body": "8:314",
+    "viewport": "8:313",
+    "header": "8:302",
+    "nav": "8:315",
+    "key": "share"
+  },
+  "shareSaved": {
+    "id": "8:316",
+    "body": "8:330",
+    "viewport": "8:329",
+    "header": "8:318",
+    "nav": "8:331",
+    "key": "shareSaved"
+  },
+  "revokeConfirm": {
+    "id": "8:332",
+    "body": "8:346",
+    "viewport": "8:345",
+    "header": "8:334",
+    "nav": null,
+    "key": "revokeConfirm"
+  },
+  "shareRevoked": {
+    "id": "8:347",
+    "body": "8:361",
+    "viewport": "8:360",
+    "header": "8:349",
+    "nav": "8:362",
+    "key": "shareRevoked"
+  },
+  "invite": {
+    "id": "8:363",
+    "body": "8:377",
+    "viewport": "8:376",
+    "header": "8:365",
+    "nav": null,
+    "key": "invite"
+  },
+  "connection": {
+    "id": "8:378",
+    "body": "8:392",
+    "viewport": "8:391",
+    "header": "8:380",
+    "nav": null,
+    "key": "connection"
+  },
+  "guardian": {
+    "id": "8:393",
+    "body": "8:407",
+    "viewport": "8:406",
+    "header": "8:395",
+    "nav": "8:408",
+    "key": "guardian"
+  },
+  "location": {
+    "id": "8:409",
+    "body": "8:423",
+    "viewport": "8:422",
+    "header": "8:411",
+    "nav": null,
+    "key": "location"
+  },
+  "public": {
+    "id": "8:424",
+    "body": "8:438",
+    "viewport": "8:437",
+    "header": "8:426",
+    "nav": null,
+    "key": "public"
+  },
+  "nurse": {
+    "id": "8:439",
+    "body": "8:453",
+    "viewport": "8:452",
+    "header": "8:441",
+    "nav": "8:454",
+    "key": "nurse"
+  },
+  "nurseStatus": {
+    "id": "8:455",
+    "body": "8:469",
+    "viewport": "8:468",
+    "header": "8:457",
+    "nav": "8:470",
+    "key": "nurseStatus"
+  },
+  "nurseDelay": {
+    "id": "8:471",
+    "body": "8:485",
+    "viewport": "8:484",
+    "header": "8:473",
+    "nav": "8:486",
+    "key": "nurseDelay"
+  },
+  "nurseSaved": {
+    "id": "8:487",
+    "body": "8:501",
+    "viewport": "8:500",
+    "header": "8:489",
+    "nav": "8:502",
+    "key": "nurseSaved"
+  }
+}
