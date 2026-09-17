@@ -1,0 +1,358 @@
+{
+  "date": "2026-09-16",
+  "behavior": {
+    "checks": [
+      {
+        "name": "initial patient",
+        "ok": true,
+        "detail": "7:68"
+      },
+      {
+        "name": "premature recovery denied",
+        "ok": true,
+        "detail": "10:648"
+      },
+      {
+        "name": "nurse waiting",
+        "ok": true,
+        "detail": 1
+      },
+      {
+        "name": "duplicate waiting denied",
+        "ok": true,
+        "detail": "10:648"
+      },
+      {
+        "name": "admission",
+        "ok": true,
+        "detail": 2
+      },
+      {
+        "name": "surgery sequence",
+        "ok": true,
+        "detail": 5
+      },
+      {
+        "name": "patient recovery",
+        "ok": true,
+        "detail": "10:138"
+      },
+      {
+        "name": "patient ward",
+        "ok": true,
+        "detail": "10:154"
+      },
+      {
+        "name": "reset",
+        "ok": true,
+        "detail": 0
+      },
+      {
+        "name": "patient delayed",
+        "ok": true,
+        "detail": "10:68"
+      },
+      {
+        "name": "doctor schedule reflected",
+        "ok": true,
+        "detail": "10:514"
+      },
+      {
+        "name": "guardian connected and current",
+        "ok": true,
+        "detail": "10:530"
+      },
+      {
+        "name": "sharing save",
+        "ok": true,
+        "detail": {
+          "stage": false,
+          "time": false,
+          "summary": false
+        }
+      },
+      {
+        "name": "revoked guardian blocked",
+        "ok": true,
+        "detail": "10:170"
+      }
+    ],
+    "screens": [
+      {
+        "id": "10:2",
+        "name": "doctor · 담당 환자",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:20",
+        "name": "doctorSchedule · 예상시간 변경",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:36",
+        "name": "doctorApproval · 공개 문구 승인",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:52",
+        "name": "doctorSaved · 변경 내용을 반영했어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:68",
+        "name": "patientDelay · 입실 예상시간이 바뀌었어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:84",
+        "name": "guardianDelay · 입실 예상시간이 바뀌었어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:100",
+        "name": "patientAlerts · 알림",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:122",
+        "name": "guardianAlerts · 알림",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:138",
+        "name": "recovery · 회복실에서 관찰 중이에요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:154",
+        "name": "ward · 병실로 돌아왔어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:170",
+        "name": "guardianRevoked · 공유가 종료되었어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:467",
+        "name": "stale · 최신 정보 확인 중",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:483",
+        "name": "error · 정보를 불러오지 못했어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:498",
+        "name": "empty · 새로운 알림이 없어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:514",
+        "name": "patientAfterSchedule · 수술·회진 안내가 바뀌었어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:530",
+        "name": "guardianAfterSchedule · 예상 종료시간이 바뀌었어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:546",
+        "name": "guardianRecovery · 회복실에서 관찰 중이에요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:562",
+        "name": "guardianWard · 병실로 돌아왔어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:582",
+        "name": "doctorSurgery · 수술 진행 상태",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "10:648",
+        "name": "denied · 현재 단계에서 변경할 수 없어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "7:53",
+        "name": "login · 가까이에서, 함께하는 곁",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "7:68",
+        "name": "patient · 하늘 님, 안녕하세요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "7:84",
+        "name": "surgery · 수술 과정",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "7:100",
+        "name": "guidance · 오늘의 안내",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:300",
+        "name": "share · 보호자 공유",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:316",
+        "name": "shareSaved · 공유 설정을 저장했어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:332",
+        "name": "revokeConfirm · 공유를 중단할까요?",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:347",
+        "name": "shareRevoked · 공유가 중단되었어요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:363",
+        "name": "invite · 보호자 연결",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:378",
+        "name": "connection · 공유 내용을 확인해 주세요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:393",
+        "name": "guardian · 기다림에도, 곁이 함께해요",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:409",
+        "name": "location · 보호자 대기장소",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:424",
+        "name": "public · 수술센터 운영 현황",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:439",
+        "name": "nurse · 담당 환자",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:455",
+        "name": "nurseStatus · 진행 상태 변경",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:471",
+        "name": "nurseDelay · 지연 안내 등록",
+        "width": 412,
+        "height": 892
+      },
+      {
+        "id": "8:487",
+        "name": "nurseSaved · 변경 내용을 반영했어요",
+        "width": 412,
+        "height": 892
+      }
+    ],
+    "nodeCounts": {
+      "text": 799,
+      "instances": 485
+    },
+    "variables": 45
+  },
+  "layout": {
+    "screenCount": 37,
+    "stats": {
+      "text": 799,
+      "instances": 485,
+      "clickNodes": 218
+    },
+    "issues": [],
+    "destinationCount": 35,
+    "flowStartingPoints": [
+      {
+        "nodeId": "7:53",
+        "name": "곁 · 역할별 시연"
+      },
+      {
+        "nodeId": "7:68",
+        "name": "Flow 1"
+      },
+      {
+        "nodeId": "10:68",
+        "name": "Flow 2"
+      },
+      {
+        "nodeId": "8:300",
+        "name": "Flow 3"
+      }
+    ]
+  },
+  "browserQA": {
+    "date": "2026-09-16",
+    "browser": "Codex in-app browser",
+    "passed": [
+      "환자 첫 진입과 수술 타임라인",
+      "간호사 수술 전 대기 변경 성공",
+      "수술 종료 전 회복 변경 거부 및 뒤로가기",
+      "보호자 초대·연결 확인",
+      "간호사 변경 단계의 보호자 화면 반영",
+      "공유 설정 스크롤·개별 선택·저장",
+      "수술 단계 공유 해제 후 보호자 화면에서 해당 단계 숨김",
+      "공유 철회 후 보호자 접근 종료",
+      "역할 선택으로 복귀·시연 초기화 버튼 실행"
+    ],
+    "notRun": [
+      "전체 클릭 조합의 브라우저 자동화",
+      "실제 앱 인증·저장·알림",
+      "Flutter/Dart/Android 테스트"
+    ]
+  }
+}
