@@ -23,7 +23,7 @@ try {
   & flutter pub get
   if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
   if ($Target -eq 'web') {
-    & flutter build web --release --pwa-strategy=none --no-web-resources-cdn "--dart-define-from-file=$ConfigPath" "--dart-define=APP_CHANNEL=$Channel"
+    & flutter build web --dart-define=DEMO_MODE=false --release --pwa-strategy=none --no-web-resources-cdn "--dart-define-from-file=$ConfigPath" "--dart-define=APP_CHANNEL=$Channel"
     if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
     $destination = Join-Path 'dist' "$Channel-web"
     # Repeated builds replace files but never delete an arbitrary path.
@@ -33,7 +33,7 @@ try {
     if ($oversized) { throw 'A file exceeds the Cloudflare Pages 25 MiB limit.' }
     Write-Output "Upload folder: $destination"
   } else {
-    & flutter build apk --debug "--dart-define-from-file=$ConfigPath" '--dart-define=APP_CHANNEL=patient'
+    & flutter build apk --dart-define=DEMO_MODE=false --debug "--dart-define-from-file=$ConfigPath" '--dart-define=APP_CHANNEL=patient'
     if ($LASTEXITCODE -ne 0) { throw 'APK build failed.' }
     New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
     Copy-Item -LiteralPath 'build/app/outputs/flutter-apk/app-debug.apk' -Destination 'dist/gyeot-patient-demo.apk' -Force

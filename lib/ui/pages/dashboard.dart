@@ -35,8 +35,12 @@ class Dashboard extends StatelessWidget {
       title: Text(store.channel == 'staff' ? '곁 · 담당 환자' : '곁 · 오늘의 여정'),
       actions: [
         TextButton(
-          onPressed: store.busy ? null : store.logout,
-          child: const Text('로그아웃'),
+          onPressed: store.busy
+              ? null
+              : store.localPreview
+              ? store.resetPreview
+              : store.logout,
+          child: Text(store.localPreview ? '시연 초기화' : '로그아웃'),
         ),
       ],
     ),
@@ -52,6 +56,27 @@ class Dashboard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (store.localPreview) ...[
+                    const Text('로컬 가상 시연 · 로그인 없이 이용 · 새로고침하면 초기화됩니다.'),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final entry in {
+                          'patient': '환자 화면',
+                          'nurse': '간호사 화면',
+                          'doctor': '의사 화면',
+                        }.entries)
+                          ChoiceChip(
+                            label: Text(entry.value),
+                            selected: store.role == entry.key,
+                            onSelected: store.busy
+                                ? null
+                                : (_) => store.enterPreview(entry.key),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   Wrap(
                     spacing: 12,
                     runSpacing: 8,
@@ -62,10 +87,16 @@ class Dashboard extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const Chip(label: Text('가상 환자 시연')),
-                      Text(store.connected ? '실시간 연결됨' : '실시간 연결 확인 필요'),
+                      Text(
+                        store.localPreview
+                            ? '가상 데이터로 체험 중'
+                            : store.connected
+                            ? '실시간 연결됨'
+                            : '실시간 연결 확인 필요',
+                      ),
                       TextButton(
                         onPressed: store.loading ? null : store.reconnect,
-                        child: const Text('다시 연결'),
+                        child: Text(store.localPreview ? '새로 불러오기' : '다시 연결'),
                       ),
                     ],
                   ),

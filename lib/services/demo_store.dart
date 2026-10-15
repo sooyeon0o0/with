@@ -3,9 +3,17 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/models/care_case.dart';
 import '../repositories/care_repository.dart';
+import '../repositories/preview_care_repository.dart';
 
 class DemoStore extends ChangeNotifier {
-  DemoStore(this.client, this.channel) : repository = CareRepository(client) {
+  DemoStore(this.client, this.channel, {this.localPreview = false})
+    : repository = localPreview
+          ? PreviewCareRepository(client)
+          : CareRepository(client) {
+    if (localPreview) {
+      enterPreview(channel == 'staff' ? 'nurse' : 'patient');
+      return;
+    }
     _auth = client.auth.onAuthStateChange.listen((event) {
       if (event.event == AuthChangeEvent.tokenRefreshed) {
         unawaited(refresh());
@@ -16,7 +24,30 @@ class DemoStore extends ChangeNotifier {
     unawaited(_bind());
   }
   final SupabaseClient client;
-  final String channel;
+  String channel;
+  final bool localPreview;
+  Future<void> enterPreview(String selectedRole) async {
+    if (!localPreview ||
+        !{'patient', 'nurse', 'doctor'}.contains(selectedRole)) {
+      return;
+    }
+    (repository as PreviewCareRepository).previewRole = selectedRole;
+    role = selectedRole;
+    channel = selectedRole == 'patient' ? 'patient' : 'staff';
+    name = selectedRole == 'patient'
+        ? '가상환자 A'
+        : selectedRole == 'nurse'
+        ? '가상간호사'
+        : '가상의사';
+    await refresh();
+  }
+
+  Future<void> resetPreview() async {
+    if (!localPreview) return;
+    (repository as PreviewCareRepository).reset();
+    await refresh();
+  }
+
   final CareRepository repository;
   StreamSubscription<AuthState>? _auth;
   RealtimeChannel? _realtime;
@@ -28,7 +59,7 @@ class DemoStore extends ChangeNotifier {
   List<CareCase> cases = [];
   Map<String, int> acknowledgements = {};
   Map<String, String> notes = {};
-  bool get signedIn => client.auth.currentSession != null;
+  bool get signedIn => localPreview || client.auth.currentSession != null;
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -92,9 +123,29 @@ class DemoStore extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> reconnect() => _bind();
+  Future<void> reconnect() => localPreview ? refresh() : _bind();
 
   Future<void> refresh() async {
+    if (localPreview) {
+      final generation = ++_generation;
+      final rows = await repository.cases();
+      final receipts = await repository.receipts();
+      final staffNotes = await repository.notes();
+      if (_disposed || generation != _generation) return;
+      cases = rows;
+      acknowledgements = {
+        for (final r in receipts)
+          r['case_id'] as String: r['acknowledged_version'] as int,
+      };
+      notes = {
+        for (final n in staffNotes)
+          n['case_id'] as String: n['internal_note'] as String,
+      };
+      error = null;
+      loading = false;
+      _notify();
+      return;
+    }
     if (_disposed || !signedIn) return;
     final generation = ++_generation;
     final uid = client.auth.currentUser!.id;

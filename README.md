@@ -12,9 +12,9 @@ Flutter 환자 앱 ↔ Flutter 의료진 웹 ↔ Supabase Auth / PostgreSQL / Re
 
 ```powershell
 # 환자용 앱 / 연결된 Android 기기
-flutter run --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=patient
+flutter run --dart-define=DEMO_MODE=false --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=patient
 # 의료진용 웹
-flutter run -d chrome --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=staff
+flutter run -d chrome --dart-define=DEMO_MODE=false --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=staff
 # 의료진 웹 업로드 폴더 / 환자용 APK
 ./scripts/build-demo.ps1 -Channel staff -Target web
 ./scripts/build-demo.ps1 -Channel patient -Target apk
@@ -22,7 +22,7 @@ flutter run -d chrome --dart-define-from-file=config/demo.json --dart-define=APP
 
 `config/demo.json`은 Git 제외 대상입니다. 클라이언트에 포함되는 publishable key는 공개 설정이며 비밀키가 아닙니다.
 service_role·secret key·DB 비밀번호·사용자 비밀번호는 앱 설정에 넣지 않습니다.
-실제 URL·키 없이 실행하면 설정 안내만 표시하며 가상 연결 성공을 보여주지 않습니다.
+기본 실행은 로그인 없는 로컬 가상 시연입니다. Cloud 모드(DEMO_MODE=false)는 실제 URL·키가 없으면 설정 안내를 표시합니다.
 
 ## 검증
 
@@ -37,3 +37,7 @@ DB 검증은 전용 가상 프로젝트 SQL Editor에서 `supabase/tests/securit
 
 Flutter 3.41.6 / Dart 3.11.4, 의존성은 `pubspec.lock` 기준입니다.
 공통 규칙 [AGENTS.md](AGENTS.md), 기존 [서비스 기획](수술-입원-동행앱-기획서.md)·[앱 UI](UI-기획서.md)·[웹 UI](웹-UI-기획서.md)는 유지합니다.
+
+## 로그인 없는 로컬 시연
+
+`flutter run -d chrome`만으로 가상 환자 화면이 바로 열립니다. 상단에서 환자·간호사·의사 화면을 전환할 수 있습니다. 데이터는 한 실행 안에서 유지되며 새로고침하면 초기화됩니다. Supabase Cloud와 두 기기 실시간 연결을 사용하려면 `--dart-define=DEMO_MODE=false`와 기존 공개 연결 설정을 지정하세요. 배포 스크립트는 Cloud 모드를 명시합니다.

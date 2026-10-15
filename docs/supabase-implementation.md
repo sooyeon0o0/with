@@ -71,3 +71,7 @@ Realtime 장애 시 데이터를 숨기며, 30초마다 서버에서 담당 관�
 [Flutter 초기화](https://supabase.com/docs/reference/dart/initializing),
 [Realtime](https://supabase.com/docs/guides/realtime/postgres-changes).
 기본 Realtime 테이블 활성화와 SELECT RLS가 모두 필요합니다.
+
+## 후속 사용자 결정: 로그인 없는 시연
+
+기본 실행은 DEMO_MODE=true인 로컬 가상 데이터 모드입니다. 로그인 화면을 건너뛰고 역할을 전환해 볼 수 있습니다. preview_care_repository.dart는 메모리 데이터에만 접근하며 Supabase 호출이나 권한 변경을 수행하지 않습니다. 한 실행 안에서 화면 사이에만 데이터가 유지됩니다. 기존 Cloud 실행과 배포 스크립트는 DEMO_MODE=false를 명시하고 Auth/RLS를 그대로 사용합니다.

@@ -55,9 +55,9 @@ Copy-Item config/demo.example.json config/demo.json
 
 ```powershell
 flutter pub get
-flutter run -d chrome --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=staff
+flutter run -d chrome --dart-define=DEMO_MODE=false --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=staff
 flutter devices
-flutter run -d <ANDROID_DEVICE_ID> --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=patient
+flutter run -d <ANDROID_DEVICE_ID> --dart-define=DEMO_MODE=false --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=patient
 ```
 
 스마트폰과 PC는 각자 인터넷에 연결하면 됩니다. 같은 Wi-Fi나 개발 PC의 로컬 주소가 필요하지 않습니다.

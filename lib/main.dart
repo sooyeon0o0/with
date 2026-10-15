@@ -5,6 +5,16 @@ import 'services/demo_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  const preview = bool.fromEnvironment('DEMO_MODE', defaultValue: true);
+  if (preview) {
+    final client = SupabaseClient(
+      'https://example.supabase.co',
+      'sb_publishable_local_preview',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+    );
+    runApp(DemoApp(store: DemoStore(client, 'patient', localPreview: true)));
+    return;
+  }
   const url = String.fromEnvironment('SUPABASE_URL');
   const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   const channel = String.fromEnvironment(
