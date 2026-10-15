@@ -1,0 +1,35 @@
+# 검증 결과 — 2026-10-15 (Asia/Seoul)
+
+| 검사 | 결과·근거 |
+|---|---|
+| Flutter/Dart | 3.41.6 stable / 3.11.4 |
+| 의존성 설치 | 성공, supabase_flutter 2.18.3 잠금 파일 반영 |
+| Dart 포맷 | lib·test 8파일 최종 검사: 0 changed, 통과 |
+| flutter analyze --no-pub | No issues found |
+| flutter test --no-pub --timeout 30s | **5개 통과** |
+| PostgreSQL 마이그레이션 | 임시 PGlite 0.5.10의 PostgreSQL 엔진에서 적용 성공 |
+| 가상 seed | 최초·반복 실행 성공 |
+| SQL 보안·상태 검증 | `supabase/tests/security.sql` **27개 검증 통과**, rollback |
+| 의료진 웹 릴리스 | 최종 소스로 build web 성공, 최대 파일 7,155,824 bytes (<25 MiB) |
+| 실제 브라우저 | 의료진 로그인 렌더링·접근성 요소·빈 입력 거부 확인 |
+| 환자 Android debug APK | build apk --debug 성공 (첫 Gradle 빌드 430.2초), 실제 설정 미포함 |
+| PowerShell 배포 준비 스크립트 | 구문 분석 성공, 실제 Cloud 배포 미실행 |
+| Android SDK | 36.1.0, Java 21.0.9 확인, 일부 Android 라이선스 미동의 |
+| 연결 Android 기기 | 없음, 실제 기기 통합 테스트 미실행 |
+
+Flutter 테스트는 역할별 단계 표시, KST의 날짜·연도 경계, 작은 화면(390×844)과 1.8배 글자,
+환자 화면의 내부 메모 비노출, 두 채널의 로그인 검증을 확인합니다.
+
+SQL 테스트는 실제 PostgreSQL의 anon/authenticated 역할과 RLS를 사용합니다.
+Auth 서비스 대신 테스트 전용 auth.uid()·auth.users를 임시 엔진에 정의했습니다.
+따라서 Supabase Cloud의 실제 Auth 설정·PostgREST grants·WebSocket 전달을 검증한 결과는 아닙니다.
+클라우드에서도 같은 SQL 테스트와 배포 안내의 두 기기 시나리오를 실행해야 합니다.
+
+가짜 공개 URL/키로 만든 웹 빌드는 로그인 화면 확인용입니다. 로그인 성공·실시간 연동 성공을 가장하지 않습니다.
+검증 APK도 실제 URL·키가 없으므로 설정 안내만 표시합니다. 서버 연결 후 다시 빌드한 APK를 시연에 사용하세요.
+실제 서비스에는 사용자 프로젝트 URL·publishable key로 `scripts/build-demo.ps1`을 실행해 재빌드하세요.
+브라우저 증거: [로그인 입력 검증 화면](login-validation.png).
+
+테스트 중 발견한 가상 seed UUID 변환 오류와 위젯 테스트 종료 대기는 수정 후 관련 검사를 재실행했습니다.
+원인·재발 방지는 AGENTS.md의 BUG-20261015-01~03에 기록했습니다.
+원본 디자인 작업은 수정하지 않았고 main 병합·푸시·외부 프로젝트 생성·배포는 수행하지 않았습니다.

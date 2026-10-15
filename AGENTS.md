@@ -333,6 +333,11 @@ project-root/
 - 다음: Q01~Q03 확정, 가상 계정·권한 계약·공통 일정/타임라인 구현.
 - 2026-09-16: 요청에 따라 ‘나의 여정’·병실 회진·투약·수액 추가(기획 7.6~7.8), 보호자 공유 기본 꺼짐. 38화면·26개 동작·스크롤 검증. `docs/design/ward-journey-update.json`. 브랜치 `design/codex/journey-timeline`. Flutter 미실행(디자인만 수정), 푸시·PR 없음. Q03~Q06 유지.
 
+작업 인계 보완(2026-10-15): 사용자 지정으로 Supabase Cloud Free 기반 Flutter 환자 앱·의료진 웹 시연 구현.
+`feat/codex/supabase-demo`, 상세 범위·한계는 `docs/supabase-implementation.md`, 설정은 `docs/demo-deployment.md`,
+실행한 검증은 `docs/verification.md` 참조. 원본 디자인 브랜치 변경은 보존하고 별도 작업 폴더에서 구현.
+Docker 불필요, 가상 데이터만 사용, 보호자 기능은 아직 구현 전이며 기본 접근 거부 유지.
+
 ## 8. 오류 기록과 재발 방지 규칙
 
 ### 8.1 기록·해결 규칙
@@ -374,6 +379,28 @@ ID / 제목:
 ```
 
 ### 9.2 현재 기록
+
+**BUG-20261015-01 · 가상 초기화 UNION의 UUID 타입 오류 · P2 · 검증됨**
+
+- 증상·원인: seed_demo.sql의 UNION ALL에서 가상 UUID 문자열이 text로 추론되어 INSERT가 42804로 실패.
+- 해결: 양쪽 SELECT의 ID에 명시적 `::uuid` 적용.
+- 검증: 임베디드 PostgreSQL에서 마이그레이션·seed 최초/반복 실행·27개 보안/상태 검증 통과.
+- 재발 방지: DDL뿐 아니라 초기화 스크립트도 실제 PostgreSQL 엔진에서 함께 검증. Cloud 적용은 별도 확인 필요.
+
+**BUG-20261015-02 · Flutter 위젯 테스트 종료 대기 · P2 · 검증됨**
+
+- 증상·원인: testWidgets의 가상 시간 안에서 Supabase JSON isolate 초기화 후 dispose를 기다리면 테스트가 종료되지 않음.
+- 실패한 시도: dispose만 runAsync로 옮기는 것으로는 초기화의 가상 시간 경계를 해소하지 못함.
+- 해결: 실제 인증 클라이언트를 setUp/tearDown에서 생성·정리, 테스트에서는 화면만 렌더링.
+- 검증: flutter test 5개 통과. 테스트 인증 토큰 자동 갱신은 비활성화.
+- 재발 방지: isolate·실시간 클라이언트 수명은 위젯 가상 시간 밖에서 관리.
+
+**BUG-20261015-03 · 제한 환경의 Flutter SDK 캐시 권한 대기 · P3 · 해결**
+
+- 증상: 제한 환경의 flutter.bat이 SDK 캐시 잠금을 기다리며 버전 확인도 진행되지 않음. Dart CLI도 사용자 분석 설정 경로 생성 권한 오류.
+- 원인·대응: 프로젝트 밖 SDK/사용자 캐시 쓰기가 필요했음. 해당 검증 명령에만 확장 권한을 사용하고 설치된 Flutter snapshot을 직접 호출.
+- 검증: 동일 SDK로 분석·단위/위젯 테스트·웹 릴리스 빌드 성공. 사용자 전역 설정·SDK 코드는 수정하지 않음.
+- 재발 방지: 시작 잠금 대기를 앱 오류로 기록하지 말고 실행 권한·중복 실행 여부를 먼저 확인.
 
 **BUG-20260917-02 · Figma 자료 커밋 전 공백 검사 실패 · P3 · 검증됨(2026-09-17)**
 

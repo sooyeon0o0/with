@@ -1,27 +1,39 @@
-# with
+# 곁 — Supabase Cloud 시연 구현
 
-입원부터 수술·회복까지 환자의 일정과 진행 상황을 안내하고, 환자가 허용한 정보만 보호자에게 공유하는 Flutter 기반 졸업 프로젝트입니다.
+Flutter 환자 앱 ↔ Flutter 의료진 웹 ↔ Supabase Auth / PostgreSQL / Realtime.
+가상 환자만 사용하며 Docker·별도 유료 서버는 필요하지 않습니다.
 
-## 현재 상태
+## 시작
 
-- Android 대상 Flutter 기본 프로젝트 생성
-- 공통 엔지니어링 규칙: [AGENTS.md](./AGENTS.md)
-- 제품 기획: [수술-입원-동행앱-기획서.md](./수술-입원-동행앱-기획서.md)
-- 기능 코드는 아직 구현 전이며 가상 데이터만 사용할 예정
-
-## 개발 환경
-
-- Flutter 3.41.6 (stable)
-- Dart 3.11.4
-- Android SDK/AVD는 Android Studio에서 관리하고 VS Code의 Flutter/Dart 확장에서 사용
-
-## 기본 명령
+1. [구조 분석·구현 범위](docs/supabase-implementation.md)를 확인합니다.
+2. [Supabase 설정·무료 배포 절차](docs/demo-deployment.md)에 따라 가상 계정과 DB를 준비합니다.
+3. `config/demo.example.json`을 `config/demo.json`으로 복사하고 **프로젝트 URL·publishable key**만 입력합니다.
+4. `flutter pub get` 후 실행합니다.
 
 ```powershell
-flutter pub get
-flutter analyze
-flutter test
-flutter run
+# 환자용 앱 / 연결된 Android 기기
+flutter run --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=patient
+# 의료진용 웹
+flutter run -d chrome --dart-define-from-file=config/demo.json --dart-define=APP_CHANNEL=staff
+# 의료진 웹 업로드 폴더 / 환자용 APK
+./scripts/build-demo.ps1 -Channel staff -Target web
+./scripts/build-demo.ps1 -Channel patient -Target apk
 ```
 
-브랜치 및 개인정보·권한 규칙은 작업 전에 `AGENTS.md`에서 확인합니다.
+`config/demo.json`은 Git 제외 대상입니다. 클라이언트에 포함되는 publishable key는 공개 설정이며 비밀키가 아닙니다.
+service_role·secret key·DB 비밀번호·사용자 비밀번호는 앱 설정에 넣지 않습니다.
+실제 URL·키 없이 실행하면 설정 안내만 표시하며 가상 연결 성공을 보여주지 않습니다.
+
+## 검증
+
+```powershell
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```
+
+DB 검증은 전용 가상 프로젝트 SQL Editor에서 `supabase/tests/security.sql`을 실행합니다.
+테스트는 자체 fixture를 만든 뒤 전부 rollback합니다. [검증 결과](docs/verification.md)는 실행 여부와 한계를 구분합니다.
+
+Flutter 3.41.6 / Dart 3.11.4, 의존성은 `pubspec.lock` 기준입니다.
+공통 규칙 [AGENTS.md](AGENTS.md), 기존 [서비스 기획](수술-입원-동행앱-기획서.md)·[앱 UI](UI-기획서.md)·[웹 UI](웹-UI-기획서.md)는 유지합니다.

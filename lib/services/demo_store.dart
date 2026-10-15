@@ -1,0 +1,211 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/models/care_case.dart';
+import '../repositories/care_repository.dart';
+
+class DemoStore extends ChangeNotifier {
+  DemoStore(this.client, this.channel) : repository = CareRepository(client) {
+    _auth = client.auth.onAuthStateChange.listen((event) {
+      if (event.event == AuthChangeEvent.tokenRefreshed) {
+        unawaited(refresh());
+      } else {
+        unawaited(_bind());
+      }
+    });
+    unawaited(_bind());
+  }
+  final SupabaseClient client;
+  final String channel;
+  final CareRepository repository;
+  StreamSubscription<AuthState>? _auth;
+  RealtimeChannel? _realtime;
+  Timer? _timer;
+  int _generation = 0;
+  bool _disposed = false;
+  bool loading = false, busy = false, connected = false;
+  String? error, role, name;
+  List<CareCase> cases = [];
+  Map<String, int> acknowledgements = {};
+  Map<String, String> notes = {};
+  bool get signedIn => client.auth.currentSession != null;
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  void _clear() {
+    cases = [];
+    notes = {};
+    acknowledgements = {};
+    role = null;
+    name = null;
+  }
+
+  Future<void> _bind() async {
+    final binding = ++_generation;
+    _timer?.cancel();
+    final old = _realtime;
+    _realtime = null;
+    connected = false;
+    loading = signedIn;
+    error = null;
+    _clear();
+    _notify();
+    if (old != null) await client.removeChannel(old);
+    if (_disposed || binding != _generation || !signedIn) return;
+    final realtime = client.channel('care-${client.auth.currentUser!.id}');
+    _realtime = realtime;
+    for (final table in [
+      'care_cases',
+      'patient_receipts',
+      'care_assignments',
+      'profiles',
+    ]) {
+      realtime.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
+        callback: (_) {
+          if (identical(_realtime, realtime)) unawaited(refresh());
+        },
+      );
+    }
+    realtime.subscribe((status, _) {
+      if (_disposed || !identical(_realtime, realtime)) return;
+      connected = status == RealtimeSubscribeStatus.subscribed;
+      if (connected) {
+        unawaited(refresh());
+      } else {
+        ++_generation;
+        _clear();
+        loading = false;
+        error = '연결이 끊겼습니다. 다시 연결해 주세요.';
+        _notify();
+      }
+    });
+    // Revalidate revocation even if a Realtime event was missed.
+    _timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => unawaited(refresh()),
+    );
+    await refresh();
+  }
+
+  Future<void> reconnect() => _bind();
+
+  Future<void> refresh() async {
+    if (_disposed || !signedIn) return;
+    final generation = ++_generation;
+    final uid = client.auth.currentUser!.id;
+    _clear();
+    loading = true;
+    error = null;
+    _notify();
+    try {
+      final profile = await client
+          .from('profiles')
+          .select()
+          .eq('id', uid)
+          .maybeSingle();
+      if (profile == null || profile['active'] != true) {
+        throw StateError('access');
+      }
+      final userRole = profile['role'] as String;
+      if (!(channel == 'patient'
+          ? userRole == 'patient'
+          : {'doctor', 'nurse'}.contains(userRole))) {
+        throw StateError('channel');
+      }
+      final rows = await repository.cases();
+      final receipts = await repository.receipts();
+      final staffNotes = channel == 'staff'
+          ? await repository.notes()
+          : <Map<String, dynamic>>[];
+      if (_disposed ||
+          generation != _generation ||
+          client.auth.currentUser?.id != uid) {
+        return;
+      }
+      role = userRole;
+      name = profile['display_name'] as String;
+      cases = rows;
+      acknowledgements = {
+        for (final r in receipts)
+          r['case_id'] as String: r['acknowledged_version'] as int,
+      };
+      notes = {
+        for (final n in staffNotes)
+          n['case_id'] as String: n['internal_note'] as String,
+      };
+    } catch (_) {
+      if (_disposed || generation != _generation) return;
+      _clear();
+      error = '정보를 불러오지 못했습니다. 계정 권한과 연결을 확인해 주세요.';
+    } finally {
+      if (!_disposed && generation == _generation) {
+        loading = false;
+        _notify();
+      }
+    }
+  }
+
+  Future<void> login(String email, String password) async {
+    if (busy) return;
+    busy = true;
+    error = null;
+    _notify();
+    try {
+      await client.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
+    } catch (_) {
+      error = '로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.';
+    } finally {
+      busy = false;
+      _notify();
+    }
+  }
+
+  Future<void> logout() async {
+    ++_generation;
+    _clear();
+    loading = false;
+    error = null;
+    _notify();
+    try {
+      await client.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      error = '로그아웃을 완료하지 못했습니다. 다시 시도해 주세요.';
+      _notify();
+    }
+  }
+
+  Future<void> save(Future<void> Function() action) async {
+    if (busy) return;
+    busy = true;
+    error = null;
+    _notify();
+    String? failure;
+    try {
+      await action();
+    } catch (_) {
+      failure = '저장하지 못했습니다. 권한 또는 다른 변경을 확인한 뒤 다시 시도해 주세요.';
+    }
+    await refresh();
+    error = failure ?? error;
+    busy = false;
+    _notify();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    ++_generation;
+    _timer?.cancel();
+    unawaited(_auth?.cancel());
+    if (_realtime != null) unawaited(client.removeChannel(_realtime!));
+    super.dispose();
+  }
+}
