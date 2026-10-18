@@ -70,3 +70,11 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - Cloud 권한 SQL은 변경하지 않았으며 실제 Cloud 재검증은 설정 미제공으로 미실행.
 - 화면 증거: [통합 의료진 화면](unified-staff-preview.png).
 - Android debug APK도 통합 의료진 소스로 재빌드 성공(17.6초). 실기기 실행은 연결 기기가 없어 미실행.
+
+## 2026-10-19 — 웹/에뮬레이터 실제 서버 연결 준비
+
+- Pixel_9a 에뮬레이터를 실행하고 adb에서 emulator-5554 device 연결 확인.
+- run-realtime-demo.ps1 PowerShell 구문 검사 통과, 실제 config/demo.json 누락 시 실행 차단 검사 통과.
+- 기존 로컬 시연과 다른 포트(8342)로 Cloud 웹 실행을 분리. 앱은 같은 설정으로 DEMO_MODE=false 실행.
+- 실제 Supabase URL·공개키·Auth 설정이 없어서 원격 실행, 앱 설치 및 양방향 Realtime 검증은 미실행.
+- 이번에는 Dart·SQL을 변경하지 않아 Flutter/SQL 테스트 및 빌드 재실행은 하지 않음.
