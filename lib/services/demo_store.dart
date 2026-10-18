@@ -59,6 +59,7 @@ class DemoStore extends ChangeNotifier {
   List<CareCase> cases = [];
   Map<String, int> acknowledgements = {};
   Map<String, String> notes = {};
+  List<Map<String, dynamic>> alerts = [];
   bool get signedIn => localPreview || client.auth.currentSession != null;
 
   void _notify() {
@@ -68,6 +69,7 @@ class DemoStore extends ChangeNotifier {
   void _clear() {
     cases = [];
     notes = {};
+    alerts = [];
     acknowledgements = {};
     role = null;
     name = null;
@@ -92,6 +94,7 @@ class DemoStore extends ChangeNotifier {
       'patient_receipts',
       'care_assignments',
       'profiles',
+      'patient_alerts',
     ]) {
       realtime.onPostgresChanges(
         event: PostgresChangeEvent.all,
@@ -130,9 +133,11 @@ class DemoStore extends ChangeNotifier {
       final generation = ++_generation;
       final rows = await repository.cases();
       final receipts = await repository.receipts();
+      final updates = await repository.alerts();
       final staffNotes = await repository.notes();
       if (_disposed || generation != _generation) return;
       cases = rows;
+      alerts = updates;
       acknowledgements = {
         for (final r in receipts)
           r['case_id'] as String: r['acknowledged_version'] as int,
@@ -170,6 +175,7 @@ class DemoStore extends ChangeNotifier {
       }
       final rows = await repository.cases();
       final receipts = await repository.receipts();
+      final updates = await repository.alerts();
       final staffNotes = channel == 'staff'
           ? await repository.notes()
           : <Map<String, dynamic>>[];
@@ -181,6 +187,7 @@ class DemoStore extends ChangeNotifier {
       role = userRole;
       name = profile['display_name'] as String;
       cases = rows;
+      alerts = updates;
       acknowledgements = {
         for (final r in receipts)
           r['case_id'] as String: r['acknowledged_version'] as int,

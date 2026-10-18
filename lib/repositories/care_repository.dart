@@ -5,6 +5,22 @@ class CareRepository {
   CareRepository(this.client);
   final SupabaseClient client;
 
+  Future<List<Map<String, dynamic>>> alerts() => client
+      .from('patient_alerts')
+      .select()
+      .order('created_at', ascending: false)
+      .limit(100);
+  Future<void> publish(CareCase c, String kind, Map<String, dynamic> payload) =>
+      client.rpc(
+        'publish_patient_update',
+        params: {
+          'p_case_id': c.id,
+          'p_version': c.version,
+          'p_kind': kind,
+          'p_payload': payload,
+        },
+      );
+
   Future<List<CareCase>> cases() async {
     final rows = await client.from('care_cases').select().order('scheduled_at');
     return rows.map(CareCase.fromJson).toList();

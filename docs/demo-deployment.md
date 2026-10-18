@@ -15,7 +15,7 @@ service_role·`sb_secret_...`·DB 비밀번호는 프런트엔드와 빌드 환�
 
 ## 2. DB와 가상 계정
 
-1. SQL Editor에서 `supabase/migrations/202610150001_demo.sql` 전체를 **한 번** 실행합니다.
+1. SQL Editor에서 `supabase/migrations/202610150001_demo.sql` 다음 `202610180001_patient_screens.sql`을 순서대로 **한 번씩** 실행합니다.
    기존 같은 이름의 테이블이 있는 프로젝트에 덮어씌우지 말고 전용 프로젝트를 사용하세요.
 2. Authentication → Users → Add user/Create user에서 아래 다섯 계정을 만듭니다.
    이메일 확인은 관리자 생성 시 완료 처리하고, 각 계정에 서로 다른 비밀번호를 직접 정하세요.
@@ -25,7 +25,7 @@ service_role·`sb_secret_...`·DB 비밀번호는 프런트엔드와 빌드 환�
 5. Database → Publications/Replication에서 `supabase_realtime`에
    care_cases·patient_receipts·care_assignments·profiles가 포함됐는지 확인합니다.
    마이그레이션에서 등록하며 staff_notes·audit_events는 등록하지 않습니다.
-6. SQL Editor에서 `supabase/tests/security.sql`을 실행합니다. 오류 없이 마지막 rollback까지 도달해야 합니다.
+6. SQL Editor에서 `supabase/tests/security.sql`과 `supabase/tests/patient_screens.sql`을 각각 실행합니다. 오류 없이 마지막 rollback까지 도달해야 합니다.
    테스트는 별도 가상 UUID만 사용하며 변경을 남기지 않습니다.
 
 | 이메일 | 서버 역할·배정 |

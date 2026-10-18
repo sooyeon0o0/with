@@ -32,7 +32,18 @@ class CareCase {
       expectedMin = DateTime.parse(row['expected_min'] as String).toUtc(),
       expectedMax = DateTime.parse(row['expected_max'] as String).toUtc(),
       updatedAt = DateTime.parse(row['updated_at'] as String).toUtc(),
-      message = row['patient_message'] as String;
+      message = row['patient_message'] as String,
+      guidance = Map<String, String>.from(row['guidance'] as Map? ?? {}),
+      surgeryMin = _date(row['surgery_min']),
+      surgeryMax = _date(row['surgery_max']),
+      roundsMin = _date(row['rounds_min']),
+      roundsMax = _date(row['rounds_max']),
+      meeting = row['meeting_message'] as String? ?? '확정 일정 없음';
+  static DateTime? _date(dynamic value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  final Map<String, String> guidance;
+  final DateTime? surgeryMin, surgeryMax, roundsMin, roundsMax;
+  final String meeting;
   final String id, name, message;
   final CareStage stage;
   final int version;

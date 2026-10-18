@@ -1,4 +1,5 @@
 import '../core/models/care_case.dart';
+import '../core/models/patient_update.dart';
 import 'care_repository.dart';
 
 /// Synthetic, in-memory data only. Never connects to Supabase.
@@ -9,6 +10,7 @@ class PreviewCareRepository extends CareRepository {
   String previewRole = 'patient';
   late Map<String, dynamic> _row;
   int? _acknowledged;
+  final List<Map<String, dynamic>> _alerts = [];
   void reset() {
     final now = DateTime.now().toUtc();
     _row = {
@@ -22,6 +24,61 @@ class PreviewCareRepository extends CareRepository {
       'patient_message': '수술 준비 중입니다. 의료진의 안내를 기다려 주세요.',
     };
     _acknowledged = null;
+    _alerts.clear();
+    _row['guidance'] = {
+      'fasting': '공개된 안내 확인 중',
+      'medication': '가상 복약 안내 확인 중 · 투여 전',
+      'rounds': '회진 시간 재확인 중',
+      'meeting': '확정 일정 없음',
+      'infusion': '확인된 수액 안내 없음',
+    };
+  }
+
+  void _alert(String screen, String title) {
+    _alerts.insert(0, {
+      'id': 'preview-${_row['version']}-${_alerts.length}',
+      'case_id': _row['id'],
+      'case_version': _row['version'],
+      'screen': screen,
+      'title': title,
+      'created_at': _row['updated_at'],
+    });
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> alerts() async =>
+      _alerts.map((a) => Map<String, dynamic>.of(a)).toList();
+  @override
+  Future<void> publish(
+    CareCase c,
+    String kind,
+    Map<String, dynamic> payload,
+  ) async {
+    _check(c);
+    validatePatientUpdate(previewRole, kind, payload);
+    if (kind == 'guidance') {
+      _row['guidance'] = {
+        ...Map<String, dynamic>.from(_row['guidance'] as Map),
+        ...payload,
+      };
+    } else {
+      _row.addAll({
+        for (final k in [
+          'surgery_min',
+          'surgery_max',
+          'rounds_min',
+          'rounds_max',
+        ])
+          k: payload[k],
+        'meeting_message': payload['meeting'],
+      });
+    }
+    _row['version'] = c.version + 1;
+    _row['updated_at'] = DateTime.now().toUtc().toIso8601String();
+    _alert(
+      kind == 'guidance' ? 'guidance' : 'patientAfterSchedule',
+      kind == 'guidance' ? '금식·복약·회진·면담 안내 갱신' : '수술·회진 일정 변경',
+    );
   }
 
   @override
@@ -87,5 +144,11 @@ class PreviewCareRepository extends CareRepository {
       'patient_message': message ?? c.message,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
+    if (stage != null && stage != c.stage) {
+      _alert('surgery', '진행 단계 · ${stage.label}');
+    }
+    if (shiftMinutes != 0 || (message != null && message != c.message)) {
+      _alert('patientDelay', '입실 예상시간·지연 안내 변경');
+    }
   }
 }

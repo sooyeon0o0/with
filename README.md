@@ -5,6 +5,8 @@ Flutter 환자 앱 ↔ Flutter 의료진 웹 ↔ Supabase Auth / PostgreSQL / Re
 
 ## 시작
 
+**2026-10-18: [10/18 UI 실행 화면·간호사 웹 ↔ 환자 앱 연결](docs/figma-1018-integration.md)**을 추가했습니다.
+
 1. [구조 분석·구현 범위](docs/supabase-implementation.md)를 확인합니다.
 2. [Supabase 설정·무료 배포 절차](docs/demo-deployment.md)에 따라 가상 계정과 DB를 준비합니다.
 3. `config/demo.example.json`을 `config/demo.json`으로 복사하고 **프로젝트 URL·publishable key**만 입력합니다.

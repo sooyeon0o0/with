@@ -52,18 +52,24 @@ void main() {
   testWidgets('preview opens directly and switches roles without credentials', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1440, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final store = DemoStore(client, 'patient', localPreview: true);
     await tester.pumpWidget(DemoApp(store: store));
     await tester.pumpAndSettle();
     expect(find.text('이메일'), findsNothing);
-    expect(find.text('안내를 확인했어요'), findsOneWidget);
+    expect(find.text('가상환자 A님, 안녕하세요'), findsOneWidget);
     await tester.tap(find.text('간호사 화면'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('가상환자 A · 준비 단계'));
     await tester.pumpAndSettle();
     expect(find.text('이동 단계로 변경'), findsOneWidget);
     expect(store.role, 'nurse');
     await tester.tap(find.text('의사 화면'));
     await tester.pumpAndSettle();
-    expect(find.text('예상시간·환자 안내 수정'), findsOneWidget);
+    expect(find.text('예상시간 수정·지연 안내'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

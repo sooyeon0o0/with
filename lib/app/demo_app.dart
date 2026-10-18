@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/demo_store.dart';
-import '../ui/pages/dashboard.dart';
+import '../ui/pages/figma_workspace.dart';
 
 class DemoApp extends StatefulWidget {
   const DemoApp({super.key, required this.store});
@@ -33,8 +33,9 @@ class _DemoAppState extends State<DemoApp> with WidgetsBindingObserver {
     title: widget.store.channel == 'staff' ? '곁 · 의료진' : '곁 · 환자',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff23634b)),
-      scaffoldBackgroundColor: const Color(0xfff5f7f5),
+      fontFamily: 'NotoSansKR',
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff00749e)),
+      scaffoldBackgroundColor: Colors.white,
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(),
       ),
@@ -43,7 +44,7 @@ class _DemoAppState extends State<DemoApp> with WidgetsBindingObserver {
     home: ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) => widget.store.signedIn
-          ? Dashboard(store: widget.store)
+          ? FigmaWorkspace(store: widget.store)
           : LoginPage(store: widget.store),
     ),
   );

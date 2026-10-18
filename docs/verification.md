@@ -39,3 +39,26 @@ Auth 서비스 대신 테스트 전용 auth.uid()·auth.users를 임시 엔진�
 정적 분석 지적 0, Flutter 테스트 총 7개 통과. 추가 테스트는 입력 없이 바로 진입·역할 전환·가상 저장소의 역할 제한·동시 수정 충돌·버전별 안내 확인을 검증합니다. 로컬 시연은 Supabase 네트워크를 호출하지 않고 현재 실행의 메모리 데이터만 사용합니다. Cloud 모드의 RLS와 로그인은 유지합니다.
 
 후속 웹 릴리스 빌드·Android debug APK 빌드(29.0초) 성공. 실제 브라우저에서 입력 없는 진입 → 간호사 전환 → 준비/이동 변경 → 환자 전환 → 안내 확인을 검증했습니다. [검증 화면](no-login-preview.png).
+
+## 2026-10-18 — 10/18 UI 실제 앱·웹 연결
+
+| 검사 | 결과 |
+|---|---|
+| Dart format lib test | 최종 15파일, 0 changed |
+| flutter analyze --no-pub | No issues found |
+| flutter test --no-pub --timeout 45s | **18개 통과** |
+| PostgreSQL 검증 | 두 마이그레이션 적용·가상 seed 최초/반복 성공, 기존 27개 + 신규 15개 = **42개 통과** |
+| 웹 release | 최종 코드 빌드 성공(48.3초), 최대 파일 글꼴 10,415,532 bytes (<25 MiB) |
+| Android debug APK | 최종 코드 빌드 성공(18.3초), build/app/outputs/flutter-apk/app-debug.apk |
+| 실제 브라우저 | 로그인 없는 진입, 의료진 수술방 선택, 안내 편집, 환자 알림 선택→guidance 내용 반영 확인 |
+| 문서 동기화 | AGENTS.md·CLAUDE.local.md SHA-256 일치 |
+
+8개 환자 페이지를 각각 412×892에서 렌더링하고, 간호사 안내 저장→환자 알림→해당 안내 화면을 위젯 테스트로 검증했습니다.
+기존 역할·동시 변경 충돌·안내 확인 상태·좁은 화면/큰 글씨 검사도 유지했습니다.
+날짜 경계의 예상시간 표시는 자정·연도 경계 테스트로 확인했습니다.
+SQL은 PGlite 0.5.10의 실제 PostgreSQL 엔진이지만 Auth 서비스는 테스트용 대체입니다.
+Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기기 실행, 외부 배포는 프로젝트 인증/연결 기기가 없어 **미실행**입니다.
+웹 빌드의 CupertinoIcons 글꼴 탐색 경고는 남아 있으나 해당 아이콘을 사용하지 않으며 SVG와 로컬 Noto 글꼴의 실제 렌더링을 확인했습니다.
+
+브라우저 증거: [의료진 웹](figma-1018-web.png), [변경된 환자 안내](figma-1018-guidance.png).
+연결·Cloud 적용 안내: [10/18 연결 문서](figma-1018-integration.md).
