@@ -55,7 +55,11 @@ class PreviewCareRepository extends CareRepository {
     Map<String, dynamic> payload,
   ) async {
     _check(c);
-    validatePatientUpdate(previewRole, kind, payload);
+    validatePatientUpdate(
+      previewRole == 'staff' ? 'doctor' : previewRole,
+      kind,
+      payload,
+    );
     if (kind == 'guidance') {
       _row['guidance'] = {
         ...Map<String, dynamic>.from(_row['guidance'] as Map),
@@ -116,15 +120,16 @@ class PreviewCareRepository extends CareRepository {
     String? message,
   }) async {
     _check(c);
-    if (!{'nurse', 'doctor'}.contains(previewRole)) {
+    if (!{'nurse', 'doctor', 'staff'}.contains(previewRole)) {
       throw StateError('access denied');
     }
     if (stage != null &&
         stage != c.stage &&
-        (stage != c.stage.next || !c.stage.mayAdvance(previewRole))) {
+        (stage != c.stage.next ||
+            (previewRole != 'staff' && !c.stage.mayAdvance(previewRole)))) {
       throw StateError('invalid transition');
     }
-    if (previewRole != 'doctor' &&
+    if (!{'doctor', 'staff'}.contains(previewRole) &&
         (shiftMinutes != 0 || (message != null && message != c.message))) {
       throw StateError('doctor approval required');
     }

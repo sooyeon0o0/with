@@ -63,8 +63,7 @@ class Dashboard extends StatelessWidget {
                       children: [
                         for (final entry in {
                           'patient': '환자 화면',
-                          'nurse': '간호사 화면',
-                          'doctor': '의사 화면',
+                          'staff': '의료진 화면',
                         }.entries)
                           ChoiceChip(
                             label: Text(entry.value),
@@ -189,12 +188,12 @@ class Dashboard extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 8,
                 children: [
-                  if (c.stage.mayAdvance(store.role ?? ''))
+                  if (store.canAdvance(c.stage))
                     FilledButton(
                       onPressed: store.busy ? null : () => _advance(context, c),
                       child: Text('${c.stage.next!.label} 단계로 변경'),
                     ),
-                  if (store.role == 'doctor')
+                  if (store.editingRole == 'doctor')
                     OutlinedButton(
                       onPressed: store.busy
                           ? null

@@ -36,11 +36,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                   '10/18 UI · 로컬 가상 시연',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
-                for (final e in {
-                  'patient': '환자 화면',
-                  'nurse': '간호사 화면',
-                  'doctor': '의사 화면',
-                }.entries)
+                for (final e in {'patient': '환자 화면', 'staff': '의료진 화면'}.entries)
                   ChoiceChip(
                     label: Text(e.value),
                     selected: store.role == e.key,
@@ -154,7 +150,9 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                     ),
                     const SizedBox(width: 24),
                     Text(
-                      '${store.name ?? ''} · ${store.role == 'doctor' ? '의사' : '간호사'}',
+                      store.localPreview
+                          ? '가상의료진 · 시연'
+                          : '${store.name ?? ''} · 의료진',
                     ),
                     const SizedBox(width: 24),
                     TextButton(
@@ -506,7 +504,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    if (c.stage.mayAdvance(store.role ?? ''))
+                    if (store.canAdvance(c.stage))
                       FilledButton(
                         onPressed: store.busy
                             ? null
@@ -519,7 +517,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                           : () => _edit(context, c, 'guidance'),
                       child: const Text('금식·복약·회진·면담 안내'),
                     ),
-                    if (store.role == 'doctor') ...[
+                    if (store.editingRole == 'doctor') ...[
                       OutlinedButton(
                         onPressed: store.busy
                             ? null
@@ -713,7 +711,7 @@ class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
           ).toUtc().toIso8601String();
         }
       }
-      validatePatientUpdate(widget.store.role ?? '', widget.kind, payload);
+      validatePatientUpdate(widget.store.editingRole, widget.kind, payload);
       await widget.store.repository.publish(widget.c, widget.kind, payload);
       await widget.store.refresh();
       if (mounted) Navigator.pop(context);

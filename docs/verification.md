@@ -62,3 +62,11 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 
 브라우저 증거: [의료진 웹](figma-1018-web.png), [변경된 환자 안내](figma-1018-guidance.png).
 연결·Cloud 적용 안내: [10/18 연결 문서](figma-1018-integration.md).
+
+## 의료진 화면 통합 후 검증 — 2026-10-18
+
+- 분석 지적 0, 전체 Flutter 테스트 18개 통과. 추가 보완한 통합 의료진의 전체 단계 전환 테스트를 포함해 preview_test.dart 2개 재검증 통과.
+- 웹 릴리스 재빌드 성공(47.2초). 실제 브라우저에서 환자/의료진 선택만 남아 있고 상세에 단계·안내·예상시간·일정 버튼이 함께 표시됨을 확인.
+- Cloud 권한 SQL은 변경하지 않았으며 실제 Cloud 재검증은 설정 미제공으로 미실행.
+- 화면 증거: [통합 의료진 화면](unified-staff-preview.png).
+- Android debug APK도 통합 의료진 소스로 재빌드 성공(17.6초). 실기기 실행은 연결 기기가 없어 미실행.

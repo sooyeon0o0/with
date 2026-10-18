@@ -69,3 +69,9 @@ flutter run -d chrome --dart-define=DEMO_MODE=false --dart-define=APP_CHANNEL=st
 
 구현 진입점: `lib/ui/pages/figma_workspace.dart`, `lib/ui/pages/figma_patient.dart`.
 구체적인 실행 결과는 [검증 기록](verification.md)에 추가합니다.
+
+## 2026-10-18 후속 — 의료진 화면 통합
+- 사용자 요청으로 별도 의사·간호사 화면 선택을 없애고 ‘의료진 화면’으로 통합했습니다.
+- 로그인 없는 로컬 가상 시연의 의료진은 전체 단계·안내·예상시간·일정 변경을 같은 화면에서 사용합니다.
+- 위 ‘바로 시연하기’의 간호사/의사 전환 단계는 이제 모두 의료진 화면 안에서 진행합니다.
+- 실제 Cloud에서는 동일한 의료진 UI를 사용하되 인증된 계정의 기존 역할별 DB 권한을 유지합니다.

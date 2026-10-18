@@ -61,15 +61,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이메일'), findsNothing);
     expect(find.text('가상환자 A님, 안녕하세요'), findsOneWidget);
-    await tester.tap(find.text('간호사 화면'));
+    await tester.tap(find.text('의료진 화면'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('가상환자 A · 준비 단계'));
     await tester.pumpAndSettle();
     expect(find.text('이동 단계로 변경'), findsOneWidget);
-    expect(store.role, 'nurse');
-    await tester.tap(find.text('의사 화면'));
-    await tester.pumpAndSettle();
+    expect(store.role, 'staff');
+    expect(find.text('의사 화면'), findsNothing);
+    expect(find.text('간호사 화면'), findsNothing);
     expect(find.text('예상시간 수정·지연 안내'), findsOneWidget);
+    expect(find.text('수술·회진 일정 변경'), findsOneWidget);
+    for (final stage in CareStage.values.skip(1)) {
+      final c = store.cases.single;
+      expect(store.canAdvance(c.stage), isTrue);
+      await store.repository.update(c, stage: stage);
+      await store.refresh();
+    }
+    expect(store.cases.single.stage, CareStage.ward);
+    expect(store.canAdvance(CareStage.ward), isFalse);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

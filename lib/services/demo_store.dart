@@ -11,7 +11,7 @@ class DemoStore extends ChangeNotifier {
           ? PreviewCareRepository(client)
           : CareRepository(client) {
     if (localPreview) {
-      enterPreview(channel == 'staff' ? 'nurse' : 'patient');
+      enterPreview(channel == 'staff' ? 'staff' : 'patient');
       return;
     }
     _auth = client.auth.onAuthStateChange.listen((event) {
@@ -26,19 +26,19 @@ class DemoStore extends ChangeNotifier {
   final SupabaseClient client;
   String channel;
   final bool localPreview;
+  String get editingRole =>
+      localPreview && role == 'staff' ? 'doctor' : role ?? '';
+  bool canAdvance(CareStage stage) => localPreview && role == 'staff'
+      ? stage.next != null
+      : stage.mayAdvance(role ?? '');
   Future<void> enterPreview(String selectedRole) async {
-    if (!localPreview ||
-        !{'patient', 'nurse', 'doctor'}.contains(selectedRole)) {
+    if (!localPreview || !{'patient', 'staff'}.contains(selectedRole)) {
       return;
     }
     (repository as PreviewCareRepository).previewRole = selectedRole;
     role = selectedRole;
     channel = selectedRole == 'patient' ? 'patient' : 'staff';
-    name = selectedRole == 'patient'
-        ? '가상환자 A'
-        : selectedRole == 'nurse'
-        ? '가상간호사'
-        : '가상의사';
+    name = selectedRole == 'patient' ? '가상환자 A' : '가상의료진';
     await refresh();
   }
 
