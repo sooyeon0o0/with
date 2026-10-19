@@ -92,3 +92,20 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - 미실행: Cloudflare 외부 배포, Android 실물 기기, 네트워크 차단/복구 시나리오. 웹 새로고침·앱 재시작 후 새 익명 UUID는 관리자 재승인이 필요.
 - 일반 Cloud patient APK 최종 재빌드 24.5초, 설치 성공. 에뮬레이터 첫 실행 종료 후 재실행·현재 기기 재승인했으며 PID 유지 확인. 종료 원인은 미확인, 장시간 안정성은 미검증(BUG-20261019-01).
 - 최종 서버 확인: public 테이블 RLS 7개, Realtime publication 5개, 활성 시연 환자 1명·의료진 1명. SQL 조회 결과 확인.
+
+## 2026-10-19 에뮬레이터 후속 복구 검증
+
+- 원인 1: 기존 2GB Pixel_9a의 Android lowmemorykiller가 앱 PID를 반복 종료. 4GB cold boot는 QEMU가 응답 없음 상태가 되어 기존 기기를 중단하고 데이터는 보존.
+- 환경 변경: 설치된 Medium_Phone_API_36.1 / software GPU / RAM 4GB로 전환. 유휴 Gradle daemon 정리. 원본 AVD 설정은 별도 작업 폴더에 백업. 부팅 완료와 실제 RAM 약 4GB 확인.
+- 원인 2: 메모리 전용 익명 세션이 앱 화면 재생성 때 다른 UUID로 바뀌어 승인 프로필을 잃음. 실제 DB에서 새 환자 프로필 NULL을 확인.
+- 수정: Android CLOUD_DEMO만 flutter_secure_storage 11.2.0(BSD-3-Clause, Android min SDK 24) 사용. Keystore 기반 기본 암호화 저장, 프로젝트/채널별 키 격리, 복원된 세션 재사용, 백업 제외. 웹/일반 로그인과 DB 권한은 유지.
+- 분석 지적 0, Flutter 테스트 **19개 통과**. 저장소 재생성·키 격리·세션 삭제 검사 포함.
+- APK 업데이트 및 앱 강제 종료/재시작 후 GYEOT_DEVICE_RESTORED=true 두 번, 실제 서버 조회에서 추가 환자 계정 0·기존 승인 1·환자 연결 1 확인.
+- 새 Android 36.1에서 실제 웹의 새 금식 안내 → 앱 patientAlerts→guidance 렌더링 → 앱 확인 → 웹 반환까지 통합 시나리오 **재통과(30초)**. 보존된 같은 UUID로 실행돼 재승인 불필요.
+- flutter drive --keep-app-running으로 앱/암호화 저장소를 제거하지 않고 검사. host screenshot callback으로 [실제 에뮬레이터 앱 화면](fixed-emulator-patient.png) 보존.
+- 초기 host driver의 screenshot callback 인자 형식 오류는 현재 SDK의 optional args 형식으로 수정 후 재실행 통과. 제품 앱 동작 오류와 구분.
+- Android APK 빌드(65.5초·진단 포함 40.1초), 웹 release 빌드(67.3초) 성공. 기존 CupertinoIcons 탐색 경고는 동일하며 실제 SVG/글꼴 렌더링 확인.
+- 미실행: 실물 Android 기기, 장시간 안정성, 이전 Android 37 기기의 부팅 정지 원인 진단. DB를 바꾸지 않아 기존 SQL 49개는 이번에 재실행하지 않음.
+- 최종 일반 main.dart APK 재빌드(34.6초)·업데이트 설치·정상 시작, 같은 암호화 세션 복원 확인. 테스트 앱/저장소를 제거하지 않아 추가 승인은 없었음.
+- 최종 분석 No issues found, lib/test/integration_test/test_driver 19파일 포맷 0 changed.
+- 새 에뮬레이터에서 앱 프로세스 유지 및 lowmemorykiller의 앱 종료 기록 없음 확인. 장시간 안정성 보장은 아님.

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/demo_app.dart';
 import 'services/demo_store.dart';
+import 'services/secure_demo_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,13 +36,30 @@ Future<void> main() async {
     return;
   }
   try {
+    const cloudDemo = bool.fromEnvironment('CLOUD_DEMO');
+    final rememberDemoDevice =
+        cloudDemo && !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     await Supabase.initialize(
       url: url,
       publishableKey: key,
-      // Shared demonstration devices must not retain refresh tokens on disk.
-      authOptions: const FlutterAuthClientOptions(persistSession: false),
+      // Only Android demo identities persist, encrypted by Android Keystore.
+      // The web and regular login modes continue to use memory-only sessions.
+      authOptions: FlutterAuthClientOptions(
+        persistSession: false,
+        localStorage: rememberDemoDevice
+            ? SecureDemoStorage('gyeot-demo-${Uri.parse(url).host}-$channel')
+            : null,
+      ),
     );
-    if (const bool.fromEnvironment('CLOUD_DEMO')) {
+    assert(() {
+      if (rememberDemoDevice) {
+        debugPrint(
+          'GYEOT_DEVICE_RESTORED=${Supabase.instance.client.auth.currentSession != null}',
+        );
+      }
+      return true;
+    }());
+    if (cloudDemo && Supabase.instance.client.auth.currentSession == null) {
       await Supabase.instance.client.auth.signInAnonymously(
         data: {'demo_channel': channel},
       );

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -6,6 +5,10 @@ import 'package:gyeot/main.dart' as app;
 import 'package:gyeot/app/demo_app.dart';
 
 void main() {
+  const marker = String.fromEnvironment(
+    'REALTIME_MARKER',
+    defaultValue: '실시간 연결 검증 완료 · 가상 금식 안내',
+  );
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
     'Cloud web update reaches Android and receipt returns to web',
@@ -32,20 +35,17 @@ void main() {
       await until(
         () =>
             store.cases.isNotEmpty &&
-            store.cases.single.guidance['fasting'] == '실시간 연결 검증 완료 · 가상 금식 안내',
+            store.cases.single.guidance['fasting'] == marker,
       );
       expect(store.connected, isTrue);
       await tester.tap(find.byTooltip('알림'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('금식·복약·회진·면담 안내 갱신').first);
       await tester.pumpAndSettle();
-      expect(find.text('실시간 연결 검증 완료 · 가상 금식 안내'), findsOneWidget);
+      expect(find.text(marker), findsOneWidget);
       await binding.convertFlutterSurfaceToImage();
       await tester.pump();
-      final bytes = await binding.takeScreenshot('realtime-patient');
-      await File(
-        '${Directory.systemTemp.path}/realtime-patient.png',
-      ).writeAsBytes(bytes);
+      await binding.takeScreenshot('realtime-patient');
       await tester.tap(find.byTooltip('알림'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('안내를 확인했어요'));

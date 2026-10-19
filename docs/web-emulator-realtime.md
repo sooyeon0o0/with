@@ -1,7 +1,7 @@
 # 웹 ↔ Android 에뮬레이터 실시간 시연
 
 2026-10-19: Supabase Cloud Free / 서울 리전 `gyeot-demo`를 생성하고 실제 양방향 연동을 검증했습니다.
-의료진 웹은 `http://127.0.0.1:8342/`, 환자 앱은 `Pixel_9a / emulator-5554`입니다.
+의료진 웹은 `http://127.0.0.1:8342/`, 환자 앱은 `Medium_Phone_API_36.1 / emulator-5554`입니다.
 
 ## 서버 설정
 
@@ -19,13 +19,13 @@
 의료진의 `demo_staff` 플래그와 담당 관계는 서버 관리자만 배정하며, 통합 단계 변경은 고정된 가상 환자 A에만 허용됩니다.
 그 외 환자·기존 간호사·의사 계정의 권한과 정상 단계 순서·버전 충돌 검사는 유지됩니다.
 
-토큰은 메모리에만 있고 디스크·빌드 설정에 저장하지 않습니다.
-**웹 새로고침, 앱 종료 후 재실행, PC 재부팅 시 새 익명 기기가 만들어지므로 재승인이 필요합니다.**
+Android Cloud 시연은 승인된 세션을 Android Keystore 기반 암호화 저장소에 보관하고 재실행 시 복원합니다. 비밀번호·토큰을 평문 환경설정이나 빌드에 넣지 않습니다.
+**Android 앱의 일반 재실행은 같은 기기를 유지합니다. 웹 새로고침·앱 로그아웃·앱 데이터 삭제 후에는 새 기기 승인이 필요합니다.**
 재승인 SQL은 이전 시연 프로필·담당 관계를 비활성화하고 기록은 보존합니다.
 
 ## 재실행
 
-에뮬레이터를 켜고 터미널 두 개에서 각각 실행합니다. 실행 중인 동일 포트가 있으면 중복 실행하지 않습니다.
+Medium_Phone_API_36.1을 메모리 4GB로 실행합니다. 기존 2GB Pixel_9a(Android 37)는 메모리 부족으로 앱을 반복 종료했고 4GB cold boot도 응답이 멈춰 교체했습니다. 기존 AVD 데이터는 삭제하지 않았습니다. 터미널 두 개에서 각각 실행합니다. 실행 중인 동일 포트가 있으면 중복 실행하지 않습니다.
 
 ```powershell
 .\scripts\run-realtime-demo.ps1 -Target web -AnonymousDemo
@@ -68,3 +68,18 @@ flutter test integration_test/realtime_demo_test.dart -d emulator-5554 --dart-de
 ```powershell
 .\scripts\build-demo.ps1 -Channel patient -Target apk -AnonymousDemo
 ```
+
+## 2026-10-19 수정 후 시연
+
+Android는 이제 세션을 암호화 보관하므로 일반적인 앱 재실행마다 기기 승인을 반복할 필요가 없습니다.
+처음 설치·로그아웃·앱 데이터 삭제·다른 AVD를 사용하면 최초 승인이 필요합니다. 웹의 새로고침은 여전히 메모리 세션 정책입니다.
+
+권장 에뮬레이터 실행:
+
+```powershell
+emulator -avd Medium_Phone_API_36.1 -memory 4096 -no-snapshot-load -no-snapshot-save
+```
+
+최신 재검증은 `flutter drive --keep-app-running`과 `test_driver/realtime_driver.dart`를 사용합니다.
+REALTIME_MARKER를 새 문구로 지정하고 준비 로그 뒤 웹에서 같은 문구를 저장하면 새 Realtime 이벤트를 검증할 수 있습니다.
+실제 앱 화면은 `docs/fixed-emulator-patient.png`에 저장됩니다. 종료 후 일반 main.dart APK로 업데이트 설치해 세션을 유지합니다.
