@@ -113,7 +113,13 @@ class DemoStore extends ChangeNotifier {
         schema: 'public',
         table: table,
         callback: (_) {
-          if (identical(_realtime, realtime)) unawaited(refresh());
+          if (identical(_realtime, realtime)) {
+            unawaited(
+              refresh(
+                invalidate: table == 'profiles' || table == 'care_assignments',
+              ),
+            );
+          }
         },
       );
     }
@@ -138,9 +144,9 @@ class DemoStore extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> reconnect() => localPreview ? refresh() : _bind();
+  Future<void> reconnect() => localPreview || connected ? refresh() : _bind();
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool invalidate = false}) async {
     if (localPreview) {
       final generation = ++_generation;
       final rows = await repository.cases();
@@ -166,10 +172,12 @@ class DemoStore extends ChangeNotifier {
     if (_disposed || !signedIn) return;
     final generation = ++_generation;
     final uid = client.auth.currentUser!.id;
-    _clear();
-    loading = true;
+    // Keep the current authorized view during ordinary polls/data changes.
+    // Permission changes, auth switches and disconnections still clear it.
+    if (invalidate) _clear();
+    loading = role == null;
     error = null;
-    _notify();
+    if (loading) _notify();
     try {
       final profile = await client
           .from('profiles')
@@ -183,6 +191,7 @@ class DemoStore extends ChangeNotifier {
               client.auth.currentUser?.id != uid) {
             return;
           }
+          _clear();
           pendingDeviceId = uid;
           error = '이 시연 기기의 연결 승인이 필요합니다.';
           return;

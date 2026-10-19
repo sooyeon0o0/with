@@ -109,3 +109,11 @@ REALTIME_MARKER를 새 문구로 지정하고 준비 로그 뒤 웹에서 같은
 반복 시연은 이 버튼을 사용합니다. 브라우저 자체 새로고침은 진행을 초기화하지 않으며 같은 승인 세션을 복원합니다.
 
 Android 실제 검증은 `integration_test/restart_demo_test.dart`를 `flutter drive --keep-app-running`으로 실행하고 `DEMO_PATIENT_READY_FOR_RESTART` 이후 웹 버튼을 누릅니다. 기존 `test_driver/realtime_driver.dart`를 사용하며 결과 화면은 `docs/restarted-emulator-patient.png`에 저장합니다. 종료 후 일반 main.dart APK를 업데이트 설치해 테스트 앱을 교체합니다.
+
+## 자동 갱신과 화면 표시
+
+권한 재검증은 30초마다 계속 수행합니다. 정상 연결의 일반 재조회·Realtime 데이터 변경은 현재 승인 화면을 유지하고 새 결과를 모아서 교체합니다. 최초 조회만 전체 로딩을 표시합니다.
+
+프로필·담당 관계 변경 이벤트, 연결 끊김, 재검증 실패, 로그아웃·계정 전환은 기존 화면 정보를 비웁니다. 오래된 비동기 응답은 세대/현재 계정 검사를 통과하지 못하면 표시하지 않습니다. 연결된 상태의 앱 복귀는 구독을 새로 만들지 않고 데이터만 재조회합니다.
+
+실제 Android 주기 검증: `integration_test/background_refresh_test.dart`를 기존 `test_driver/realtime_driver.dart`와 `flutter drive --keep-app-running`으로 실행합니다. 36초 관찰 중 주기 갱신이 실제 완료됐는지와 빈 화면/전체 로딩 상태가 발생하지 않았는지를 함께 검사합니다. 결과 화면은 `docs/stable-refresh-emulator.png`입니다.
