@@ -34,14 +34,11 @@ class Dashboard extends StatelessWidget {
     appBar: AppBar(
       title: Text(store.channel == 'staff' ? '곁 · 담당 환자' : '곁 · 오늘의 여정'),
       actions: [
-        TextButton(
-          onPressed: store.busy
-              ? null
-              : store.localPreview
-              ? store.resetPreview
-              : store.logout,
-          child: Text(store.localPreview ? '시연 초기화' : '로그아웃'),
-        ),
+        if (!store.localPreview)
+          TextButton(
+            onPressed: store.busy ? null : store.logout,
+            child: const Text('로그아웃'),
+          ),
       ],
     ),
     body: RefreshIndicator(

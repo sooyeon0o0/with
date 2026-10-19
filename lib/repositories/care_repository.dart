@@ -5,6 +5,11 @@ class CareRepository {
   CareRepository(this.client);
   final SupabaseClient client;
 
+  Future<void> restartDemo(CareCase c) => client.rpc(
+    'restart_demo',
+    params: {'p_case_id': c.id, 'p_version': c.version},
+  );
+
   Future<List<Map<String, dynamic>>> alerts() => client
       .from('patient_alerts')
       .select()

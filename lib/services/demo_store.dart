@@ -44,10 +44,16 @@ class DemoStore extends ChangeNotifier {
     await refresh();
   }
 
-  Future<void> resetPreview() async {
-    if (!localPreview) return;
-    (repository as PreviewCareRepository).reset();
-    await refresh();
+  bool canRestartDemo(CareCase c) =>
+      channel == 'staff' &&
+      ((localPreview && role == 'staff') ||
+          (approvedDemoStaff &&
+              c.id == '10000000-0000-0000-0000-000000000001'));
+
+  Future<bool> restartDemo(CareCase c) async {
+    if (busy || !canRestartDemo(c)) return false;
+    await save(() => repository.restartDemo(c));
+    return error == null;
   }
 
   final CareRepository repository;

@@ -45,10 +45,6 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                         ? null
                         : (_) => store.enterPreview(e.key),
                   ),
-                TextButton(
-                  onPressed: store.busy ? null : store.resetPreview,
-                  child: const Text('시연 초기화'),
-                ),
               ],
             ),
           ),
@@ -95,6 +91,43 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
       ],
     ),
   );
+
+  Future<void> _restartDemo(CareCase c) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('시연을 처음부터 시작할까요?'),
+        content: const Text(
+          '가상환자 A를 수술 준비 단계로 돌리고 일정·안내를 새 시연 기준으로 설정합니다. '
+          '기존 알림과 안내 확인 기록은 지워집니다.\n\n'
+          '기기 연결과 의료진 권한은 유지됩니다.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('처음부터 시작'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final success = await store.restartDemo(c);
+    if (!mounted) return;
+    if (success) {
+      setState(() {
+        patientPage = 'patient';
+        webPage = 'rooms';
+        selectedCaseId = null;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('시연을 처음부터 시작했습니다.')));
+    }
+  }
 
   Widget _web(BuildContext context) {
     if (store.loading) return const Center(child: CircularProgressIndicator());
@@ -216,6 +249,15 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                             onPressed: () => _patientPreview(context),
                             child: const Text('환자 앱 미리보기'),
                           ),
+                          for (final c in store.cases.where(
+                            store.canRestartDemo,
+                          ))
+                            TextButton(
+                              onPressed: store.busy
+                                  ? null
+                                  : () => _restartDemo(c),
+                              child: const Text('시연 처음부터 시작'),
+                            ),
                         ],
                       ),
                     ),

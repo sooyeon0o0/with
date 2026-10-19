@@ -118,3 +118,16 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - 별도 내장 브라우저 탭에서 승인 대기 실제 렌더링 확인: browser-device-pending.png. Chrome 자체는 제어 도구가 연결되지 않아 직접 확인 미실행. 사용자 연결 코드 응답 후 정확한 가상 기기 배정 필요. 새 APK는 미빌드/미설치.
 - 사용자 제공 현재 Chrome UUID에만 가상 의료진 역할 및 case A 담당 배정 완료. 실제 Cloud에서 active/demo_staff=true 및 case A 관계 확인. 기존 patient/IAB 배정은 변경하지 않음. 증거 chrome-device-approved.png. Chrome 렌더링 확인은 사용자 응답 대기.
 - 최종 사용자 확인: 같은 Chrome 창에서 ‘다시 확인’ 후 의료진 화면 정상 진입. 이번 Chrome→에뮬레이터의 새 변경 왕복 테스트는 별도로 미실행.
+
+## 2026-10-19 시연 처음부터 시작 버튼
+
+- UI: 의료진 왼쪽 메뉴에 버튼 및 내용 확인/취소 창 추가. 로컬 시연/서버 승인 demo_staff만 표시. 환자에게 버튼 없음.
+- DB: 202610190002_restart_demo.sql 적용. 서버의 고정 가상 A·활성 승인 의료진·활성 담당 관계 검사, 행 잠금과 버전 충돌 검사. 기본 안내·준비 단계·15분 경계 기준 가상 일정 복원. 해당 환자의 알림·확인 기록만 비움. 계정·담당·다른 환자·내부 메모·감사 보존.
+- Flutter 테스트 21개 통과, 최종 analyze 0, Dart format 22개 0 changed.
+- 임베디드 PostgreSQL 전체 67개 검사(기존49 + 초기화18) 통과. 실제 Supabase Cloud 초기화18개 검사 통과 및 rollback 확인. 일반 역할·담당 철회·비활성·타 환자·null/중복/오래된 버전 거부, 성공 시 초기화/다른 환자/담당 보존·감사 추가 검증.
+- 실제 웹 확인창 취소 시 기존 단계 유지. 실제 승인 웹 버튼 → Android 36.1/4GB에서 Realtime 초기화 통합 테스트 통과. 최종 가상 일정(입실→수술 종료→회진 순서) 반영 재검증 53초 통과. 초기화 전후 동일 환자 Auth ID·연결 유지, 안내 기본값·알림/확인 0 확인.
+- 증거: restart-demo-confirm.png, restart-demo-web.png, restarted-emulator-patient.png.
+- 일반 main.dart APK 최종 빌드 26.6초 성공, 업데이트 설치/재시작 뒤 암호화 세션 복원 true 및 PID 7999 확인. 테스트 앱은 일반 시연 앱으로 교체 완료.
+- 사용자 제공 새 Chrome 코드만 배정해 최신 웹 진입 가능. Chrome 자체 자동화는 미연결이며 실제 버튼/Android 연동은 같은 빌드의 내장 브라우저에서 검증.
+- 기존 미실행: 외부 Cloudflare 배포·실물 기기·장시간 안정성. 이번 초기화 요청의 완료 조건에는 포함하지 않음.
+- 최종 Cloud 상태: stage preparing·version13·알림0·안내확인0·기존 환자 UUID 유지 확인. 최종 의료진 웹 릴리스 빌드62.5초 성공(기존 CupertinoIcons 폰트 참조 경고는 유지되며 이번 버튼의 SVG/Material 렌더링 정상 확인).

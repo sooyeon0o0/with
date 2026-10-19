@@ -15,7 +15,7 @@ service_role·`sb_secret_...`·DB 비밀번호는 프런트엔드와 빌드 환�
 
 ## 2. DB와 가상 계정
 
-1. SQL Editor에서 `supabase/migrations/202610150001_demo.sql` 다음 `202610180001_patient_screens.sql`을 순서대로 **한 번씩** 실행합니다.
+1. SQL Editor에서 `supabase/migrations/`의 `202610150001_demo.sql` → `202610180001_patient_screens.sql` → `202610190001_approved_demo_devices.sql` → `202610190002_restart_demo.sql`을 순서대로 **한 번씩** 실행합니다.
    기존 같은 이름의 테이블이 있는 프로젝트에 덮어씌우지 말고 전용 프로젝트를 사용하세요.
 2. Authentication → Users → Add user/Create user에서 아래 다섯 계정을 만듭니다.
    이메일 확인은 관리자 생성 시 완료 처리하고, 각 계정에 서로 다른 비밀번호를 직접 정하세요.
@@ -23,9 +23,9 @@ service_role·`sb_secret_...`·DB 비밀번호는 프런트엔드와 빌드 환�
 3. 시연용 계정 생성 후 Auth 설정에서 신규 사용자 가입을 끕니다. 공개 회원가입 UI도 없습니다.
 4. `supabase/seed_demo.sql`을 실행합니다. 반복 실행은 기존 데이터와 진행 상태를 덮어쓰지 않습니다.
 5. Database → Publications/Replication에서 `supabase_realtime`에
-   care_cases·patient_receipts·care_assignments·profiles가 포함됐는지 확인합니다.
+   care_cases·patient_receipts·care_assignments·profiles·patient_alerts가 포함됐는지 확인합니다.
    마이그레이션에서 등록하며 staff_notes·audit_events는 등록하지 않습니다.
-6. SQL Editor에서 `supabase/tests/security.sql`과 `supabase/tests/patient_screens.sql`을 각각 실행합니다. 오류 없이 마지막 rollback까지 도달해야 합니다.
+6. SQL Editor에서 `supabase/tests/`의 `security.sql`, `patient_screens.sql`, `approved_demo_devices.sql`, `restart_demo.sql`을 각각 실행합니다. 오류 없이 마지막 rollback까지 도달해야 합니다.
    테스트는 별도 가상 UUID만 사용하며 변경을 남기지 않습니다.
 
 | 이메일 | 서버 역할·배정 |
@@ -121,8 +121,10 @@ Windows 환경에서 iOS 네이티브 앱 서명·App Store 제출은 준비하�
 9. 담당 배정 active=false로 전환 후 화면 제거·쓰기 거부 확인. 이벤트 누락 시 30초 재검증 또는 다시 연결.
 10. 네트워크 단절·앱 복귀·로그아웃 후 이전 데이터 숨김과 재로그인 확인.
 
-검증 후 초기화가 필요하면 관리자 SQL에서 A의 stage='preparing', 예상 범위를 갱신하고 **version=version+1**로 변경하세요.
-기존 receipt를 새 버전의 확인으로 취급하지 않습니다. 가상 계정·감사 기록을 반복 삭제할 필요는 없습니다.
+승인된 Cloud 시연 의료진은 왼쪽 메뉴의 **시연 처음부터 시작** 버튼으로 가상 A를 초기화합니다.
+`202610190002_restart_demo.sql`을 먼저 적용해야 하며, 일반 doctor/nurse 계정에는 버튼/실행 권한이 없습니다.
+확인창에서 진행하면 준비 단계·새 가상 일정·기본 안내를 복원하고 알림·안내 확인 기록을 비웁니다.
+계정·담당 관계·내부 메모·감사 기록은 보존하고 **version=version+1**로 과거 요청을 거부합니다.
 
 ## 7. 무료 한도와 운영
 

@@ -5,7 +5,7 @@
 
 ## 서버 설정
 
-- `202610150001_demo.sql` → `202610180001_patient_screens.sql` → `202610190001_approved_demo_devices.sql` 순서로 적용했습니다.
+- `202610150001_demo.sql` → `202610180001_patient_screens.sql` → `202610190001_approved_demo_devices.sql` → `202610190002_restart_demo.sql` 순서로 적용했습니다.
 - 세 SQL 검사 파일의 권한·상태 검사 49개가 실제 Cloud와 PGlite에서 통과했습니다.
 - `care_cases`, `patient_receipts`, `care_assignments`, `profiles`, `patient_alerts`가 Realtime publication에 포함됩니다.
 - URL·publishable key는 Git에서 제외한 `config/demo.json`에 저장했습니다. DB 비밀번호·service_role/secret 키는 앱·문서에 넣지 않았습니다.
@@ -91,3 +91,20 @@ REALTIME_MARKER를 새 문구로 지정하고 준비 로그 뒤 웹에서 같은
 최신 웹은 미배정 익명 계정에 ‘이 시연 기기의 연결 승인이 필요합니다’와 연결 코드(현재 사용자 UUID)를 표시합니다. 이 코드는 비밀번호나 토큰이 아닙니다. 사용자가 자신의 Chrome에 표시된 코드를 전달한 뒤 관리자가 해당 UUID의 역할·가상 환자 담당 관계를 배정합니다. 가입 시각이나 demo_channel 값만으로 알 수 없는 계정을 자동 승인하지 않습니다.
 
 승인 대기 중에는 창을 열어 둡니다. 승인 후 ‘다시 확인’을 누르면 같은 세션으로 재조회합니다. 브라우저 새로고침이나 새 탭은 새 익명 계정을 만들므로 다시 승인해야 합니다. 비활성 계정·다른 역할·통신 실패를 신규 기기 승인 대기로 표시하지 않습니다. Android 앱의 암호화 세션 복원 정책은 그대로입니다.
+
+## 시연 처음부터 시작
+
+의료진 웹 왼쪽 메뉴의 **시연 처음부터 시작 → 처음부터 시작**을 누릅니다. ‘취소’는 데이터를 변경하지 않습니다. 승인된 시연 의료진에게만 표시되며 서버도 같은 권한·담당 관계와 고정 가상 환자 A를 검사합니다.
+
+초기화 내용:
+- 준비 단계, 기본 공개 안내·금식/복약/면담 안내 복원
+- 다음 15분 경계 시각을 기준으로 입실 +1시간~1시간30분, 수술 종료 +2시간~2시간30분, 회진 +3시간~3시간30분의 **가상 일정** 설정. 의료적 예측/기준이 아님
+- 해당 가상 환자의 앱 내 알림·안내 확인 기록 비우기
+
+계정·기기 승인·환자 연결·내부 메모·감사 기록은 유지합니다. 가상 환자 A의 버전을 증가시켜 이전 시연 화면의 저장·안내 확인·중복 초기화를 거부합니다. 다른 환자는 바뀌지 않습니다. 원격 상태 변경은 기존 care_cases Realtime 구독으로 환자 앱에도 반영됩니다.
+
+추가 서버 마이그레이션: `supabase/migrations/202610190002_restart_demo.sql`. 실제 gyeot-demo Cloud에는 적용했습니다. `supabase/tests/restart_demo.sql`은 트랜잭션 롤백으로 복원되는 18개 권한/상태 검사입니다. 첫 적용 전에는 운영 데이터가 아닌 전용 가상 시연 프로젝트인지 확인합니다.
+
+반복 시연은 이 버튼을 사용합니다. 브라우저 자체 새로고침은 여전히 새 익명 계정을 생성하는 별도 동작입니다.
+
+Android 실제 검증은 `integration_test/restart_demo_test.dart`를 `flutter drive --keep-app-running`으로 실행하고 `DEMO_PATIENT_READY_FOR_RESTART` 이후 웹 버튼을 누릅니다. 기존 `test_driver/realtime_driver.dart`를 사용하며 결과 화면은 `docs/restarted-emulator-patient.png`에 저장합니다. 종료 후 일반 main.dart APK를 업데이트 설치해 테스트 앱을 교체합니다.

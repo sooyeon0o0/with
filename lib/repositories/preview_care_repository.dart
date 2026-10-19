@@ -11,27 +11,48 @@ class PreviewCareRepository extends CareRepository {
   late Map<String, dynamic> _row;
   int? _acknowledged;
   final List<Map<String, dynamic>> _alerts = [];
-  void reset() {
+  void reset({int version = 1}) {
     final now = DateTime.now().toUtc();
+    final baseline = DateTime.fromMillisecondsSinceEpoch(
+      (now.millisecondsSinceEpoch / 900000).ceil() * 900000,
+      isUtc: true,
+    );
     _row = {
       'id': 'preview-a',
       'display_name': '가상환자 A',
       'stage': 'preparing',
-      'version': 1,
-      'expected_min': now.add(const Duration(hours: 1)).toIso8601String(),
-      'expected_max': now.add(const Duration(minutes: 90)).toIso8601String(),
+      'version': version,
+      'expected_min': baseline.add(const Duration(hours: 1)).toIso8601String(),
+      'expected_max': baseline
+          .add(const Duration(minutes: 90))
+          .toIso8601String(),
+      'surgery_min': baseline.add(const Duration(hours: 2)).toIso8601String(),
+      'surgery_max': baseline
+          .add(const Duration(minutes: 150))
+          .toIso8601String(),
+      'rounds_min': baseline.add(const Duration(hours: 3)).toIso8601String(),
+      'rounds_max': baseline
+          .add(const Duration(minutes: 210))
+          .toIso8601String(),
       'updated_at': now.toIso8601String(),
       'patient_message': '수술 준비 중입니다. 의료진의 안내를 기다려 주세요.',
     };
     _acknowledged = null;
     _alerts.clear();
     _row['guidance'] = {
-      'fasting': '공개된 안내 확인 중',
+      'fasting': '가상 금식 안내 확인 중',
       'medication': '가상 복약 안내 확인 중 · 투여 전',
-      'rounds': '회진 시간 재확인 중',
+      'rounds': '가상 회진 일정 확인 중',
       'meeting': '확정 일정 없음',
       'infusion': '확인된 수액 안내 없음',
     };
+  }
+
+  @override
+  Future<void> restartDemo(CareCase c) async {
+    _check(c);
+    if (previewRole != 'staff') throw StateError('access denied');
+    reset(version: c.version + 1);
   }
 
   void _alert(String screen, String title) {
