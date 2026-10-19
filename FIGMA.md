@@ -1,5 +1,7 @@
 # 곁 — Figma 화면 및 연결 자료
 
+2026-10-01 최신 상태: 의료진 모바일 화면 9개와 진입 버튼 2개를 제거하고, 별도 `03 · 의료진 웹` 페이지에 1440px 데스크톱 시안 3개를 제작했다. 환자·보호자·시설 안내 등 모바일 29개 화면과 연결 대상 누락 0건 상태는 유지한다. [최신 제거·검증 기록](docs/design/staff-mobile-removal.json). 아래 38개 화면·26개 검사는 삭제 전 모바일 이력이다.
+
 작성일: 2026-09-17. VS Code에서 디자인을 찾아보기 위한 진입 문서다. 디자인 원본은 아래 Figma 클라우드 파일이며, 이 문서와 첨부 JSON은 `.fig` 원본 내보내기 파일이 아니다.
 
 ## 디자인 바로 열기
@@ -9,6 +11,9 @@
 | 전체 디자인 원본 | [곁 Figma 파일](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou) |
 | 클릭하며 시연하기 | [로그인부터 프로토타입 시작](https://www.figma.com/proto/CbopzDjY4qCvBEwZA41dou?node-id=7-53&starting-point-node-id=7%3A53&page-id=0%3A1&scaling=scale-down) |
 | 편집 가이드 | [가이드 프레임](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=6-17) |
+| 의료진 웹 — 수술실 현황 | [W02 수술실 현황](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=122-963) |
+| 의료진 웹 — 수술 환자 목록 | [W03 수술 환자 목록](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=122-964) |
+| 의료진 웹 — 환자 상세 패널 | [W04 환자 상세 패널](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=122-965) |
 | 환자 병실 여정 | [회진·투약·수액 화면](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=10-154) |
 | 보호자 병실 여정 | [공유 허용 항목 화면](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=10-562) |
 | 보호자 초기 여정 | [초기 여정 화면](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=54-1286) |
@@ -42,6 +47,6 @@
 | [병실 여정 검증 코드](docs/design/ward-journey-qa.js) | 당시 검증에 사용한 코드 |
 | [Lucide 라이선스](docs/design/lucide-LICENSE.txt) | 아이콘 출처의 라이선스 |
 
-2026-09-16 기록 기준 총 38개 화면, 저장 동작 검사 26개 통과다. 기존 명세 본문의 37개 화면·14개 검사는 초기 이력이며, 명세 상단과 병실 여정 수정 기록이 최신이다. 이번 작업에서는 원본 디자인을 다시 검사하지 않았다. 모든 의료 데이터는 가상 시연 자료이며 Flutter 화면 구현 완료를 의미하지 않는다.
+2026-09-16 기록 기준 모바일은 총 38개 화면, 저장 동작 검사 26개 통과 이력이며 이후 의료진 모바일 9개가 제거됐다. 2026-10-01에는 의료진 웹 3개 화면의 레이어 구조·글꼴·placeholder·이미지 fill과 1440×1024 렌더링을 확인했다. 모든 의료 데이터는 가상 시연 자료이며 Flutter 또는 웹 화면 구현 완료를 의미하지 않는다.
 
 VS Code에서 이 문서를 열고 `Ctrl+Shift+V`로 미리 보면 위 화면·자료 링크를 선택할 수 있다.
