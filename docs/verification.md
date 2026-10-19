@@ -160,3 +160,20 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - 기존 미푸시 구현 커밋 12개에서 자격증명 문자열 검사 통과. config/demo.json은 Git 제외 확인. 개인 TreeTodo.md·로드맵·인계는 PR 제외.
 - Supabase 프로젝트 생성 화면 이미지의 비밀번호 입력이 비어 있음을 육안 확인해 증거 자료에 포함: [프로젝트 준비 화면](supabase-project-ready.png).
 - 이번 PR 준비에서는 실행 코드·DB 스키마를 변경하지 않음. Cloud SQL·실시간 시연·웹/APK 빌드는 기존 위 검증 기록을 참조하며 이번에 반복 실행하지 않음. 외부 배포·실물 기기·장시간 검증은 미실행 상태 유지.
+
+## 2026-10-19 팀원 의료진 기기 추가 승인
+
+- 기존 시연 연결을 교체하지 않는 관리자용 supabase/add_demo_staff_device.sql 추가. 기존 교체용 SQL은 용도를 명시하고 팀원 추가에 사용하지 않도록 구분.
+- PGlite 0.5.10에서 실제 추가 승인 SQL을 실행: 신규 27개 검사 및 기존 보안/화면/승인/초기화 SQL 67개 통과.
+- 검사 범위: 기존 환자·의료진 프로필/담당·환자 연결/버전/진행/알림/확인/메모/감사 보존, 두 팀원 추가·중복 실행·선택 기기 재활성화, 기존 및 신규 의료진 세 명의 RLS 조회·정상 단계 수정. 다른 환자 미배정, 환자 채널·일반 로그인·기존 비시연 프로필·없는 계정·미인증/일반 클라이언트·시연 환자 미구성 거부.
+- node --check scripts/test-demo-staff-approval.mjs 통과. flutter analyze --no-pub 지적 0, flutter test --no-pub --reporter expanded 25개 통과.
+- 테스트는 메모리 PostgreSQL을 사용하며 운영 서버를 변경하지 않습니다. 새 기기 UUID가 제공되지 않아 실제 팀원 승인·Cloud 재시연은 미실행. 스키마·RLS·Flutter 코드 변경이 없어 마이그레이션·웹/APK 재빌드는 하지 않았습니다.
+
+SQL 회귀 검사를 재현하려면 Node.js와 PGlite 0.5.10이 필요합니다. 별도 테스트 폴더에 설치한 후 실행할 수 있으며 앱 의존성은 바뀌지 않습니다.
+
+```powershell
+npm install --prefix "$env:TEMP/gyeot-sql-test" --no-save @electric-sql/pglite@0.5.10
+$env:PGLITE_MODULE_PATH = "$env:TEMP/gyeot-sql-test/node_modules/@electric-sql/pglite/dist/index.js"
+node scripts/test-demo-staff-approval.mjs
+Remove-Item Env:PGLITE_MODULE_PATH
+```
