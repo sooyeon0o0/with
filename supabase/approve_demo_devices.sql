@@ -1,7 +1,7 @@
 -- SQL Editor / project admin only. Replace both UUID placeholders with the
 -- IDs of the two devices you just launched, not a request from an unknown user.
--- Repeat for a new identity (web refresh, logout, or cleared app data).
--- Ordinary Android Cloud demo restarts restore encrypted session storage.
+-- Repeat only for a new identity (logout, cleared data, another browser/origin).
+-- Android and web Cloud demo restarts restore encrypted session storage.
 begin;
 do $demo$
 declare

@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Android-only Cloud demo sessions. Permissions are still checked by the DB.
+/// Encrypted Android/web Cloud demo sessions. DB permissions still apply.
 class SecureDemoStorage extends LocalStorage {
   const SecureDemoStorage(this.sessionKey);
   final String sessionKey;

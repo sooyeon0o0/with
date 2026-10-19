@@ -21,7 +21,9 @@ class ConnectionNotice extends StatelessWidget {
               const SizedBox(height: 8),
               SelectableText(store.pendingDeviceId!),
               const SizedBox(height: 16),
-              const Text('이 창을 열어 둔 채 승인을 기다려 주세요.\n새로고침하면 연결 코드가 바뀝니다.'),
+              const Text(
+                '처음 한 번 연결하면 다음부터 자동으로 연결됩니다.\n로그아웃하거나 앱·사이트 데이터를 삭제하면 다시 연결해야 합니다.',
+              ),
             ],
             const SizedBox(height: 16),
             FilledButton(

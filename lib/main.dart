@@ -38,12 +38,13 @@ Future<void> main() async {
   try {
     const cloudDemo = bool.fromEnvironment('CLOUD_DEMO');
     final rememberDemoDevice =
-        cloudDemo && !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+        cloudDemo &&
+        (kIsWeb || defaultTargetPlatform == TargetPlatform.android);
     await Supabase.initialize(
       url: url,
       publishableKey: key,
-      // Only Android demo identities persist, encrypted by Android Keystore.
-      // The web and regular login modes continue to use memory-only sessions.
+      // Demo sessions use Keystore on Android or WebCrypto on HTTPS/localhost.
+      // Regular login mode continues to use memory-only sessions.
       authOptions: FlutterAuthClientOptions(
         persistSession: false,
         localStorage: rememberDemoDevice
