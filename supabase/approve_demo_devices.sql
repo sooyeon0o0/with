@@ -1,3 +1,6 @@
+-- INITIAL SETUP / DEVICE REPLACEMENT ONLY: retires previous demo connections.
+-- To add teammates without disconnecting existing devices, use
+-- add_demo_staff_device.sql instead. No patient UUID is needed for staff addition.
 -- SQL Editor / project admin only. Replace both UUID placeholders with the
 -- IDs of the two devices you just launched, not a request from an unknown user.
 -- Repeat only for a new identity (logout, cleared data, another browser/origin).

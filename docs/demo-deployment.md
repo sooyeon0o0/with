@@ -61,7 +61,7 @@ flutter run -d <ANDROID_DEVICE_ID> --dart-define=DEMO_MODE=false --dart-define-f
 ```
 
 스마트폰과 PC는 각자 인터넷에 연결하면 됩니다. 같은 Wi-Fi나 개발 PC의 로컬 주소가 필요하지 않습니다.
-새로고침·앱 재시작 시 로그인 정보가 남지 않는 것은 시연 기기용 메모리 세션 정책입니다.
+일반 이메일 로그인은 메모리 세션입니다. `CLOUD_DEMO` 익명 시연은 암호화 세션을 복원합니다. 기존 시연 연결에 팀원 의료진 웹을 추가할 때는 [추가 승인 절차](web-emulator-realtime.md#팀원-기기-추가-승인--기존-연결-유지)를 따릅니다. 최초 구성·기기 교체용 SQL을 팀원 추가에 사용하지 않습니다.
 
 ## 4. Cloudflare Pages — 의료진 웹
 
