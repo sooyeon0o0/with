@@ -1,0 +1,110 @@
+{
+  "status": "current_ui_reference",
+  "decidedAt": "2026-10-19",
+  "source": "사용자 채팅에서 현재 사용할 웹·앱 UI로 확정",
+  "fileKey": "CSwJqPcnFAbu5OwmV5ttQT",
+  "fileName": "10-18 UI",
+  "fileUrl": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=0-1",
+  "supersedesFileKey": "CbopzDjY4qCvBEwZA41dou",
+  "verification": {
+    "checkedAt": "2026-10-19",
+    "method": "Figma get_metadata",
+    "scope": "아래 웹 3개·앱 8개 프레임의 ID·이름·크기 확인. 전체 화면 목록이 아님.",
+    "notPerformed": [
+      "렌더링 재검사",
+      "프로토타입 동작 재검사",
+      "Flutter·DB·실시간 연동 재검사"
+    ],
+    "historicalRecords": "이전 파일 JSON의 fileKey·노드 ID·과거 검증 결과는 이전 파일의 이력으로 보존"
+  },
+  "frames": [
+    {
+      "channel": "staff_web",
+      "id": "1:76",
+      "name": "W02 · 수술실 현황",
+      "width": 1440,
+      "height": 1024,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=1-76"
+    },
+    {
+      "channel": "staff_web",
+      "id": "1:196",
+      "name": "W03 · 수술 환자 목록",
+      "width": 1440,
+      "height": 1024,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=1-196"
+    },
+    {
+      "channel": "staff_web",
+      "id": "1:247",
+      "name": "W04 · 환자 상세 패널",
+      "width": 1440,
+      "height": 1024,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=1-247"
+    },
+    {
+      "channel": "patient_app",
+      "id": "84:577",
+      "name": "patient · 하늘 님, 안녕하세요",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=84-577"
+    },
+    {
+      "channel": "patient_app",
+      "id": "84:373",
+      "name": "surgery · 수술 과정",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=84-373"
+    },
+    {
+      "channel": "patient_app",
+      "id": "85:682",
+      "name": "guidance · 오늘의 안내",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=85-682"
+    },
+    {
+      "channel": "patient_app",
+      "id": "85:913",
+      "name": "recovery · 회복실에서 관찰 중이에요",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=85-913"
+    },
+    {
+      "channel": "patient_app",
+      "id": "85:1079",
+      "name": "ward · 병실로 돌아왔어요",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=85-1079"
+    },
+    {
+      "channel": "patient_app",
+      "id": "85:1224",
+      "name": "patientAfterSchedule · 수술·회진 안내가 바뀌었어요",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=85-1224"
+    },
+    {
+      "channel": "patient_app",
+      "id": "101:330",
+      "name": "patientDelay · 입실 예상시간이 바뀌었어요",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=101-330"
+    },
+    {
+      "channel": "patient_app",
+      "id": "101:405",
+      "name": "patientAlerts · 알림",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=101-405"
+    }
+  ]
+}

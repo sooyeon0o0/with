@@ -5,7 +5,9 @@ Flutter 환자 앱 ↔ Flutter 의료진 웹 ↔ Supabase Auth / PostgreSQL / Re
 
 ## 시작
 
-**2026-10-18: [10/18 UI 실행 화면·간호사 웹 ↔ 환자 앱 연결](docs/figma-1018-integration.md)**을 추가했습니다.
+2026-10-19 확정 디자인은 [10-18 UI](https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=0-1)의 앱·웹입니다. 현재 화면 링크와 이전 디자인 이력은 [FIGMA.md](FIGMA.md)를 확인하세요.
+
+**[10/18 UI 실행 화면·의료진 웹 ↔ 환자 앱 연결](docs/figma-1018-integration.md)**을 구현했습니다. 공통 규칙은 [AGENTS.md](AGENTS.md), 제품 기획은 [수술-입원-동행앱-기획서.md](수술-입원-동행앱-기획서.md)를 따릅니다.
 
 1. [구조 분석·구현 범위](docs/supabase-implementation.md)를 확인합니다.
 2. [Supabase 설정·무료 배포 절차](docs/demo-deployment.md)에 따라 가상 계정과 DB를 준비합니다.
