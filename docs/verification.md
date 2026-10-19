@@ -117,3 +117,4 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - 최종 분석 0, Dart 포맷 20개 차이 없음, Flutter 테스트 19개 통과. Cloud staff 웹 릴리스 85.3초 성공.
 - 별도 내장 브라우저 탭에서 승인 대기 실제 렌더링 확인: browser-device-pending.png. Chrome 자체는 제어 도구가 연결되지 않아 직접 확인 미실행. 사용자 연결 코드 응답 후 정확한 가상 기기 배정 필요. 새 APK는 미빌드/미설치.
 - 사용자 제공 현재 Chrome UUID에만 가상 의료진 역할 및 case A 담당 배정 완료. 실제 Cloud에서 active/demo_staff=true 및 case A 관계 확인. 기존 patient/IAB 배정은 변경하지 않음. 증거 chrome-device-approved.png. Chrome 렌더링 확인은 사용자 응답 대기.
+- 최종 사용자 확인: 같은 Chrome 창에서 ‘다시 확인’ 후 의료진 화면 정상 진입. 이번 Chrome→에뮬레이터의 새 변경 왕복 테스트는 별도로 미실행.
