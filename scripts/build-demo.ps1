@@ -1,6 +1,7 @@
 param(
   [ValidateSet('patient','staff')][string]$Channel = 'staff',
   [ValidateSet('web','apk')][string]$Target = 'web',
+  [switch]$AnonymousDemo,
   [string]$ConfigPath = 'config/demo.json'
 )
 $ErrorActionPreference = 'Stop'
@@ -20,10 +21,11 @@ try {
   if (!$publicKey.StartsWith('sb_publishable_')) {
     throw 'Use a Supabase publishable key (sb_publishable_...), never a secret or service-role key.'
   }
+  $demoArgs = if ($AnonymousDemo) { @('--dart-define=CLOUD_DEMO=true') } else { @() }
   & flutter pub get
   if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
   if ($Target -eq 'web') {
-    & flutter build web --dart-define=DEMO_MODE=false --release --pwa-strategy=none --no-web-resources-cdn "--dart-define-from-file=$ConfigPath" "--dart-define=APP_CHANNEL=$Channel"
+    & flutter build web --dart-define=DEMO_MODE=false --release --pwa-strategy=none --no-web-resources-cdn "--dart-define-from-file=$ConfigPath" "--dart-define=APP_CHANNEL=$Channel" @demoArgs
     if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
     $destination = Join-Path 'dist' "$Channel-web"
     # Repeated builds replace files but never delete an arbitrary path.
@@ -33,7 +35,7 @@ try {
     if ($oversized) { throw 'A file exceeds the Cloudflare Pages 25 MiB limit.' }
     Write-Output "Upload folder: $destination"
   } else {
-    & flutter build apk --dart-define=DEMO_MODE=false --debug "--dart-define-from-file=$ConfigPath" '--dart-define=APP_CHANNEL=patient'
+    & flutter build apk --dart-define=DEMO_MODE=false --debug "--dart-define-from-file=$ConfigPath" '--dart-define=APP_CHANNEL=patient' @demoArgs
     if ($LASTEXITCODE -ne 0) { throw 'APK build failed.' }
     New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
     Copy-Item -LiteralPath 'build/app/outputs/flutter-apk/app-debug.apk' -Destination 'dist/gyeot-patient-demo.apk' -Force

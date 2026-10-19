@@ -78,3 +78,17 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - 기존 로컬 시연과 다른 포트(8342)로 Cloud 웹 실행을 분리. 앱은 같은 설정으로 DEMO_MODE=false 실행.
 - 실제 Supabase URL·공개키·Auth 설정이 없어서 원격 실행, 앱 설치 및 양방향 Realtime 검증은 미실행.
 - 이번에는 Dart·SQL을 변경하지 않아 Flutter/SQL 테스트 및 빌드 재실행은 하지 않음.
+
+## 2026-10-19 실제 Supabase Cloud 검증
+
+- Free / 서울 프로젝트 gyeot-demo 생성 확인. 세 마이그레이션 SQL Editor 실행 성공.
+- 실제 Cloud와 PGlite에서 보안/상태 49개 검증 통과. 승인 안 된 익명 사용자의 데이터 접근 거부도 실제 웹에서 확인.
+- 최종 Flutter 분석 No issues found, 기존 단위/위젯 18개 통과.
+- Android emulator-5554에서 실제 Supabase를 사용한 integration_test/realtime_demo_test.dart **1개 통과**(56초).
+- 실제 의료진 웹에서 금식 안내 저장 → 에뮬레이터의 patientAlerts→guidance 새 내용 확인 → 환자의 안내 확인 → 웹 ‘환자 안내 확인 완료’ 표시 확인.
+- 웹 release 성공(46.4초), Cloud 환자 debug APK 성공(81.7초). 통합 테스트용 Android 빌드 성공(85.9초).
+- 토큰은 메모리에만 보관, URL/공개키 로컬 설정은 Git 제외. 비밀번호·관리자 키를 읽거나 앱에 삽입하지 않음.
+- [양방향 연동 웹 증거](cloud-realtime-web.png). 앱 테스트의 화면 캡처는 테스트 제거 시 기기 캐시와 함께 지워져 별도 이미지로 보존되지 않음. 테스트 통과 로그와 웹 수신 상태로 검증.
+- 미실행: Cloudflare 외부 배포, Android 실물 기기, 네트워크 차단/복구 시나리오. 웹 새로고침·앱 재시작 후 새 익명 UUID는 관리자 재승인이 필요.
+- 일반 Cloud patient APK 최종 재빌드 24.5초, 설치 성공. 에뮬레이터 첫 실행 종료 후 재실행·현재 기기 재승인했으며 PID 유지 확인. 종료 원인은 미확인, 장시간 안정성은 미검증(BUG-20261019-01).
+- 최종 서버 확인: public 테이블 RLS 7개, Realtime publication 5개, 활성 시연 환자 1명·의료진 1명. SQL 조회 결과 확인.

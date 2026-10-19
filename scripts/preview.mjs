@@ -12,4 +12,4 @@ http.createServer(async(req,res)=>{
  const data=await readFile(file);
  res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);
  }catch{res.writeHead(404).end('Not found');}
-}).listen(8341,'127.0.0.1',()=>console.log('Preview http://127.0.0.1:8341'));
+}).listen(Number(process.env.PORT || 8341),'127.0.0.1',()=>console.log(`Preview http://127.0.0.1:${process.env.PORT || 8341}`));

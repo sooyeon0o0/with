@@ -30,6 +30,8 @@ class DemoStore extends ChangeNotifier {
       localPreview && role == 'staff' ? 'doctor' : role ?? '';
   bool canAdvance(CareStage stage) => localPreview && role == 'staff'
       ? stage.next != null
+      : approvedDemoStaff
+      ? stage.next != null
       : stage.mayAdvance(role ?? '');
   Future<void> enterPreview(String selectedRole) async {
     if (!localPreview || !{'patient', 'staff'}.contains(selectedRole)) {
@@ -56,6 +58,7 @@ class DemoStore extends ChangeNotifier {
   bool _disposed = false;
   bool loading = false, busy = false, connected = false;
   String? error, role, name;
+  bool approvedDemoStaff = false;
   List<CareCase> cases = [];
   Map<String, int> acknowledgements = {};
   Map<String, String> notes = {};
@@ -67,6 +70,7 @@ class DemoStore extends ChangeNotifier {
   }
 
   void _clear() {
+    approvedDemoStaff = false;
     cases = [];
     notes = {};
     alerts = [];
@@ -185,6 +189,7 @@ class DemoStore extends ChangeNotifier {
         return;
       }
       role = userRole;
+      approvedDemoStaff = userRole == 'doctor' && profile['demo_staff'] == true;
       name = profile['display_name'] as String;
       cases = rows;
       alerts = updates;

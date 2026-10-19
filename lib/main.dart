@@ -40,6 +40,11 @@ Future<void> main() async {
       // Shared demonstration devices must not retain refresh tokens on disk.
       authOptions: const FlutterAuthClientOptions(persistSession: false),
     );
+    if (const bool.fromEnvironment('CLOUD_DEMO')) {
+      await Supabase.instance.client.auth.signInAnonymously(
+        data: {'demo_channel': channel},
+      );
+    }
     runApp(DemoApp(store: DemoStore(Supabase.instance.client, channel)));
   } catch (_) {
     runApp(

@@ -42,4 +42,9 @@ Flutter 3.41.6 / Dart 3.11.4, 의존성은 `pubspec.lock` 기준입니다.
 
 ## 로그인 없는 로컬 시연
 
-`flutter run -d chrome`만으로 가상 환자 화면이 바로 열립니다. 상단에서 환자·간호사·의사 화면을 전환할 수 있습니다. 데이터는 한 실행 안에서 유지되며 새로고침하면 초기화됩니다. Supabase Cloud와 두 기기 실시간 연결을 사용하려면 `--dart-define=DEMO_MODE=false`와 기존 공개 연결 설정을 지정하세요. 배포 스크립트는 Cloud 모드를 명시합니다.
+`flutter run -d chrome`만으로 가상 환자 화면이 바로 열립니다. 상단에서 환자·의료진 화면을 전환할 수 있습니다. 데이터는 한 실행 안에서 유지되며 새로고침하면 초기화됩니다. Supabase Cloud와 두 기기 실시간 연결을 사용하려면 `--dart-define=DEMO_MODE=false`와 기존 공개 연결 설정을 지정하세요. 배포 스크립트는 Cloud 모드를 명시합니다.
+
+
+## 실제 웹 ↔ 에뮬레이터 연결
+
+2026-10-19 Supabase Free 서울 서버 구축과 실제 양방향 검증을 완료했습니다. [실시간 시연 실행 및 재승인 안내](docs/web-emulator-realtime.md)를 따르세요. 로그인 입력 없는 Cloud 시연은 CLOUD_DEMO=true와 서버의 기기 승인을 사용합니다.
