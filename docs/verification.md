@@ -151,3 +151,12 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - 의료진 Cloud 웹 릴리스59.5초 성공. Chrome 사용자는 한 번 새로고침해 수정 적용(기존 암호화 세션으로 추가 승인 불필요).
 - DB 변경이 없어 SQL 전체 검사 반복하지 않음. 네트워크/권한 실패는 가상 HTTP/Realtime로 검증했으며 실제 Cloud 권한 철회·오프라인 재현은 이번 턴 미실행. 외부 배포·실물 기기·장시간 안정성은 기존 미실행 유지.
 - 최종 analyze 지적0, format24개0changed. 일반 main.dart APK60.3초 빌드 및 업데이트 설치/재시작 완료, 암호화 세션 복원true·PID18189 확인. 유휴 상태와 본 프로젝트 로그가 확인된 빌드 helper만 종료해 호스트 메모리 확보. 실제 의료진 웹 정상 렌더링·동일 승인 연결 유지 확인, stable-refresh-web.png 추가. Chrome 직접 자동화/프레임별 측정은 미실행이며 사용자가 새로고침하면 최신 코드 적용.
+
+## 2026-10-19 Supabase 구현 PR 준비
+
+- Flutter 3.41.6 / Dart 3.11.4에서 flutter pub get 성공. 잠금 파일 변경 없음.
+- dart format --output=none --set-exit-if-changed lib test integration_test test_driver: 24개 파일, 변경 0.
+- flutter analyze: No issues found. flutter test --reporter expanded: 25개 통과.
+- 기존 미푸시 구현 커밋 12개에서 자격증명 문자열 검사 통과. config/demo.json은 Git 제외 확인. 개인 TreeTodo.md·로드맵·인계는 PR 제외.
+- Supabase 프로젝트 생성 화면 이미지의 비밀번호 입력이 비어 있음을 육안 확인해 증거 자료에 포함: [프로젝트 준비 화면](supabase-project-ready.png).
+- 이번 PR 준비에서는 실행 코드·DB 스키마를 변경하지 않음. Cloud SQL·실시간 시연·웹/APK 빌드는 기존 위 검증 기록을 참조하며 이번에 반복 실행하지 않음. 외부 배포·실물 기기·장시간 검증은 미실행 상태 유지.
