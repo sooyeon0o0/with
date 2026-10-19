@@ -1,0 +1,57 @@
+enum CareStage {
+  preparing('준비'),
+  moving('이동'),
+  waiting('대기'),
+  entered('입실'),
+  anesthesia('마취 준비'),
+  surgery('수술 중'),
+  recovery('회복'),
+  ward('병실 복귀');
+
+  const CareStage(this.label);
+  final String label;
+  CareStage? get next => index == values.length - 1 ? null : values[index + 1];
+  bool mayAdvance(String role) => switch (next) {
+    CareStage.moving ||
+    CareStage.waiting ||
+    CareStage.entered ||
+    CareStage.ward => role == 'nurse',
+    CareStage.anesthesia ||
+    CareStage.surgery ||
+    CareStage.recovery => role == 'doctor',
+    _ => false,
+  };
+}
+
+class CareCase {
+  CareCase.fromJson(Map<String, dynamic> row)
+    : id = row['id'] as String,
+      name = row['display_name'] as String,
+      stage = CareStage.values.byName(row['stage'] as String),
+      version = row['version'] as int,
+      expectedMin = DateTime.parse(row['expected_min'] as String).toUtc(),
+      expectedMax = DateTime.parse(row['expected_max'] as String).toUtc(),
+      updatedAt = DateTime.parse(row['updated_at'] as String).toUtc(),
+      message = row['patient_message'] as String,
+      guidance = Map<String, String>.from(row['guidance'] as Map? ?? {}),
+      surgeryMin = _date(row['surgery_min']),
+      surgeryMax = _date(row['surgery_max']),
+      roundsMin = _date(row['rounds_min']),
+      roundsMax = _date(row['rounds_max']),
+      meeting = row['meeting_message'] as String? ?? '확정 일정 없음';
+  static DateTime? _date(dynamic value) =>
+      value == null ? null : DateTime.parse(value as String).toUtc();
+  final Map<String, String> guidance;
+  final DateTime? surgeryMin, surgeryMax, roundsMin, roundsMax;
+  final String meeting;
+  final String id, name, message;
+  final CareStage stage;
+  final int version;
+  final DateTime expectedMin, expectedMax, updatedAt;
+}
+
+String seoulTime(DateTime utc) {
+  final t = utc.toUtc().add(const Duration(hours: 9));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${t.month}/${t.day} ${two(t.hour)}:${two(t.minute)}';
+}
