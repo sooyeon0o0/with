@@ -1,5 +1,7 @@
 # Figma 가이드 페이지 문안
 
+> 이전 파일 전용 가이드: 아래 파일 키·노드·화면 수는 과거 제작 기록이다. 2026-10-19 현재 웹·앱 기준은 [10-18 UI](https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=0-1)이며, [FIGMA.md](../../FIGMA.md)에서 현재 링크를 확인한다.
+
 2026-09-16 · **37개 화면·상태 및 편집 안내 완성 / 핵심 동작 검증 완료**
 
 대상: 팀 `with`의 [곁 Figma 파일](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou). [편집 가이드](https://www.figma.com/design/CbopzDjY4qCvBEwZA41dou?node-id=6-17)는 페이지 `2:2`, 프레임 `6:17`에 네이티브 텍스트와 Auto Layout으로 제작했다. [시연 시작](https://www.figma.com/proto/CbopzDjY4qCvBEwZA41dou?node-id=7-53&starting-point-node-id=7%3A53&page-id=0%3A1)은 페이지 `0:1`의 `7:53`이다.

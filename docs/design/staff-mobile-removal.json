@@ -1,0 +1,196 @@
+{
+  "recordStatus": "historical_previous_figma_file",
+  "supersededAt": "2026-10-19",
+  "currentDesignReference": "current-design.json",
+  "referenceNote": "이 파일의 fileKey·노드 ID·검증 결과는 이전 파일의 제작 이력이다. 현재 웹·앱 UI는 current-design.json과 FIGMA.md를 사용한다.",
+  "date": "2026-10-01",
+  "fileKey": "CbopzDjY4qCvBEwZA41dou",
+  "decision": "기획서 v0.2: 환자·보호자는 모바일 앱, 간호사·의사는 데스크톱 웹. 사용자 요청으로 의료진 모바일 화면 제거.",
+  "removedNodeIds": [
+    "8:439",
+    "8:455",
+    "8:471",
+    "8:487",
+    "10:2",
+    "10:20",
+    "10:36",
+    "10:52",
+    "10:582",
+    "8:47",
+    "8:49"
+  ],
+  "removed": [
+    {
+      "id": "8:439",
+      "name": "nurse · 담당 환자"
+    },
+    {
+      "id": "8:455",
+      "name": "nurseStatus · 진행 상태 변경"
+    },
+    {
+      "id": "8:471",
+      "name": "nurseDelay · 지연 안내 등록"
+    },
+    {
+      "id": "8:487",
+      "name": "nurseSaved · 변경 내용을 반영했어요"
+    },
+    {
+      "id": "10:2",
+      "name": "doctor · 담당 환자"
+    },
+    {
+      "id": "10:20",
+      "name": "doctorSchedule · 예상시간 변경"
+    },
+    {
+      "id": "10:36",
+      "name": "doctorApproval · 공개 문구 승인"
+    },
+    {
+      "id": "10:52",
+      "name": "doctorSaved · 변경 내용을 반영했어요"
+    },
+    {
+      "id": "10:582",
+      "name": "doctorSurgery · 수술 진행 상태"
+    },
+    {
+      "id": "8:47",
+      "name": "Action / 간호사로 둘러보기"
+    },
+    {
+      "id": "8:49",
+      "name": "Action / 의사로 둘러보기"
+    }
+  ],
+  "remainingScreens": 29,
+  "brokenStaffLinks": [],
+  "validation": {
+    "screens": [
+      {
+        "id": "10:68",
+        "name": "patientDelay · 입실 예상시간이 바뀌었어요"
+      },
+      {
+        "id": "10:84",
+        "name": "guardianDelay · 입실 예상시간이 바뀌었어요"
+      },
+      {
+        "id": "10:100",
+        "name": "patientAlerts · 알림"
+      },
+      {
+        "id": "10:122",
+        "name": "guardianAlerts · 알림"
+      },
+      {
+        "id": "10:138",
+        "name": "recovery · 회복실에서 관찰 중이에요"
+      },
+      {
+        "id": "10:154",
+        "name": "ward · 병실로 돌아왔어요"
+      },
+      {
+        "id": "10:170",
+        "name": "guardianRevoked · 공유가 종료되었어요"
+      },
+      {
+        "id": "10:467",
+        "name": "stale · 최신 정보 확인 중"
+      },
+      {
+        "id": "10:483",
+        "name": "error · 정보를 불러오지 못했어요"
+      },
+      {
+        "id": "10:498",
+        "name": "empty · 새로운 알림이 없어요"
+      },
+      {
+        "id": "10:514",
+        "name": "patientAfterSchedule · 수술·회진 안내가 바뀌었어요"
+      },
+      {
+        "id": "10:530",
+        "name": "guardianAfterSchedule · 예상 종료시간이 바뀌었어요"
+      },
+      {
+        "id": "10:546",
+        "name": "guardianRecovery · 회복실에서 관찰 중이에요"
+      },
+      {
+        "id": "10:562",
+        "name": "guardianWard · 병실로 돌아왔어요"
+      },
+      {
+        "id": "10:648",
+        "name": "denied · 공유 설정을 변경할 수 없어요"
+      },
+      {
+        "id": "7:53",
+        "name": "login · 가까이에서, 함께하는 곁"
+      },
+      {
+        "id": "7:68",
+        "name": "patient · 하늘 님, 안녕하세요"
+      },
+      {
+        "id": "7:84",
+        "name": "surgery · 수술 과정"
+      },
+      {
+        "id": "7:100",
+        "name": "guidance · 오늘의 안내"
+      },
+      {
+        "id": "8:300",
+        "name": "share · 보호자 공유"
+      },
+      {
+        "id": "8:316",
+        "name": "shareSaved · 공유 설정을 저장했어요"
+      },
+      {
+        "id": "8:332",
+        "name": "revokeConfirm · 공유를 중단할까요?"
+      },
+      {
+        "id": "8:347",
+        "name": "shareRevoked · 공유가 중단되었어요"
+      },
+      {
+        "id": "8:363",
+        "name": "invite · 보호자 연결"
+      },
+      {
+        "id": "8:378",
+        "name": "connection · 공유 내용을 확인해 주세요"
+      },
+      {
+        "id": "8:393",
+        "name": "guardian · 기다림에도, 곁이 함께해요"
+      },
+      {
+        "id": "8:409",
+        "name": "location · 보호자 대기장소"
+      },
+      {
+        "id": "8:424",
+        "name": "public · 수술센터 운영 현황"
+      },
+      {
+        "id": "54:1286",
+        "name": "guardianJourney · 함께하는 여정"
+      }
+    ],
+    "missingDestinations": [],
+    "staffScreens": [],
+    "loginMedicalButtons": []
+  },
+  "visualCheck": "시작 화면 스크린샷에서 환자·보호자·시설 현황·초기화만 표시 확인",
+  "webStatus": "별도 웹 화면은 이번 요청에서 제작하지 않음",
+  "flutter": "미실행: Figma·기록만 변경"
+}
