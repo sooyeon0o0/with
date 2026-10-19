@@ -476,3 +476,12 @@ ID / 제목:
 
 - 원인·해결: 현재 SDK ScreenshotCallback은 세 번째 optional args를 받는데 초기 host driver가 두 인자만 선언해 컴파일 실패. (name, bytes, [args])로 수정.
 - 검증: 실제 flutter drive 통과·PNG 호스트 저장 및 화면 확인, 최종 분석 지적 0. 재발 방지: test_driver도 분석·포맷 범위에 포함.
+
+**BUG-20261019-04 · Chrome 새 시연 기기의 일반 권한 오류 · P2 · 원인 확인·승인 안내 보완**
+
+- 원인: Chrome은 내장 브라우저의 메모리 세션을 공유하지 않아 새 익명 계정이 생성되며 profiles/담당 관계가 미배정. 로컬 서버 8342 HTTP 200 및 실제 Cloud profiles NULL 확인.
+- 수정: profiles가 없는 익명 세션만 연결 승인 대기로 구분하고 현재 UUID·재확인 버튼을 공통 표시. 비활성·다른 역할·통신 오류는 기존 접근 거부/오류 흐름 유지. 새로고침 없이 같은 세션에서 재조회.
+- 재발 방지: 가입 시각이나 클라이언트 metadata만으로 기기를 승인하지 않고 사용자가 현재 창에 표시된 연결 코드를 전달하도록 함. 웹의 메모리 세션과 Android 암호화 세션 정책은 유지.
+- 남은 확인: 사용자 Chrome 코드 확인·해당 기기 배정 및 Chrome 실제 화면 확인. 기존 회귀 테스트 19개 통과, 웹 승인 대기 화면 검증 진행 중.
+- 후속 검증: 분석 지적 0, 포맷 20개 변경 없음, Flutter 테스트 19개 통과, 의료진 웹 릴리스 빌드 성공(85.3초). 실제 새 내장 브라우저에서 승인 대기·연결 코드·재확인 버튼 렌더링 확인. 증거 docs/browser-device-pending.png. 사용자 Chrome 자체 제어는 연결 도구가 없어 미실행이며 연결 코드 응답 대기. APK는 이번 웹 안내 수정으로 재빌드/재설치하지 않음.
+- 후속: 사용자가 현재 Chrome 화면의 연결 코드를 전달한 뒤 해당 UUID만 가상 의료진 doctor/demo_staff 및 case A 담당으로 배정. Cloud 조회에서 active/demo_staff=true 및 담당 관계 확인. 기존 환자 앱/내장 웹 배정 보존. 증거 docs/chrome-device-approved.png. Chrome 실제 화면 진입 여부는 사용자 확인 대기.

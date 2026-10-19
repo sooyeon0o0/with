@@ -4,6 +4,7 @@ import '../../app/figma_assets.dart';
 import '../../core/models/care_case.dart';
 import '../../core/models/patient_update.dart';
 import '../../services/demo_store.dart';
+import '../common/connection_notice.dart';
 
 const figmaBlue = Color(0xff00749e);
 const figmaMuted = Color(0xff5b6063);
@@ -66,21 +67,7 @@ class PatientFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     if (store.loading) return const Center(child: CircularProgressIndicator());
     if (store.error != null || store.cases.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(store.error ?? '조회 가능한 일정이 없습니다.'),
-              TextButton(
-                onPressed: store.reconnect,
-                child: const Text('다시 확인'),
-              ),
-            ],
-          ),
-        ),
-      );
+      return ConnectionNotice(store: store);
     }
     final c = store.cases.firstWhere(
       (c) => c.id == caseId,

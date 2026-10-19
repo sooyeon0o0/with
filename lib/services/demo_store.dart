@@ -58,6 +58,7 @@ class DemoStore extends ChangeNotifier {
   bool _disposed = false;
   bool loading = false, busy = false, connected = false;
   String? error, role, name;
+  String? pendingDeviceId;
   bool approvedDemoStaff = false;
   List<CareCase> cases = [];
   Map<String, int> acknowledgements = {};
@@ -70,6 +71,7 @@ class DemoStore extends ChangeNotifier {
   }
 
   void _clear() {
+    pendingDeviceId = null;
     approvedDemoStaff = false;
     cases = [];
     notes = {};
@@ -169,6 +171,16 @@ class DemoStore extends ChangeNotifier {
           .eq('id', uid)
           .maybeSingle();
       if (profile == null || profile['active'] != true) {
+        if (profile == null && client.auth.currentUser?.isAnonymous == true) {
+          if (_disposed ||
+              generation != _generation ||
+              client.auth.currentUser?.id != uid) {
+            return;
+          }
+          pendingDeviceId = uid;
+          error = '이 시연 기기의 연결 승인이 필요합니다.';
+          return;
+        }
         throw StateError('access');
       }
       final userRole = profile['role'] as String;

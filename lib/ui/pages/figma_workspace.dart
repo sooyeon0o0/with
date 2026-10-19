@@ -4,6 +4,7 @@ import '../../app/figma_assets.dart';
 import '../../core/models/care_case.dart';
 import '../../core/models/patient_update.dart';
 import '../../services/demo_store.dart';
+import '../common/connection_notice.dart';
 import 'dashboard.dart';
 import 'figma_patient.dart';
 
@@ -98,7 +99,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
   Widget _web(BuildContext context) {
     if (store.loading) return const Center(child: CircularProgressIndicator());
     if (store.error != null && store.cases.isEmpty) {
-      return Center(child: Text(store.error!));
+      return ConnectionNotice(store: store);
     }
     return LayoutBuilder(
       builder: (context, box) => SingleChildScrollView(

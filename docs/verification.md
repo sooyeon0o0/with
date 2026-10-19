@@ -109,3 +109,11 @@ Cloud Auth·PostgREST·서로 다른 기기의 Realtime 전달, Android 실기�
 - 최종 일반 main.dart APK 재빌드(34.6초)·업데이트 설치·정상 시작, 같은 암호화 세션 복원 확인. 테스트 앱/저장소를 제거하지 않아 추가 승인은 없었음.
 - 최종 분석 No issues found, lib/test/integration_test/test_driver 19파일 포맷 0 changed.
 - 새 에뮬레이터에서 앱 프로세스 유지 및 lowmemorykiller의 앱 종료 기록 없음 확인. 장시간 안정성 보장은 아님.
+
+## 2026-10-19 Chrome 접속 오류 안내 보완
+
+- 8342 HTTP 200 및 실제 Cloud에서 신규 staff 익명 계정 profiles NULL 확인.
+- 웹은 미배정 익명 기기에 승인 안내·현재 UUID·재확인 버튼 표시. 비활성/다른 역할/통신 오류는 신규 승인 대기로 처리하지 않음.
+- 최종 분석 0, Dart 포맷 20개 차이 없음, Flutter 테스트 19개 통과. Cloud staff 웹 릴리스 85.3초 성공.
+- 별도 내장 브라우저 탭에서 승인 대기 실제 렌더링 확인: browser-device-pending.png. Chrome 자체는 제어 도구가 연결되지 않아 직접 확인 미실행. 사용자 연결 코드 응답 후 정확한 가상 기기 배정 필요. 새 APK는 미빌드/미설치.
+- 사용자 제공 현재 Chrome UUID에만 가상 의료진 역할 및 case A 담당 배정 완료. 실제 Cloud에서 active/demo_staff=true 및 case A 관계 확인. 기존 patient/IAB 배정은 변경하지 않음. 증거 chrome-device-approved.png. Chrome 렌더링 확인은 사용자 응답 대기.

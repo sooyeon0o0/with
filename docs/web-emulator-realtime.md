@@ -83,3 +83,11 @@ emulator -avd Medium_Phone_API_36.1 -memory 4096 -no-snapshot-load -no-snapshot-
 최신 재검증은 `flutter drive --keep-app-running`과 `test_driver/realtime_driver.dart`를 사용합니다.
 REALTIME_MARKER를 새 문구로 지정하고 준비 로그 뒤 웹에서 같은 문구를 저장하면 새 Realtime 이벤트를 검증할 수 있습니다.
 실제 앱 화면은 `docs/fixed-emulator-patient.png`에 저장됩니다. 종료 후 일반 main.dart APK로 업데이트 설치해 세션을 유지합니다.
+
+## Chrome에서 ‘정보를 불러오지 못했습니다’가 나올 때
+
+같은 PC의 `http://127.0.0.1:8342/`가 열리지만 오류가 나오면 브라우저별 시연 기기 승인을 확인합니다. Codex 내장 브라우저에서 승인한 계정은 Chrome에 공유되지 않습니다.
+
+최신 웹은 미배정 익명 계정에 ‘이 시연 기기의 연결 승인이 필요합니다’와 연결 코드(현재 사용자 UUID)를 표시합니다. 이 코드는 비밀번호나 토큰이 아닙니다. 사용자가 자신의 Chrome에 표시된 코드를 전달한 뒤 관리자가 해당 UUID의 역할·가상 환자 담당 관계를 배정합니다. 가입 시각이나 demo_channel 값만으로 알 수 없는 계정을 자동 승인하지 않습니다.
+
+승인 대기 중에는 창을 열어 둡니다. 승인 후 ‘다시 확인’을 누르면 같은 세션으로 재조회합니다. 브라우저 새로고침이나 새 탭은 새 익명 계정을 만들므로 다시 승인해야 합니다. 비활성 계정·다른 역할·통신 실패를 신규 기기 승인 대기로 표시하지 않습니다. Android 앱의 암호화 세션 복원 정책은 그대로입니다.
