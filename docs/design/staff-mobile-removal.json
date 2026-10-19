@@ -1,4 +1,8 @@
 {
+  "recordStatus": "historical_previous_figma_file",
+  "supersededAt": "2026-10-19",
+  "currentDesignReference": "current-design.json",
+  "referenceNote": "이 파일의 fileKey·노드 ID·검증 결과는 이전 파일의 제작 이력이다. 현재 웹·앱 UI는 current-design.json과 FIGMA.md를 사용한다.",
   "date": "2026-10-01",
   "fileKey": "CbopzDjY4qCvBEwZA41dou",
   "decision": "기획서 v0.2: 환자·보호자는 모바일 앱, 간호사·의사는 데스크톱 웹. 사용자 요청으로 의료진 모바일 화면 제거.",
