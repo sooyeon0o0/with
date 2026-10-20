@@ -8,6 +8,33 @@ class PreviewCareRepository extends CareRepository {
     reset();
   }
   String previewRole = 'patient';
+  @override
+  Future<void> changeRoom(CareCase c, int roomNumber) async {
+    _check(c);
+    if (!{'nurse', 'doctor', 'staff'}.contains(previewRole)) {
+      throw StateError('access denied');
+    }
+    final destination = (await rooms()).where(
+      (r) => r['number'] == roomNumber && r['is_open'] == true,
+    );
+    if (destination.isEmpty) throw StateError('room unavailable');
+    if (c.roomNumber == roomNumber) return;
+    _row['room_number'] = roomNumber;
+    _row['room_order'] = 1;
+    _row['version'] = c.version + 1;
+    _row['updated_at'] = DateTime.now().toUtc().toIso8601String();
+    _alert('surgery', '수술방 변경 안내');
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> rooms() async => [
+    for (var n = 1; n <= 12; n++)
+      {
+        'number': n,
+        'is_open': !{3, 7, 11}.contains(n),
+        'is_cleaning': {2, 10}.contains(n),
+      },
+  ];
   late Map<String, dynamic> _row;
   int? _acknowledged;
   final List<Map<String, dynamic>> _alerts = [];
@@ -20,6 +47,8 @@ class PreviewCareRepository extends CareRepository {
     _row = {
       'id': 'preview-a',
       'display_name': '가상환자 A',
+      'room_number': 4,
+      'room_order': 1,
       'stage': 'preparing',
       'version': version,
       'expected_min': baseline.add(const Duration(hours: 1)).toIso8601String(),

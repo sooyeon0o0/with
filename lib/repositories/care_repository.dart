@@ -5,6 +5,18 @@ class CareRepository {
   CareRepository(this.client);
   final SupabaseClient client;
 
+  Future<void> changeRoom(CareCase c, int roomNumber) => client.rpc(
+    'change_care_room',
+    params: {
+      'p_case_id': c.id,
+      'p_version': c.version,
+      'p_room_number': roomNumber,
+    },
+  );
+
+  Future<List<Map<String, dynamic>>> rooms() async =>
+      await client.from('operating_rooms').select().order('number');
+
   Future<void> restartDemo(CareCase c) => client.rpc(
     'restart_demo',
     params: {'p_case_id': c.id, 'p_version': c.version},

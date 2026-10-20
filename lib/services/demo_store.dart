@@ -28,9 +28,10 @@ class DemoStore extends ChangeNotifier {
   final bool localPreview;
   String get editingRole =>
       localPreview && role == 'staff' ? 'doctor' : role ?? '';
-  bool canAdvance(CareStage stage) => localPreview && role == 'staff'
+  bool canAdvance(CareStage stage, {String? caseId}) =>
+      localPreview && role == 'staff'
       ? stage.next != null
-      : approvedDemoStaff
+      : approvedDemoStaff && caseId == '10000000-0000-0000-0000-000000000001'
       ? stage.next != null
       : stage.mayAdvance(role ?? '');
   Future<void> enterPreview(String selectedRole) async {
@@ -67,6 +68,7 @@ class DemoStore extends ChangeNotifier {
   String? pendingDeviceId;
   bool approvedDemoStaff = false;
   List<CareCase> cases = [];
+  List<Map<String, dynamic>> rooms = [];
   Map<String, int> acknowledgements = {};
   Map<String, String> notes = {};
   List<Map<String, dynamic>> alerts = [];
@@ -80,6 +82,7 @@ class DemoStore extends ChangeNotifier {
     pendingDeviceId = null;
     approvedDemoStaff = false;
     cases = [];
+    rooms = [];
     notes = {};
     alerts = [];
     acknowledgements = {};
@@ -105,8 +108,10 @@ class DemoStore extends ChangeNotifier {
       'care_cases',
       'patient_receipts',
       'care_assignments',
+      'demo_patient_devices',
       'profiles',
       'patient_alerts',
+      'operating_rooms',
     ]) {
       realtime.onPostgresChanges(
         event: PostgresChangeEvent.all,
@@ -116,7 +121,10 @@ class DemoStore extends ChangeNotifier {
           if (identical(_realtime, realtime)) {
             unawaited(
               refresh(
-                invalidate: table == 'profiles' || table == 'care_assignments',
+                invalidate:
+                    table == 'profiles' ||
+                    table == 'care_assignments' ||
+                    table == 'demo_patient_devices',
               ),
             );
           }
@@ -150,11 +158,15 @@ class DemoStore extends ChangeNotifier {
     if (localPreview) {
       final generation = ++_generation;
       final rows = await repository.cases();
+      final roomRows = channel == 'staff'
+          ? await repository.rooms()
+          : <Map<String, dynamic>>[];
       final receipts = await repository.receipts();
       final updates = await repository.alerts();
       final staffNotes = await repository.notes();
       if (_disposed || generation != _generation) return;
       cases = rows;
+      rooms = roomRows;
       alerts = updates;
       acknowledgements = {
         for (final r in receipts)
@@ -205,6 +217,9 @@ class DemoStore extends ChangeNotifier {
         throw StateError('channel');
       }
       final rows = await repository.cases();
+      final roomRows = channel == 'staff'
+          ? await repository.rooms()
+          : <Map<String, dynamic>>[];
       final receipts = await repository.receipts();
       final updates = await repository.alerts();
       final staffNotes = channel == 'staff'
@@ -219,6 +234,7 @@ class DemoStore extends ChangeNotifier {
       approvedDemoStaff = userRole == 'doctor' && profile['demo_staff'] == true;
       name = profile['display_name'] as String;
       cases = rows;
+      rooms = roomRows;
       alerts = updates;
       acknowledgements = {
         for (final r in receipts)

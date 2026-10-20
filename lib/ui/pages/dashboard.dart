@@ -185,7 +185,7 @@ class Dashboard extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 8,
                 children: [
-                  if (store.canAdvance(c.stage))
+                  if (store.canAdvance(c.stage, caseId: c.id))
                     FilledButton(
                       onPressed: store.busy ? null : () => _advance(context, c),
                       child: Text('${c.stage.next!.label} 단계로 변경'),

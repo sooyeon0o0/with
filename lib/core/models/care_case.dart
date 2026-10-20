@@ -29,6 +29,12 @@ class CareCase {
       name = row['display_name'] as String,
       stage = CareStage.values.byName(row['stage'] as String),
       version = row['version'] as int,
+      roomNumber = row['room_number'] as int?,
+      roomOrder = row['room_order'] as int?,
+      sex = row['sex'] as String?,
+      age = row['age'] as int?,
+      departmentCode = row['department_code'] as String?,
+      surgeonName = row['surgeon_name'] as String?,
       expectedMin = DateTime.parse(row['expected_min'] as String).toUtc(),
       expectedMax = DateTime.parse(row['expected_max'] as String).toUtc(),
       updatedAt = DateTime.parse(row['updated_at'] as String).toUtc(),
@@ -45,6 +51,16 @@ class CareCase {
   final DateTime? surgeryMin, surgeryMax, roundsMin, roundsMax;
   final String meeting;
   final String id, name, message;
+  final int? roomNumber, roomOrder, age;
+  final String? sex, departmentCode, surgeonName;
+  String get roomLabel => roomNumber == null ? '수술방 확인 중' : '$roomNumber번 수술방';
+  String get roomSummary => [
+    if (roomOrder != null) '$roomOrder',
+    name,
+    if (sex != null && age != null) '$sex$age',
+    ?departmentCode,
+    ?surgeonName,
+  ].join(' · ');
   final CareStage stage;
   final int version;
   final DateTime expectedMin, expectedMax, updatedAt;
