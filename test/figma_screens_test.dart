@@ -117,7 +117,7 @@ void main() {
     final store = DemoStore(client, 'staff', localPreview: true);
     await tester.pumpWidget(DemoApp(store: store));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('가상환자 A · 준비 단계'));
+    await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('금식·복약·회진·면담 안내'));
     await tester.pumpAndSettle();
@@ -138,4 +138,73 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });
+  testWidgets(
+    'eight cases stay in their assigned rooms and selection opens the correct case',
+    (tester) async {
+      tester.view.physicalSize = const Size(1800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = DemoStore(client, 'staff', localPreview: true);
+      await store.refresh();
+      final rooms = [1, 1, 2, 5, 5, 6, 8, 9];
+      final stages = [
+        'recovery',
+        'surgery',
+        'waiting',
+        'recovery',
+        'waiting',
+        'surgery',
+        'waiting',
+        'recovery',
+      ];
+      store.cases = [
+        for (var i = 0; i < 8; i++)
+          CareCase.fromJson({
+            'id': 'fixture-$i',
+            'display_name': '가상환자 ${String.fromCharCode(65 + i)}',
+            'stage': stages[i],
+            'room_number': rooms[i],
+            'room_order': i == 1 || i == 4 ? 2 : 1,
+            'sex': 'F',
+            'age': 45,
+            'department_code': 'D1',
+            'surgeon_name': '가상의사 A',
+            'version': 1,
+            'expected_min': '2026-10-20T01:00:00Z',
+            'expected_max': '2026-10-20T01:30:00Z',
+            'updated_at': '2026-10-20T00:00:00Z',
+            'patient_message': '가상 시연 안내',
+          }),
+      ];
+      await tester.pumpWidget(DemoApp(store: store));
+      await tester.pumpAndSettle();
+      expect(find.text('8건'), findsOneWidget);
+      for (var i = 0; i < 8; i++) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('operating-room-${rooms[i]}')),
+            matching: find.byKey(ValueKey('room-case-fixture-$i')),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('operating-room-4')),
+          matching: find.text('오늘 일정 없음'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('미개설'), findsNWidgets(3));
+      final target = find.byKey(const ValueKey('room-case-fixture-7'));
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(find.text('가상환자 H'), findsWidgets);
+      expect(find.text('9번 수술방'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

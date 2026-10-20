@@ -5,8 +5,124 @@ import '../../core/models/care_case.dart';
 import '../../core/models/patient_update.dart';
 import '../../services/demo_store.dart';
 import '../common/connection_notice.dart';
+import '../common/seoul_date_time_field.dart';
 import 'dashboard.dart';
 import 'figma_patient.dart';
+
+class RoomChangeDialog extends StatefulWidget {
+  const RoomChangeDialog({
+    super.key,
+    required this.store,
+    required this.careCase,
+  });
+  final DemoStore store;
+  final CareCase careCase;
+  @override
+  State<RoomChangeDialog> createState() => _RoomChangeDialogState();
+}
+
+class _RoomChangeDialogState extends State<RoomChangeDialog> {
+  int? destination;
+  bool saving = false;
+  String? error;
+  @override
+  void initState() {
+    super.initState();
+    destination =
+        widget.store.rooms.any((r) => r['number'] == widget.careCase.roomNumber)
+        ? widget.careCase.roomNumber
+        : null;
+  }
+
+  Future<void> save() async {
+    final room = destination;
+    if (saving || room == null || room == widget.careCase.roomNumber) return;
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    await widget.store.save(
+      () => widget.store.repository.changeRoom(widget.careCase, room),
+    );
+    if (!mounted) return;
+    if (widget.store.error == null) {
+      Navigator.pop(context);
+    } else {
+      setState(() {
+        saving = false;
+        error = '변경하지 못했습니다. 최신 환자 정보와 방 운영 상태를 확인한 뒤 다시 시도해 주세요.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !saving,
+    child: AlertDialog(
+      title: const Text('수술방 변경'),
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${widget.careCase.name}\n현재 ${widget.careCase.roomLabel}'),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                key: const ValueKey('destination-room'),
+                initialValue: destination,
+                decoration: const InputDecoration(labelText: '변경할 수술방'),
+                items: [
+                  for (final room in widget.store.rooms)
+                    DropdownMenuItem<int>(
+                      value: room['number'] as int,
+                      enabled: room['is_open'] == true,
+                      child: Text(
+                        '${room['number']}번 수술방${room['is_open'] != true
+                            ? ' · 미개설'
+                            : room['is_cleaning'] == true
+                            ? ' · 소독 중'
+                            : ''}',
+                      ),
+                    ),
+                ],
+                onChanged: saving
+                    ? null
+                    : (value) => setState(() => destination = value),
+              ),
+              const SizedBox(height: 12),
+              const Text('선택한 방의 마지막 순서로 배정되며 환자 앱에도 바로 반영됩니다.'),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    error!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: saving ? null : () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
+        FilledButton(
+          onPressed:
+              saving ||
+                  destination == null ||
+                  destination == widget.careCase.roomNumber
+              ? null
+              : save,
+          child: Text(saving ? '변경 중…' : '변경하고 환자에게 반영'),
+        ),
+      ],
+    ),
+  );
+}
 
 class FigmaWorkspace extends StatefulWidget {
   const FigmaWorkspace({super.key, required this.store});
@@ -406,9 +522,12 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
     ],
   );
   Widget _room(int number) {
-    final closed = {3, 7, 11}.contains(number);
-    final patients = number == 4 ? store.cases : <CareCase>[];
+    final room = store.rooms.where((r) => r['number'] == number).firstOrNull;
+    final closed = room?['is_open'] == false;
+    final patients = store.cases.where((c) => c.roomNumber == number).toList()
+      ..sort((a, b) => (a.roomOrder ?? 0).compareTo(b.roomOrder ?? 0));
     return Container(
+      key: ValueKey('operating-room-$number'),
       height: 154,
       margin: const EdgeInsets.only(right: 16),
       padding: const EdgeInsets.all(10),
@@ -418,9 +537,18 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('$number번 수술방'),
+          Text(
+            '${room?['is_cleaning'] == true ? '● ' : ''}$number번 수술방',
+            style: TextStyle(
+              color: room?['is_cleaning'] == true
+                  ? const Color(0xffab3d35)
+                  : null,
+            ),
+          ),
           const SizedBox(height: 10),
-          if (closed)
+          if (room == null)
+            const Expanded(child: Center(child: Text('운영 정보 확인 중')))
+          else if (closed)
             const Expanded(
               child: ColoredBox(
                 color: Color(0xffe6f2fa),
@@ -432,6 +560,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
           else
             for (final c in patients)
               InkWell(
+                key: ValueKey('room-case-${c.id}'),
                 onTap: () => setState(() {
                   selectedCaseId = c.id;
                   webPage = 'detail';
@@ -444,7 +573,9 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                       ? const Color(0xffe5f1e9)
                       : const Color(0xfffff3d8),
                   child: Text(
-                    '${c.name} · ${stageMessage(c.stage)}',
+                    c.roomSummary,
+                    semanticsLabel:
+                        '${c.roomSummary}, ${stageMessage(c.stage)}',
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
@@ -453,6 +584,11 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
       ),
     );
   }
+
+  void _changeRoom(CareCase c) => showDialog<void>(
+    context: context,
+    builder: (_) => RoomChangeDialog(store: store, careCase: c),
+  );
 
   Widget _list() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -463,21 +599,40 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
         showCheckboxColumn: false,
         headingRowColor: const WidgetStatePropertyAll(Color(0xfff3f3f3)),
         columns: [
-          for (final s in ['환자', '수술 상태', '수술명·일자', '수술방·예상', '방문·면담'])
+          for (final s in [
+            '환자',
+            '수술 상태',
+            '수술명·일자',
+            '수술방·예상',
+            '방문·면담',
+            '수술방 변경',
+          ])
             DataColumn(label: Text(s)),
         ],
         rows: [
           for (final c in store.cases)
             DataRow(
-              onSelectChanged: (_) => setState(() => webPage = 'detail'),
+              onSelectChanged: (_) => setState(() {
+                selectedCaseId = c.id;
+                webPage = 'detail';
+              }),
               cells: [
                 DataCell(Text(c.name)),
                 DataCell(Text(stageMessage(c.stage))),
-                const DataCell(Text('가상 수술 A')),
+                const DataCell(Text('수술명 확인 중')),
                 DataCell(
-                  Text('4번 수술방\n${timeRange(c.expectedMin, c.expectedMax)}'),
+                  Text(
+                    '${c.roomLabel}\n${timeRange(c.expectedMin, c.expectedMax)}',
+                  ),
                 ),
                 DataCell(Text(timeRange(c.roundsMin, c.roundsMax))),
+                DataCell(
+                  OutlinedButton(
+                    key: ValueKey('change-room-${c.id}'),
+                    onPressed: store.busy ? null : () => _changeRoom(c),
+                    child: const Text('수술방 변경'),
+                  ),
+                ),
               ],
             ),
         ],
@@ -513,7 +668,12 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const Text('P-001 · 가상 환자'),
+              Text(c.roomSummary),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: store.busy ? null : () => _changeRoom(c),
+                child: const Text('수술방 변경'),
+              ),
               const SizedBox(height: 16),
               Text(stageMessage(c.stage)),
               const SizedBox(height: 16),
@@ -535,19 +695,19 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '${c.name} · P-001',
+                  c.name,
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const Text('가상 수술 A · 4번 수술방'),
+                Text(c.roomLabel),
                 const SizedBox(height: 16),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    if (store.canAdvance(c.stage))
+                    if (store.canAdvance(c.stage, caseId: c.id))
                       FilledButton(
                         onPressed: store.busy
                             ? null
@@ -699,6 +859,7 @@ class PatientUpdateDialog extends StatefulWidget {
 }
 
 class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
+  final formKey = GlobalKey<FormState>();
   late final fields = <String, TextEditingController>{
     if (widget.kind == 'guidance')
       for (final e in guidanceLabels.entries)
@@ -734,6 +895,7 @@ class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
   }
 
   Future<void> _save() async {
+    if (saving || !(formKey.currentState?.validate() ?? false)) return;
     setState(() {
       saving = true;
       error = null;
@@ -749,9 +911,9 @@ class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
           'rounds_min',
           'rounds_max',
         ]) {
-          payload[k] = DateTime.parse(
-            '${payload[k]}+09:00',
-          ).toUtc().toIso8601String();
+          payload[k] = parseSeoulScheduleInput(
+            payload[k] as String,
+          ).toIso8601String();
         }
       }
       validatePatientUpdate(widget.store.editingRole, widget.kind, payload);
@@ -775,37 +937,41 @@ class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
       title: Text(widget.kind == 'guidance' ? '환자 공개 안내 갱신' : '수술·회진 일정 변경'),
       content: SizedBox(
         width: 520,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('가상 시연용 확인된 안내만 입력합니다. 저장하면 환자 화면과 알림에 반영됩니다.'),
-              const SizedBox(height: 16),
-              for (final e in fields.entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: TextField(
-                    controller: e.value,
-                    enabled: !saving,
-                    maxLength: e.key.endsWith('_min') || e.key.endsWith('_max')
-                        ? null
-                        : 500,
-                    decoration: InputDecoration(
-                      labelText:
-                          guidanceLabels[e.key] ??
-                          {
-                            'surgery_min': '수술 종료 예상 시작 (한국 시간)',
-                            'surgery_max': '수술 종료 예상 끝 (한국 시간)',
-                            'rounds_min': '회진 예상 시작 (한국 시간)',
-                            'rounds_max': '회진 예상 끝 (한국 시간)',
-                            'meeting': '면담 안내',
-                          }[e.key],
-                      hintText: '2026-10-18T18:10',
-                    ),
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('가상 시연용 확인된 안내만 입력합니다. 저장하면 환자 화면과 알림에 반영됩니다.'),
+                const SizedBox(height: 16),
+                for (final e in fields.entries)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: e.key.endsWith('_min') || e.key.endsWith('_max')
+                        ? SeoulDateTimeField(
+                            key: ValueKey(e.key),
+                            controller: e.value,
+                            enabled: !saving,
+                            label: {
+                              'surgery_min': '수술 종료 예상 시작 (한국 시간)',
+                              'surgery_max': '수술 종료 예상 끝 (한국 시간)',
+                              'rounds_min': '회진 예상 시작 (한국 시간)',
+                              'rounds_max': '회진 예상 끝 (한국 시간)',
+                            }[e.key]!,
+                          )
+                        : TextField(
+                            controller: e.value,
+                            enabled: !saving,
+                            maxLength: 500,
+                            decoration: InputDecoration(
+                              labelText: guidanceLabels[e.key] ?? '면담 안내',
+                            ),
+                          ),
                   ),
-                ),
-              if (error != null) Text(error!),
-            ],
+                if (error != null) Text(error!),
+              ],
+            ),
           ),
         ),
       ),

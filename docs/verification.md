@@ -177,3 +177,21 @@ $env:PGLITE_MODULE_PATH = "$env:TEMP/gyeot-sql-test/node_modules/@electric-sql/p
 node scripts/test-demo-staff-approval.mjs
 Remove-Item Env:PGLITE_MODULE_PATH
 ```
+
+## 2026-10-20 같은 가상 A의 여러 환자 시연 기기
+
+- 202610200003_demo_patient_devices.sql 및 관리자 전용 add_demo_patient_device.sql 추가. 기존 주 환자·의료진 연결을 교체하지 않고 승인된 익명 환자 기기를 고정 가상 A에 연결. 기존 API 그대로 조회·공통 안내 확인, 감사 행위자 구분 및 철회 이벤트 구독.
+- PGlite0.5.10: 기존 SQL67개·신규45개 검사 통과. 정상/중복/다중 승인, 타 환자·내부메모·의료진 쓰기·공개 승인 거부, 기기/프로필 철회·비익명계정 거부, 주환자/담당/버전 보존·공통 확인 기록 검사.
+- 실제 Cloud 마이그레이션 및 사용자에게 직접 확인한 환자 기기2개 승인 완료. 주 환자 연결과 활성 의료진 담당56개 보존. 각 authenticated 역할로 같은 A 조회·다른 환자/메모 비공개·안내 확인 RPC 성공을 검증하고 검사 중 쓰기는 rollback.
+- Flutter analyze 지적0, flutter test 전체28개 통과, Dart 포맷29개 변경0, Node 구문 검사 통과. 앱 UI/API계약은 유지. 새 배정 이벤트 구독 코드의 APK/웹 재빌드·설치와 팀원 실제 화면 직접 조작은 미실행. 현재 앱도 다시 확인으로 서버의 다중 기기 접근을 사용할 수 있음.
+- 재현/승인/철회 안내: docs/demo-patient-devices.md. 실제 연결 코드·자격증명은 저장소에 추가하지 않음.
+
+## 2026-10-20 통합 변경 PR 준비 재검증
+
+- 수술실 가상 A~H 표시·선택 환자 상세·담당 의료진의 수술방 변경, 같은 A의 복수 환자 시연 기기, 일정 입력의 달력·24시간 직접 입력·시/분 선택을 현재 브랜치 변경으로 함께 검증.
+- flutter pub get 성공, pubspec.yaml/lock 변경 없음. Dart 포맷29개 변경0, flutter analyze --no-pub 지적0, flutter test --no-pub --reporter expanded --timeout 45s 전체31개 통과.
+- PGlite0.5.10: test-room-display.mjs의 기존SQL67개+수술실 데이터/방 변경 회귀 통과. test-demo-patient-devices.mjs의 기존SQL67개+복수기기45개 통과(기존67개는 두 러너에서 중복 실행).
+- 새 일정 입력은 2030/20:30·달력·드롭다운 동기화, 잘못된 시간 거부 및 한국시간→UTC 날짜/연도 경계를 테스트. 기존 날짜 문자열 입력을 공통 SeoulDateTimeField로 교체하고 범위·서버 권한 검증 유지.
+- 기존 Cloud 마이그레이션·방 변경의 웹↔Android 실시간 검사와 화면 증거는 docs/room-demo-data.md, 복수 기기 Cloud 권한 검사는 docs/demo-patient-devices.md에 기록. 이번 커밋 준비에서는 Cloud 데이터·승인을 추가 변경하거나 Android 앱을 재설치하지 않음.
+- 실제 연결 설정·자격증명·실제 기기 코드·빌드 산출물·TreeTodo/개인 로드맵/인계 파일은 커밋 제외. 공유 대상의 민감 문자열·스크린샷·문서 링크·공통 규칙 SHA·공백 검사 수행.
+- PR 준비용 Cloud 의료진 웹 릴리스 빌드 성공(118.2초, build/pr-check-web). 실행 중인 build/web을 덮어쓰지 않는 별도 출력 경로를 사용했고 외부 배포는 하지 않음. 기존 미사용 CupertinoIcons 글꼴 탐색 경고는 남아 있으며 컴파일 성공과 구분해 기록.

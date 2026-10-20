@@ -5,7 +5,7 @@
 
 ## 서버 설정
 
-- `202610150001_demo.sql` → `202610180001_patient_screens.sql` → `202610190001_approved_demo_devices.sql` → `202610190002_restart_demo.sql` 순서로 적용했습니다.
+- `202610150001_demo.sql` → `202610180001_patient_screens.sql` → `202610190001_approved_demo_devices.sql` → `202610190002_restart_demo.sql` → `202610200001_room_display.sql` → `202610200002_change_care_room.sql` → `202610200003_demo_patient_devices.sql` 순서로 적용했습니다. 수술실 표시·방 변경·같은 A의 여러 환자 기기 지원까지 포함합니다.
 - 세 SQL 검사 파일의 권한·상태 검사 49개가 실제 Cloud와 PGlite에서 통과했습니다.
 - `care_cases`, `patient_receipts`, `care_assignments`, `profiles`, `patient_alerts`가 Realtime publication에 포함됩니다.
 - URL·publishable key는 Git에서 제외한 `config/demo.json`에 저장했습니다. DB 비밀번호·service_role/secret 키는 앱·문서에 넣지 않았습니다.
@@ -32,7 +32,7 @@ Cloud 시연은 Android Keystore 또는 웹 WebCrypto AES-GCM 암호화 저장�
 
 이 SQL은 선택한 익명 의료진 기기에만 가상 A의 시연 의료진 프로필·담당 관계를 추가하거나 재활성화합니다. 기존 환자·의료진·다른 팀원의 승인, 환자 연결·진행 상태·버전·안내·알림·확인·내부 메모는 유지합니다. 환자 기기·일반 로그인 계정·기존 비시연 프로필은 추가 대상으로 거부합니다. 역할 metadata만으로 자동 승인하지 않으며 공개 RPC를 추가하지 않습니다.
 
-여러 의료진이 같은 가상 A를 수정하므로 변경·시연 초기화는 서로의 화면에 반영됩니다. 동시 수정의 오래된 버전은 기존 서버 검사로 거부됩니다. 환자 앱의 계정은 한 건의 본인 환자 연결이므로 이 추가 절차의 대상은 의료진 웹입니다.
+여러 의료진이 같은 가상 A를 수정하므로 변경·시연 초기화는 서로의 화면에 반영됩니다. 동시 수정의 오래된 버전은 기존 서버 검사로 거부됩니다. 위 절차는 의료진 웹용입니다. 여러 환자 에뮬레이터가 같은 A를 보려면 [환자 시연 기기 추가 승인](demo-patient-devices.md)을 따릅니다. 환자 코드로 의료진 추가 SQL을 실행하지 않습니다.
 
 팀원 접근을 종료할 때 관리자는 해당 UUID의 `profiles.active`와 가상 A의 `care_assignments.active`를 `false`로 바꿉니다. 서버 접근은 즉시 거부되며 연결된 화면은 기존 권한 이벤트·재검증에서 갱신됩니다. 다른 기기의 행은 수정하지 않습니다.
 

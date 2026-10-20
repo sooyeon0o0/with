@@ -15,8 +15,9 @@ service_role·`sb_secret_...`·DB 비밀번호는 프런트엔드와 빌드 환�
 
 ## 2. DB와 가상 계정
 
-1. SQL Editor에서 `supabase/migrations/`의 `202610150001_demo.sql` → `202610180001_patient_screens.sql` → `202610190001_approved_demo_devices.sql` → `202610190002_restart_demo.sql`을 순서대로 **한 번씩** 실행합니다.
+1. SQL Editor에서 `supabase/migrations/`의 `202610150001_demo.sql` → `202610180001_patient_screens.sql` → `202610190001_approved_demo_devices.sql` → `202610190002_restart_demo.sql` → `202610200001_room_display.sql` → `202610200002_change_care_room.sql` → `202610200003_demo_patient_devices.sql`을 순서대로 **한 번씩** 실행합니다.
    기존 같은 이름의 테이블이 있는 프로젝트에 덮어씌우지 말고 전용 프로젝트를 사용하세요.
+   현재 gyeot-demo에는 위 파일들이 적용되어 있습니다. 새 프로젝트의 A~H 수술실 시연 데이터가 필요하면 [수술실 가상 데이터 안내](room-demo-data.md)를 확인한 뒤 `supabase/seed_room_display.sql`을 명시적으로 실행합니다. 이 SQL은 표시·단계를 시연 초기값으로 바꾸므로 진행 중 서버에서 자동 실행하지 않습니다. 같은 A를 보는 추가 환자 기기는 [기기 추가 안내](demo-patient-devices.md)를 따릅니다.
 2. Authentication → Users → Add user/Create user에서 아래 다섯 계정을 만듭니다.
    이메일 확인은 관리자 생성 시 완료 처리하고, 각 계정에 서로 다른 비밀번호를 직접 정하세요.
    `example.test` 주소는 가상이므로 실제 확인 메일을 기다리는 가입 방식은 쓰지 않습니다.

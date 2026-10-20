@@ -173,6 +173,12 @@ class PatientFrame extends StatelessWidget {
                 color: figmaMuted,
               ),
             ),
+            const SizedBox(height: 8),
+            Text(
+              '배정 수술방 · ${c.roomLabel}',
+              key: const ValueKey('patient-room'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 12),
             Expanded(
               child: SingleChildScrollView(

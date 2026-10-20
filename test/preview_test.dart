@@ -63,7 +63,7 @@ void main() {
     expect(find.text('가상환자 A님, 안녕하세요'), findsOneWidget);
     await tester.tap(find.text('의료진 화면'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('가상환자 A · 준비 단계'));
+    await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
     await tester.pumpAndSettle();
     expect(find.text('이동 단계로 변경'), findsOneWidget);
     expect(store.role, 'staff');
