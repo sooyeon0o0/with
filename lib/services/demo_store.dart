@@ -68,10 +68,26 @@ class DemoStore extends ChangeNotifier {
   String? pendingDeviceId;
   bool approvedDemoStaff = false;
   List<CareCase> cases = [];
+  List<CareCase> casesInRoom(int? roomNumber) =>
+      cases.where((c) => c.roomNumber == roomNumber).toList()..sort((a, b) {
+        final order = (a.roomOrder ?? 0).compareTo(b.roomOrder ?? 0);
+        return order == 0 ? a.id.compareTo(b.id) : order;
+      });
+  int? roomPosition(CareCase c) {
+    if (c.roomNumber == null) return null;
+    final index = casesInRoom(c.roomNumber).indexWhere((row) => row.id == c.id);
+    return index < 0 ? null : index + 1;
+  }
+
   List<Map<String, dynamic>> rooms = [];
   Map<String, int> acknowledgements = {};
   Map<String, String> notes = {};
   List<Map<String, dynamic>> alerts = [];
+  bool isAlertUnread(Map<String, dynamic> alert) =>
+      (alert['case_version'] as int) >
+      (acknowledgements[alert['case_id'] as String] ?? 0);
+  bool hasUnreadAlerts(String caseId) =>
+      alerts.any((alert) => alert['case_id'] == caseId && isAlertUnread(alert));
   bool get signedIn => localPreview || client.auth.currentSession != null;
 
   void _notify() {

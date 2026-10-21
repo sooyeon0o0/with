@@ -54,8 +54,8 @@ class CareCase {
   final int? roomNumber, roomOrder, age;
   final String? sex, departmentCode, surgeonName;
   String get roomLabel => roomNumber == null ? '수술방 확인 중' : '$roomNumber번 수술방';
-  String get roomSummary => [
-    if (roomOrder != null) '$roomOrder',
+  String roomSummary({int? position}) => [
+    if (position != null) '$position',
     name,
     if (sex != null && age != null) '$sex$age',
     ?departmentCode,

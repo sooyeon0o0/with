@@ -1,4 +1,6 @@
 const figmaAssets = <String, String>{
+  'patient_unreadBackground': 'assets/figma/0f14f.svg',
+  'patient_unreadDot': 'assets/figma/0c722.svg',
   'patient_imgHeartHandshake': 'assets/figma/5c0c6.svg',
   'patient_imgHouse': 'assets/figma/cbf54.svg',
   'patient_imgListChecks': 'assets/figma/3a763.svg',

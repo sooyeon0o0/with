@@ -524,8 +524,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
   Widget _room(int number) {
     final room = store.rooms.where((r) => r['number'] == number).firstOrNull;
     final closed = room?['is_open'] == false;
-    final patients = store.cases.where((c) => c.roomNumber == number).toList()
-      ..sort((a, b) => (a.roomOrder ?? 0).compareTo(b.roomOrder ?? 0));
+    final patients = store.casesInRoom(number);
     return Container(
       key: ValueKey('operating-room-$number'),
       height: 154,
@@ -573,9 +572,9 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                       ? const Color(0xffe5f1e9)
                       : const Color(0xfffff3d8),
                   child: Text(
-                    c.roomSummary,
+                    c.roomSummary(position: store.roomPosition(c)),
                     semanticsLabel:
-                        '${c.roomSummary}, ${stageMessage(c.stage)}',
+                        '${c.roomSummary(position: store.roomPosition(c))}, ${stageMessage(c.stage)}',
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
@@ -668,7 +667,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              Text(c.roomSummary),
+              Text(c.roomSummary(position: store.roomPosition(c))),
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: store.busy ? null : () => _changeRoom(c),

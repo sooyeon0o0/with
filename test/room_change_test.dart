@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:gyeot/app/demo_app.dart';
 import 'package:gyeot/repositories/preview_care_repository.dart';
 import 'package:gyeot/services/demo_store.dart';
+import 'package:gyeot/core/models/care_case.dart';
 import 'package:gyeot/ui/pages/figma_workspace.dart';
 
 void main() {
@@ -16,6 +17,74 @@ void main() {
     ),
   );
   tearDown(() => client.dispose());
+  testWidgets(
+    'room numbers stay contiguous after repeated moves and match detail',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = DemoStore(client, 'staff', localPreview: true);
+      await tester.pump();
+      await store.refresh();
+      CareCase patient(String id, int room, int order) => CareCase.fromJson({
+        'id': id,
+        'display_name': '가상환자 $id',
+        'room_number': room,
+        'room_order': order,
+        'stage': 'waiting',
+        'version': 1,
+        'patient_message': '가상 안내',
+        'expected_min': '2026-10-21T01:00:00Z',
+        'expected_max': '2026-10-21T01:30:00Z',
+        'updated_at': '2026-10-21T00:00:00Z',
+      });
+      store.cases = [
+        patient('B', 1, 2),
+        patient('F', 6, 3),
+        patient('A', 6, 2),
+      ];
+      await tester.pumpWidget(MaterialApp(home: FigmaWorkspace(store: store)));
+      await tester.pumpAndSettle();
+      expect(find.text('1 · 가상환자 B'), findsOneWidget);
+      expect(find.text('1 · 가상환자 A'), findsOneWidget);
+      expect(find.text('2 · 가상환자 F'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('room-case-B')));
+      await tester.pumpAndSettle();
+      expect(find.text('1 · 가상환자 B'), findsOneWidget);
+      expect(
+        store.cases.first.roomOrder,
+        2,
+        reason: 'display renumbering must not rewrite DB sort keys',
+      );
+      // A moves out, B moves in: old keys 3/9 become visible positions 1/2.
+      store.cases = [
+        patient('B', 6, 9),
+        patient('F', 6, 3),
+        patient('A', 1, 10),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: FigmaWorkspace(key: const ValueKey('moved'), store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('1 · 가상환자 A'), findsOneWidget);
+      expect(find.text('1 · 가상환자 F'), findsOneWidget);
+      expect(find.text('2 · 가상환자 B'), findsOneWidget);
+      // Tied legacy keys still have a deterministic order; unrelated rooms stay separate.
+      store.cases = [
+        patient('F', 6, 3),
+        patient('B', 6, 3),
+        patient('A', 1, 10),
+      ];
+      expect(store.casesInRoom(6).map((c) => c.id).toList(), ['B', 'F']);
+      expect(store.roomPosition(store.cases.last), 1);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      store.dispose();
+    },
+  );
   test(
     'room change preserves case details, enforces roles and stale versions',
     () async {
