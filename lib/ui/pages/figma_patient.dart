@@ -35,9 +35,14 @@ String stageMessage(CareStage stage) => switch (stage) {
   _ => '${stage.label} 단계',
 };
 
-String guidanceText(CareCase c, String key) {
+String patientDate(DateTime now) {
+  final day = now.toUtc().add(const Duration(hours: 9));
+  return '${day.month}월 ${day.day}일 ${['월', '화', '수', '목', '금', '토', '일'][day.weekday - 1]}요일';
+}
+
+String guidanceText(CareCase c, String key, {DateTime? now}) {
   if (key == 'rounds' && c.roundsMin != null) {
-    return timeRange(c.roundsMin, c.roundsMax);
+    return timeRange(c.roundsMin, c.roundsMax, now: now);
   }
   if (key == 'meeting' && c.meeting != '확정 일정 없음') return c.meeting;
   return c.guidance[key] ?? '의료진 확인 중';
@@ -57,10 +62,13 @@ class PatientFrame extends StatelessWidget {
     required this.screen,
     required this.navigate,
     this.caseId,
+    this.now,
   });
   final DemoStore store;
   final String screen;
   final String? caseId;
+  final DateTime? now;
+  String range(DateTime? min, DateTime? max) => timeRange(min, max, now: now);
   final ValueChanged<String> navigate;
 
   @override
@@ -88,72 +96,128 @@ class PatientFrame extends StatelessWidget {
       'patientAlerts': '알림',
     };
     final descriptions = {
-      'patient': '오늘의 일정',
+      'patient': patientDate(now ?? DateTime.now()),
       'surgery': '수술 준비부터 병실 회복까지 함께해요',
       'recovery': '수술 종료 후 회복실에서 관찰 중이에요',
       'ward': '회복실 관찰 후 병실로 이동했어요',
       'guidance': '금식·복약·회진·면담 안내를 확인해요',
-      'patientDelay': '입실 전 안내',
-      'patientAfterSchedule': '${clockTime(c.updatedAt)} 갱신',
+      'patientDelay': '${patientDate(now ?? DateTime.now())} · 입실 전 안내',
+      'patientAfterSchedule':
+          '${patientDate(now ?? DateTime.now())} · ${clockTime(c.updatedAt)} 갱신',
       'patientAlerts': '수술 단계와 일정 변경을 확인해요',
     };
-    final now = DateTime.now().toUtc().add(const Duration(hours: 9));
     return ColoredBox(
       color: const Color(0xfff3f3f3),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+        padding: const EdgeInsets.fromLTRB(24, 36, 24, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${now.month}월 ${now.day}일     ·     가상 데이터 시연',
+              '가상 데이터 시연',
               style: const TextStyle(
                 fontSize: 16,
                 height: 1.375,
                 color: figmaMuted,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             SizedBox(
               height: 60,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.centerLeft,
                 children: [
-                  if (page == 'patientAlerts')
-                    TextButton(
-                      onPressed: () => navigate('patient'),
-                      child: const Text('←', style: TextStyle(fontSize: 30)),
-                    )
-                  else
-                    figmaIcon(page, 'imgHeartHandshake'),
-                  if (page != 'patientAlerts')
-                    const Text(
-                      '곁',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        color: figmaBlue,
-                      ),
-                    ),
                   Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        '환자 · 시연',
-                        style: TextStyle(color: figmaMuted, fontSize: 14),
-                      ),
+                      if (page == 'patientAlerts')
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: figmaBlue,
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(40, 48),
+                            alignment: Alignment.centerLeft,
+                          ),
+                          onPressed: () => navigate('patient'),
+                          child: const Text(
+                            '←',
+                            style: TextStyle(fontSize: 30),
+                          ),
+                        )
+                      else
+                        figmaIcon(page, 'imgHeartHandshake'),
                       if (page != 'patientAlerts')
-                        IconButton(
-                          tooltip: '알림',
-                          onPressed: () => navigate('patientAlerts'),
-                          icon: figmaIcon(page, 'imgFrame'),
+                        const SizedBox(
+                          width: 40,
+                          child: Text(
+                            '곁',
+                            style: TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w700,
+                              color: figmaBlue,
+                            ),
+                          ),
                         ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(
+                            width: 100,
+                            child: Text(
+                              '환자',
+                              style: TextStyle(color: figmaMuted, fontSize: 14),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
+                  if (page != 'patientAlerts')
+                    Positioned(
+                      right: -8,
+                      top: 6,
+                      child: Semantics(
+                        label: store.hasUnreadAlerts(c.id)
+                            ? '읽지 않은 알림 있음'
+                            : '새 알림 없음',
+                        child: IconButton(
+                          tooltip: '알림',
+                          onPressed: () => navigate('patientAlerts'),
+                          icon: SizedBox(
+                            width: 36,
+                            height: 36,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                if (store.hasUnreadAlerts(c.id))
+                                  SvgPicture.asset(
+                                    figmaAssets['patient_unreadBackground']!,
+                                    width: 36,
+                                    height: 36,
+                                  ),
+                                figmaIcon(page, 'imgFrame'),
+                                if (store.hasUnreadAlerts(c.id))
+                                  Positioned(
+                                    right: 0,
+                                    top: 0,
+                                    child: SvgPicture.asset(
+                                      figmaAssets['patient_unreadDot']!,
+                                      key: const ValueKey('unread-alert-dot'),
+                                      width: 11,
+                                      height: 11,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             Text(
               titles[page] ?? titles['patient']!,
               style: const TextStyle(
@@ -173,13 +237,19 @@ class PatientFrame extends StatelessWidget {
                 color: figmaMuted,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              '배정 수술방 · ${c.roomLabel}',
-              key: const ValueKey('patient-room'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
+            if (page == 'patient') ...[
+              const SizedBox(height: 4),
+              Text(
+                '배정 수술방 · ${c.roomLabel}',
+                key: const ValueKey('patient-room'),
+                style: const TextStyle(
+                  fontSize: 16,
+                  height: 1.5,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+            const SizedBox(height: 4),
             Expanded(
               child: SingleChildScrollView(
                 child: Column(
@@ -189,7 +259,7 @@ class PatientFrame extends StatelessWidget {
               ),
             ),
             if (page != 'patientAlerts') ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
               _bottom(page),
             ],
           ],
@@ -202,7 +272,7 @@ class PatientFrame extends StatelessWidget {
     Widget blue(String title, String value, String detail) =>
         InfoPanel(title: title, value: value, detail: detail, color: figmaBlue);
     Widget action(String label, String target) => Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: EdgeInsets.only(top: page == 'guidance' ? 0 : 4),
       child: TextButton(
         style: TextButton.styleFrom(
           backgroundColor: const Color(0xffe6f7ff),
@@ -229,10 +299,21 @@ class PatientFrame extends StatelessWidget {
             child: InkWell(
               onTap: () => navigate(alert['screen'] as String),
               child: InfoPanel(
-                title: '변경 알림',
+                title:
+                    '${store.isAlertUnread(alert) ? '새 알림' : '읽음'} · ${switch (alert['screen']) {
+                      'guidance' => '안내 변경',
+                      'patientDelay' => '입실 지연',
+                      'patientAfterSchedule' => '일정 변경',
+                      _ => '단계 변경',
+                    }}',
                 value: alert['title'] as String,
                 detail:
-                    '${clockTime(DateTime.parse(alert['created_at'] as String))} 갱신 · 자세히 보기 →',
+                    '${clockTime(DateTime.parse(alert['created_at'] as String))} 갱신 · ${switch (alert['screen']) {
+                      'guidance' => '오늘 안내 보기',
+                      'patientDelay' => '지연 안내 보기',
+                      'patientAfterSchedule' => '수술·회진 일정 보기',
+                      _ => '수술 과정 보기',
+                    }} →',
               ),
             ),
           ),
@@ -255,14 +336,16 @@ class PatientFrame extends StatelessWidget {
           (e) => e.key != 'meeting',
         ))
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 11),
             child: InfoPanel(
               title: entry.key == 'rounds' ? '회진·면담 안내' : entry.value,
-              value: guidanceText(c, entry.key),
+              value: guidanceText(c, entry.key, now: now),
               detail: entry.key == 'medication'
                   ? '투여 완료 여부는 의료진 확인 후 표시됩니다.'
                   : entry.key == 'rounds'
-                  ? '면담 · ${guidanceText(c, 'meeting')}'
+                  ? '면담 · ${guidanceText(c, 'meeting', now: now)}'
+                  : entry.key == 'fasting'
+                  ? '금식 시간은 의료진의 확인 후 표시됩니다.'
                   : '${clockTime(c.updatedAt)} 확인 · 변경될 수 있어요.',
               color: entry.key == 'fasting' ? figmaWarning : Colors.white,
             ),
@@ -274,8 +357,8 @@ class PatientFrame extends StatelessWidget {
       return [
         blue(
           '입실 예상시간 안내',
-          '${timeRange(c.expectedMin, c.expectedMax)} 예상',
-          '확정 시간은 의료진 확인 후 안내합니다.',
+          '${range(c.expectedMin, c.expectedMax)} 예상',
+          '${clockTime(c.updatedAt)} 갱신 · 확정 시간은 의료진 확인 후 안내합니다.',
         ),
         const SizedBox(height: 16),
         InfoPanel(
@@ -290,7 +373,7 @@ class PatientFrame extends StatelessWidget {
           value: '수술 진행 상태 확인',
           detail: '오늘 일정 화면에서 최신 상태를 확인해 주세요.',
         ),
-        const SizedBox(height: 80),
+        const SizedBox(height: 108),
         action('변경 알림 확인하기', 'patientAlerts'),
       ];
     }
@@ -300,13 +383,13 @@ class PatientFrame extends StatelessWidget {
           '수술 일정 안내',
           c.surgeryMin == null
               ? '수술 일정 확인 중'
-              : '예상 종료 ${timeRange(c.surgeryMin, c.surgeryMax)}',
+              : '예상 종료 ${range(c.surgeryMin, c.surgeryMax)}',
           updated,
         ),
         const SizedBox(height: 48),
         InfoPanel(
           title: '회진 일정 안내',
-          value: timeRange(c.roundsMin, c.roundsMax),
+          value: range(c.roundsMin, c.roundsMax),
           detail: '확인된 예상 범위이며 변경 시 알림으로 안내합니다.',
           color: figmaWarning,
         ),
@@ -322,72 +405,117 @@ class PatientFrame extends StatelessWidget {
     }
     if (page == 'recovery' || page == 'ward') {
       return [
-        blue('현재 단계', stageMessage(c.stage), '${clockTime(c.updatedAt)} 갱신'),
-        const SizedBox(height: 12),
+        blue(
+          '현재 단계',
+          stageMessage(c.stage),
+          '${page == 'recovery' ? '회복실' : '병실'} 도착 확인 · ${clockTime(c.updatedAt)} 갱신',
+        ),
         if (page == 'ward') ...[
+          const SizedBox(height: 11),
           for (final key in ['rounds', 'medication', 'infusion'])
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 11),
               child: InfoPanel(
                 title: guidanceLabels[key]!,
-                value: c.guidance[key] ?? '확인된 안내 없음',
+                value: guidanceText(c, key, now: now),
                 detail: '${clockTime(c.updatedAt)} 확인',
               ),
             ),
         ],
-        if (page == 'recovery') const SizedBox(height: 380),
+        if (page == 'recovery') const SizedBox(height: 406),
         action('오늘 안내 보기', 'guidance'),
       ];
     }
     if (page == 'surgery') {
       return [
-        blue('현재 수술 단계', stageMessage(c.stage), updated),
+        blue(
+          '현재 수술 단계',
+          stageMessage(c.stage),
+          '예상 종료 ${range(c.surgeryMin, c.surgeryMax)} · ${clockTime(c.updatedAt)} 갱신',
+        ),
+        const SizedBox(height: 5),
         Container(
           color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(30, 12, 30, 24),
-          child: Column(
+          padding: const EdgeInsets.all(16),
+          child: Stack(
             children: [
-              for (final stage in CareStage.values)
-                SizedBox(
-                  height: 46,
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 18,
-                        child: SvgPicture.asset(
-                          figmaAssets['surgery_${stage.index < c.stage.index
-                              ? 'imgEllipse1'
-                              : stage == c.stage
-                              ? 'imgEllipse6'
-                              : 'imgEllipse8'}']!,
-                          width: 12,
-                          height: 12,
+              Positioned(
+                left: 20,
+                top: 13,
+                bottom: 35,
+                child: Container(width: 2, color: const Color(0xffc9d8d3)),
+              ),
+              Column(
+                children: [
+                  for (final stage in CareStage.values)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 46),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 32,
+                              child: Stack(
+                                alignment: Alignment.topCenter,
+                                children: [
+                                  Positioned(
+                                    left: 14.5,
+                                    top: 6,
+                                    child: SvgPicture.asset(
+                                      figmaAssets['surgery_${stage.index < c.stage.index
+                                          ? 'imgEllipse1'
+                                          : stage == c.stage
+                                          ? 'imgEllipse6'
+                                          : 'imgEllipse8'}']!,
+                                      width: 13,
+                                      height: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                switch (stage) {
+                                  CareStage.preparing => '수술 전 준비',
+                                  CareStage.moving => '수술장 이동',
+                                  CareStage.waiting => '수술 전 대기',
+                                  CareStage.entered => '수술실 입실',
+                                  CareStage.surgery => '수술 진행',
+                                  CareStage.recovery => '회복실 관찰',
+                                  _ => stage.label,
+                                },
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  height: 26 / 18,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 112,
+                              child: Text(
+                                stage.index < c.stage.index
+                                    ? '완료'
+                                    : stage == c.stage
+                                    ? '진행 중'
+                                    : '예정',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: stage.index < c.stage.index
+                                      ? const Color(0xff16a34a)
+                                      : stage == c.stage
+                                      ? const Color(0xffea580c)
+                                      : const Color(0xff94a3b8),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Expanded(
-                        child: Text(
-                          stage.label,
-                          style: const TextStyle(fontSize: 18),
-                        ),
-                      ),
-                      Text(
-                        stage.index < c.stage.index
-                            ? '완료'
-                            : stage == c.stage
-                            ? '진행 중'
-                            : '예정',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: stage.index < c.stage.index
-                              ? const Color(0xff16a34a)
-                              : stage == c.stage
-                              ? const Color(0xffea580c)
-                              : const Color(0xff94a3b8),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -395,14 +523,16 @@ class PatientFrame extends StatelessWidget {
       ];
     }
     return [
-      blue(
-        '현재 상태 · ${stageMessage(c.stage)}',
-        c.surgeryMin == null
-            ? '입실 예상 ${timeRange(c.expectedMin, c.expectedMax)}'
-            : '예상 종료 ${timeRange(c.surgeryMin, c.surgeryMax)}',
-        updated,
+      InfoPanel(
+        title: '현재 상태 · ${stageMessage(c.stage)}',
+        value: c.surgeryMin == null
+            ? '입실 예상 ${range(c.expectedMin, c.expectedMax)}'
+            : '예상 종료 ${range(c.surgeryMin, c.surgeryMax)}',
+        detail: updated,
+        color: figmaBlue,
+        prominent: true,
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       Container(
         color: Colors.white,
         padding: const EdgeInsets.all(16),
@@ -411,7 +541,11 @@ class PatientFrame extends StatelessWidget {
           children: [
             const Text(
               '오늘의 일정',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                fontSize: 24,
+                height: 32 / 24,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             _row(
               '현재',
@@ -422,7 +556,7 @@ class PatientFrame extends StatelessWidget {
             _row(
               clockTime(c.surgeryMin),
               '수술 종료 예상',
-              timeRange(c.surgeryMin, c.surgeryMax),
+              range(c.surgeryMin, c.surgeryMax),
               '예정',
             ),
             _row(
@@ -440,13 +574,13 @@ class PatientFrame extends StatelessWidget {
           ],
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       InkWell(
         onTap: () => navigate('guidance'),
         child: const InfoPanel(
           title: '오늘 확인할 안내',
-          value: '의료진 안내를 확인해 주세요',
-          detail: '금식·복약·회진·면담 안내를 확인해요.',
+          value: '투약·수액·회진 안내',
+          detail: '변경된 내용은 안내 탭에서 확인하세요.',
         ),
       ),
       action('수술 과정 확인하기', 'surgery'),
@@ -463,7 +597,7 @@ class PatientFrame extends StatelessWidget {
 
   Widget _row(String time, String title, String detail, String status) =>
       Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
+        padding: EdgeInsets.zero,
         child: Row(
           children: [
             SizedBox(
@@ -474,10 +608,17 @@ class PatientFrame extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 18)),
+                  Text(
+                    title,
+                    style: const TextStyle(fontSize: 18, height: 26 / 18),
+                  ),
                   Text(
                     detail,
-                    style: const TextStyle(fontSize: 14, color: figmaMuted),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 20 / 14,
+                      color: figmaMuted,
+                    ),
                   ),
                 ],
               ),
@@ -514,31 +655,36 @@ class PatientFrame extends StatelessWidget {
                   onTap: i == 3
                       ? null
                       : () => navigate(['patient', 'surgery', 'guidance'][i]),
-                  child: SizedBox(
-                    height: 68,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        figmaIcon(
-                          page,
-                          [
-                            'imgHouse',
-                            'imgListChecks',
-                            'imgMapPin',
-                            'imgShieldCheck',
-                          ][i],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          ['오늘', '나의 여정', '안내', '보호자 공유'][i],
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: i == selected
-                                ? figmaBlue
-                                : const Color(0xff64748b),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 68),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          figmaIcon(
+                            page,
+                            [
+                              'imgHouse',
+                              'imgListChecks',
+                              'imgMapPin',
+                              'imgShieldCheck',
+                            ][i],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            ['오늘', '나의 여정', '안내', '보호자 공유'][i],
+                            style: TextStyle(
+                              fontSize: 14,
+                              height: 20 / 14,
+                              color: i == selected
+                                  ? figmaBlue
+                                  : const Color(0xff64748b),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -557,15 +703,17 @@ class InfoPanel extends StatelessWidget {
     required this.value,
     required this.detail,
     this.color = Colors.white,
+    this.prominent = false,
   });
   final String title, value, detail;
   final Color color;
+  final bool prominent;
   @override
   Widget build(BuildContext context) {
     final foreground = color == figmaBlue
         ? Colors.white
         : color == figmaWarning
-        ? const Color(0xff7a4735)
+        ? const Color(0xff714437)
         : const Color(0xff111111);
     return Container(
       constraints: const BoxConstraints(minHeight: 122),
@@ -582,8 +730,8 @@ class InfoPanel extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontSize: 17,
-              height: 1.3,
+              fontSize: prominent ? 18 : 16,
+              height: 22 / (prominent ? 18 : 16),
               color: color == Colors.white ? figmaMuted : foreground,
               fontWeight: FontWeight.w500,
             ),
@@ -592,8 +740,8 @@ class InfoPanel extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontSize: 23,
-              height: 1.3,
+              fontSize: prominent ? 24 : 22,
+              height: 30 / (prominent ? 24 : 22),
               fontWeight: FontWeight.w700,
               color: foreground,
             ),
@@ -602,8 +750,8 @@ class InfoPanel extends StatelessWidget {
           Text(
             detail,
             style: TextStyle(
-              fontSize: 17,
-              height: 1.3,
+              fontSize: prominent ? 18 : 16,
+              height: 22 / (prominent ? 18 : 16),
               fontWeight: FontWeight.w500,
               color: color == Colors.white ? figmaMuted : foreground,
             ),

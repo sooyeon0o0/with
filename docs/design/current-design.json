@@ -105,6 +105,20 @@
       "width": 412,
       "height": 892,
       "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=101-405"
+    },
+    {
+      "channel": "patient_app",
+      "id": "730:423",
+      "name": "patient · 읽지 않은 알림",
+      "width": 412,
+      "height": 892,
+      "url": "https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=730-423"
     }
-  ]
+  ],
+  "appImplementationUpdate": {
+    "checkedAt": "2026-10-21",
+    "method": "get_design_context + screenshot, Flutter rendered verification",
+    "scope": "앱 기존8개+읽지않은알림 홈730:423",
+    "record": "docs/figma-app-20261021.md"
+  }
 }

@@ -24,6 +24,8 @@
 
 ## 실행 구현 위치
 
+2026-10-21 앱 최신화: 위 앱 8개 프레임과 새 [읽지 않은 알림 홈 730:423](https://www.figma.com/design/CSwJqPcnFAbu5OwmV5ttQT/10-18-UI?node-id=730-423)의 실제 디자인·렌더링을 다시 읽어 `feat/codex/figma-app-refresh`에서 반영했다. 날짜·수술방·상태·일정은 현재 승인된 환자 데이터로 표시하며, 새 알림 강조와 읽음 표시는 기존 안내 확인 버전을 재사용한다. 변경·검증·한계는 [앱 최신화 기록](docs/figma-app-20261021.md)을 따른다. 위 2026-10-19 메타데이터 기록은 당시 확인 범위로 보존한다.
+
 Supabase 연동 앱·웹 구현은 같은 저장소의 `feat/codex/supabase-demo` 브랜치와 별도 작업 폴더 `C:/Users/dev_en/Documents/Codex/2026-10-15/referenced-chatgpt-conversation-this-is-an/outputs/gyeot-supabase`에 있다. 해당 브랜치의 `docs/figma-1018-integration.md`에 10/18 UI와 실행 화면의 대응이 기록돼 있다.
 
 현재 `design/codex/journey-timeline` 브랜치의 문서 변경은 실행 코드를 가져오거나 배포하는 작업이 아니다. 이번 확인은 디자인 메타데이터·문서·참조 검사이며 실제 앱·웹 동작을 재검증하지 않았다.
