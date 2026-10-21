@@ -14,6 +14,9 @@ class PreviewCareRepository extends CareRepository {
     if (!{'nurse', 'doctor', 'staff'}.contains(previewRole)) {
       throw StateError('access denied');
     }
+    if (!c.stage.canChangeRoom) {
+      throw StateError('room change forbidden after entry');
+    }
     final destination = (await rooms()).where(
       (r) => r['number'] == roomNumber && r['is_open'] == true,
     );

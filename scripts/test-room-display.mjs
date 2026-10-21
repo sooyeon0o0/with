@@ -28,7 +28,7 @@ try {
     create publication supabase_realtime;`);
   for (const name of ['202610150001_demo','202610180001_patient_screens',
     '202610190001_approved_demo_devices','202610190002_restart_demo','202610200001_room_display',
-    '202610200002_change_care_room']) {
+    '202610200002_change_care_room','202610210001_room_change_before_entry']) {
     await db.exec(await sql(`supabase/migrations/${name}.sql`));
   }
   for (const name of ['security','patient_screens','approved_demo_devices','restart_demo']) {
@@ -72,6 +72,7 @@ try {
   assert.equal((await rows('select * from public.care_cases')).length,0);
   await assert.rejects(db.exec("insert into public.operating_rooms values(12,true,true)"),e=>e.code==='42501');
   await db.exec('reset role;');
+  await db.exec(`update public.care_cases set stage='preparing',version=version+1 where id='${caseA}'`);
   const version = (await rows(`select version from public.care_cases where id='${caseA}'`))[0].version;
   const others = await rows(`select * from public.care_cases where id<>'${caseA}' order by id`);
   const unchanged = (await rows(`select to_jsonb(c)-array['room_number','room_order','version','updated_at'] as data from public.care_cases c where id='${caseA}'`))[0];
@@ -104,6 +105,29 @@ try {
   await db.exec('reset role; set role anon;');
   await assert.rejects(db.query('select * from public.care_cases'),e=>e.code==='42501');
   await assert.rejects(move(6,version+2),e=>e.code==='42501');
+  // An old UI or direct RPC call cannot bypass the phase rule, even for doctors.
+  for (const role of ['nurse','doctor']) {
+    for (const stage of ['entered','anesthesia','surgery','recovery','ward']) {
+      await db.exec(`reset role; update public.profiles set role='${role}' where id='${ordinary}';
+        update public.care_cases set stage='${stage}',version=version+1 where id='${caseA}'`);
+      const before = (await rows(`select * from public.care_cases where id='${caseA}'`))[0];
+      const counts = await rows('select (select count(*) from public.patient_alerts) as alerts,(select count(*) from public.audit_events) as audits');
+      await asUser(ordinary);
+      await assert.rejects(move(6,before.version),e=>e.code==='22023' && e.message.includes('after entry'));
+      await db.exec('reset role;');
+      assert.deepEqual((await rows(`select * from public.care_cases where id='${caseA}'`))[0],before);
+      assert.deepEqual(await rows('select (select count(*) from public.patient_alerts) as alerts,(select count(*) from public.audit_events) as audits'),counts);
+    }
+  }
+  for (const stage of ['preparing','moving','waiting']) {
+    await db.exec(`reset role; update public.care_cases set stage='${stage}',version=version+1 where id='${caseA}'`);
+    const before = (await rows(`select room_number,version from public.care_cases where id='${caseA}'`))[0];
+    const destination = before.room_number===6 ? 8 : 6;
+    await asUser(ordinary);
+    await move(destination,before.version);
+    assert.equal((await rows(`select room_number from public.care_cases where id='${caseA}'`))[0].room_number,destination);
+  }
+  console.log('PASS room phase policy: nurse/doctor denied entered through ward without row/alert/audit changes; preparing/moving/waiting allowed');
   console.log('PASS room change: clinician roles, invalid/closed rooms, queue append, stale requests, no-op, patient alert/read, revocation and other data preservation');
   console.log('PASS room fixture: screenshot data, repeat run, A preservation, inactive identities and role isolation');
 } finally { await db.close(); }

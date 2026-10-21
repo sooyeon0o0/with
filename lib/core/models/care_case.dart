@@ -10,6 +10,10 @@ enum CareStage {
 
   const CareStage(this.label);
   final String label;
+  bool get canChangeRoom => switch (this) {
+    preparing || moving || waiting => true,
+    _ => false,
+  };
   CareStage? get next => index == values.length - 1 ? null : values[index + 1];
   bool mayAdvance(String role) => switch (next) {
     CareStage.moving ||
