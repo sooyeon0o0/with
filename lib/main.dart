@@ -43,6 +43,11 @@ Future<void> main() async {
     await Supabase.initialize(
       url: url,
       publishableKey: key,
+      // Diagnostic label only; authorization remains server-side.
+      headers: {
+        'x-client-info':
+            'gyeot/$channel-${kIsWeb ? 'web' : defaultTargetPlatform.name}/1',
+      },
       // Demo sessions use Keystore on Android or WebCrypto on HTTPS/localhost.
       // Regular login mode continues to use memory-only sessions.
       authOptions: FlutterAuthClientOptions(
