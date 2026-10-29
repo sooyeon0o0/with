@@ -17,6 +17,143 @@ void main() {
     ),
   );
   tearDown(() => client.dispose());
+  testWidgets('patient table scrolls to room actions at larger text sizes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = DemoStore(client, 'staff', localPreview: true);
+    await tester.pump();
+    await store.refresh();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FigmaWorkspace(store: store),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.5)),
+          child: child!,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('수술 환자 목록'));
+    await tester.pumpAndSettle();
+    final scroll = find
+        .ancestor(
+          of: find.byType(DataTable),
+          matching: find.byType(SingleChildScrollView),
+        )
+        .first;
+    expect(
+      tester.widget<SingleChildScrollView>(scroll).scrollDirection,
+      Axis.horizontal,
+    );
+    await tester.drag(scroll, const Offset(-1000, 0));
+    await tester.pumpAndSettle();
+    final button = find.byKey(const ValueKey('change-room-preview-a'));
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomChangeDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
+  test('room changes are allowed only before entry in every phase', () async {
+    final repo = PreviewCareRepository(client)..previewRole = 'staff';
+    for (final stage in CareStage.values) {
+      var c = (await repo.cases()).single;
+      expect(c.stage, stage);
+      final destination = c.roomNumber == 6 ? 8 : 6;
+      if (stage.canChangeRoom) {
+        await repo.changeRoom(c, destination);
+        expect((await repo.cases()).single.roomNumber, destination);
+      } else {
+        final count = (await repo.alerts()).length;
+        await expectLater(repo.changeRoom(c, destination), throwsStateError);
+        final after = (await repo.cases()).single;
+        expect(after.roomNumber, c.roomNumber);
+        expect(after.version, c.version);
+        expect((await repo.alerts()).length, count);
+      }
+      c = (await repo.cases()).single;
+      if (stage.next != null) await repo.update(c, stage: stage.next);
+    }
+  });
+  testWidgets(
+    'room label precedes button and entry disables detail, list and open dialog',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = DemoStore(client, 'staff', localPreview: true);
+      await tester.pumpWidget(DemoApp(store: store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
+      await tester.pumpAndSettle();
+      final button = find.widgetWithText(OutlinedButton, '수술방 변경');
+      expect(find.text('현재 배정 · 4번 수술방'), findsOneWidget);
+      expect(
+        tester
+            .getBottomLeft(find.byKey(const ValueKey('selected-patient-room')))
+            .dy,
+        lessThan(tester.getTopLeft(button).dy),
+      );
+      expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('destination-room')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('6번 수술방').last);
+      await tester.pumpAndSettle();
+      for (final stage in [
+        CareStage.moving,
+        CareStage.waiting,
+        CareStage.entered,
+      ]) {
+        await store.repository.update(store.cases.single, stage: stage);
+        await store.refresh();
+        await tester.pumpAndSettle();
+      }
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, '변경하고 환자에게 반영'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<DropdownButtonFormField<int>>(
+              find.byKey(const ValueKey('destination-room')),
+            )
+            .onChanged,
+        isNull,
+      );
+      expect(store.cases.single.roomNumber, 4);
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
+      expect(find.text('입실 이후에는 수술방을 변경할 수 없습니다.'), findsOneWidget);
+      await tester.tap(find.text('수술 환자 목록'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const ValueKey('change-room-preview-a')),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets(
     'room numbers stay contiguous after repeated moves and match detail',
     (tester) async {

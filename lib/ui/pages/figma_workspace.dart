@@ -22,6 +22,9 @@ class RoomChangeDialog extends StatefulWidget {
 }
 
 class _RoomChangeDialogState extends State<RoomChangeDialog> {
+  bool get editable => widget.store.cases.any(
+    (c) => c.id == widget.careCase.id && c.stage.canChangeRoom,
+  );
   int? destination;
   bool saving = false;
   String? error;
@@ -36,7 +39,12 @@ class _RoomChangeDialogState extends State<RoomChangeDialog> {
 
   Future<void> save() async {
     final room = destination;
-    if (saving || room == null || room == widget.careCase.roomNumber) return;
+    if (saving ||
+        !editable ||
+        room == null ||
+        room == widget.careCase.roomNumber) {
+      return;
+    }
     setState(() {
       saving = true;
       error = null;
@@ -56,70 +64,77 @@ class _RoomChangeDialogState extends State<RoomChangeDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !saving,
-    child: AlertDialog(
-      title: const Text('수술방 변경'),
-      content: SizedBox(
-        width: 360,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('${widget.careCase.name}\n현재 ${widget.careCase.roomLabel}'),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<int>(
-                key: const ValueKey('destination-room'),
-                initialValue: destination,
-                decoration: const InputDecoration(labelText: '변경할 수술방'),
-                items: [
-                  for (final room in widget.store.rooms)
-                    DropdownMenuItem<int>(
-                      value: room['number'] as int,
-                      enabled: room['is_open'] == true,
-                      child: Text(
-                        '${room['number']}번 수술방${room['is_open'] != true
-                            ? ' · 미개설'
-                            : room['is_cleaning'] == true
-                            ? ' · 소독 중'
-                            : ''}',
-                      ),
-                    ),
-                ],
-                onChanged: saving
-                    ? null
-                    : (value) => setState(() => destination = value),
-              ),
-              const SizedBox(height: 12),
-              const Text('선택한 방의 마지막 순서로 배정되며 환자 앱에도 바로 반영됩니다.'),
-              if (error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(
-                    error!,
-                    style: const TextStyle(color: Colors.red),
-                  ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.store,
+    builder: (context, _) => PopScope(
+      canPop: !saving,
+      child: AlertDialog(
+        title: const Text('수술방 변경'),
+        content: SizedBox(
+          width: 360,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '${widget.careCase.name}\n현재 ${widget.careCase.roomLabel}',
                 ),
-            ],
+                const SizedBox(height: 16),
+                DropdownButtonFormField<int>(
+                  key: const ValueKey('destination-room'),
+                  initialValue: destination,
+                  decoration: const InputDecoration(labelText: '변경할 수술방'),
+                  items: [
+                    for (final room in widget.store.rooms)
+                      DropdownMenuItem<int>(
+                        value: room['number'] as int,
+                        enabled: room['is_open'] == true,
+                        child: Text(
+                          '${room['number']}번 수술방${room['is_open'] != true
+                              ? ' · 미개설'
+                              : room['is_cleaning'] == true
+                              ? ' · 소독 중'
+                              : ''}',
+                        ),
+                      ),
+                  ],
+                  onChanged: saving || !editable
+                      ? null
+                      : (value) => setState(() => destination = value),
+                ),
+                const SizedBox(height: 12),
+                const Text('선택한 방의 마지막 순서로 배정되며 환자 앱에도 바로 반영됩니다.'),
+                if (!editable) const Text('입실 이후에는 수술방을 변경할 수 없습니다.'),
+                if (error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      error!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: saving ? null : () => Navigator.pop(context),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed:
+                saving ||
+                    !editable ||
+                    destination == null ||
+                    destination == widget.careCase.roomNumber
+                ? null
+                : save,
+            child: Text(saving ? '변경 중…' : '변경하고 환자에게 반영'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: saving ? null : () => Navigator.pop(context),
-          child: const Text('취소'),
-        ),
-        FilledButton(
-          onPressed:
-              saving ||
-                  destination == null ||
-                  destination == widget.careCase.roomNumber
-              ? null
-              : save,
-          child: Text(saving ? '변경 중…' : '변경하고 환자에게 반영'),
-        ),
-      ],
     ),
   );
 }
@@ -584,57 +599,65 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
     );
   }
 
-  void _changeRoom(CareCase c) => showDialog<void>(
-    context: context,
-    builder: (_) => RoomChangeDialog(store: store, careCase: c),
-  );
+  void _changeRoom(CareCase c) {
+    if (!c.stage.canChangeRoom) return;
+    showDialog<void>(
+      context: context,
+      builder: (_) => RoomChangeDialog(store: store, careCase: c),
+    );
+  }
 
   Widget _list() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const Text('오늘 수술 · 담당 환자'),
       const SizedBox(height: 24),
-      DataTable(
-        showCheckboxColumn: false,
-        headingRowColor: const WidgetStatePropertyAll(Color(0xfff3f3f3)),
-        columns: [
-          for (final s in [
-            '환자',
-            '수술 상태',
-            '수술명·일자',
-            '수술방·예상',
-            '방문·면담',
-            '수술방 변경',
-          ])
-            DataColumn(label: Text(s)),
-        ],
-        rows: [
-          for (final c in store.cases)
-            DataRow(
-              onSelectChanged: (_) => setState(() {
-                selectedCaseId = c.id;
-                webPage = 'detail';
-              }),
-              cells: [
-                DataCell(Text(c.name)),
-                DataCell(Text(stageMessage(c.stage))),
-                const DataCell(Text('수술명 확인 중')),
-                DataCell(
-                  Text(
-                    '${c.roomLabel}\n${timeRange(c.expectedMin, c.expectedMax)}',
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          showCheckboxColumn: false,
+          headingRowColor: const WidgetStatePropertyAll(Color(0xfff3f3f3)),
+          columns: [
+            for (final s in [
+              '환자',
+              '수술 상태',
+              '수술명·일자',
+              '수술방·예상',
+              '방문·면담',
+              '수술방 변경',
+            ])
+              DataColumn(label: Text(s)),
+          ],
+          rows: [
+            for (final c in store.cases)
+              DataRow(
+                onSelectChanged: (_) => setState(() {
+                  selectedCaseId = c.id;
+                  webPage = 'detail';
+                }),
+                cells: [
+                  DataCell(Text(c.name)),
+                  DataCell(Text(stageMessage(c.stage))),
+                  const DataCell(Text('수술명 확인 중')),
+                  DataCell(
+                    Text(
+                      '${c.roomLabel}\n${timeRange(c.expectedMin, c.expectedMax)}',
+                    ),
                   ),
-                ),
-                DataCell(Text(timeRange(c.roundsMin, c.roundsMax))),
-                DataCell(
-                  OutlinedButton(
-                    key: ValueKey('change-room-${c.id}'),
-                    onPressed: store.busy ? null : () => _changeRoom(c),
-                    child: const Text('수술방 변경'),
+                  DataCell(Text(timeRange(c.roundsMin, c.roundsMax))),
+                  DataCell(
+                    OutlinedButton(
+                      key: ValueKey('change-room-${c.id}'),
+                      onPressed: store.busy || !c.stage.canChangeRoom
+                          ? null
+                          : () => _changeRoom(c),
+                      child: const Text('수술방 변경'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-        ],
+                ],
+              ),
+          ],
+        ),
       ),
       const SizedBox(height: 16),
       const Text('행을 선택하면 환자 상세 패널이 열립니다.'),
@@ -669,10 +692,25 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
               ),
               Text(c.roomSummary(position: store.roomPosition(c))),
               const SizedBox(height: 16),
+              Text(
+                '현재 배정 · ${c.roomLabel}',
+                key: const ValueKey('selected-patient-room'),
+              ),
+              const SizedBox(height: 8),
               OutlinedButton(
-                onPressed: store.busy ? null : () => _changeRoom(c),
+                onPressed: store.busy || !c.stage.canChangeRoom
+                    ? null
+                    : () => _changeRoom(c),
                 child: const Text('수술방 변경'),
               ),
+              if (!c.stage.canChangeRoom)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    '입실 이후에는 수술방을 변경할 수 없습니다.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
               const SizedBox(height: 16),
               Text(stageMessage(c.stage)),
               const SizedBox(height: 16),
