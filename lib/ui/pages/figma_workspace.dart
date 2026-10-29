@@ -612,49 +612,52 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
     children: [
       const Text('오늘 수술 · 담당 환자'),
       const SizedBox(height: 24),
-      DataTable(
-        showCheckboxColumn: false,
-        headingRowColor: const WidgetStatePropertyAll(Color(0xfff3f3f3)),
-        columns: [
-          for (final s in [
-            '환자',
-            '수술 상태',
-            '수술명·일자',
-            '수술방·예상',
-            '방문·면담',
-            '수술방 변경',
-          ])
-            DataColumn(label: Text(s)),
-        ],
-        rows: [
-          for (final c in store.cases)
-            DataRow(
-              onSelectChanged: (_) => setState(() {
-                selectedCaseId = c.id;
-                webPage = 'detail';
-              }),
-              cells: [
-                DataCell(Text(c.name)),
-                DataCell(Text(stageMessage(c.stage))),
-                const DataCell(Text('수술명 확인 중')),
-                DataCell(
-                  Text(
-                    '${c.roomLabel}\n${timeRange(c.expectedMin, c.expectedMax)}',
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          showCheckboxColumn: false,
+          headingRowColor: const WidgetStatePropertyAll(Color(0xfff3f3f3)),
+          columns: [
+            for (final s in [
+              '환자',
+              '수술 상태',
+              '수술명·일자',
+              '수술방·예상',
+              '방문·면담',
+              '수술방 변경',
+            ])
+              DataColumn(label: Text(s)),
+          ],
+          rows: [
+            for (final c in store.cases)
+              DataRow(
+                onSelectChanged: (_) => setState(() {
+                  selectedCaseId = c.id;
+                  webPage = 'detail';
+                }),
+                cells: [
+                  DataCell(Text(c.name)),
+                  DataCell(Text(stageMessage(c.stage))),
+                  const DataCell(Text('수술명 확인 중')),
+                  DataCell(
+                    Text(
+                      '${c.roomLabel}\n${timeRange(c.expectedMin, c.expectedMax)}',
+                    ),
                   ),
-                ),
-                DataCell(Text(timeRange(c.roundsMin, c.roundsMax))),
-                DataCell(
-                  OutlinedButton(
-                    key: ValueKey('change-room-${c.id}'),
-                    onPressed: store.busy || !c.stage.canChangeRoom
-                        ? null
-                        : () => _changeRoom(c),
-                    child: const Text('수술방 변경'),
+                  DataCell(Text(timeRange(c.roundsMin, c.roundsMax))),
+                  DataCell(
+                    OutlinedButton(
+                      key: ValueKey('change-room-${c.id}'),
+                      onPressed: store.busy || !c.stage.canChangeRoom
+                          ? null
+                          : () => _changeRoom(c),
+                      child: const Text('수술방 변경'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-        ],
+                ],
+              ),
+          ],
+        ),
       ),
       const SizedBox(height: 16),
       const Text('행을 선택하면 환자 상세 패널이 열립니다.'),

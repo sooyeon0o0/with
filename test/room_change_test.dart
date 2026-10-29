@@ -17,6 +17,51 @@ void main() {
     ),
   );
   tearDown(() => client.dispose());
+  testWidgets('patient table scrolls to room actions at larger text sizes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = DemoStore(client, 'staff', localPreview: true);
+    await tester.pump();
+    await store.refresh();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FigmaWorkspace(store: store),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.5)),
+          child: child!,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('수술 환자 목록'));
+    await tester.pumpAndSettle();
+    final scroll = find
+        .ancestor(
+          of: find.byType(DataTable),
+          matching: find.byType(SingleChildScrollView),
+        )
+        .first;
+    expect(
+      tester.widget<SingleChildScrollView>(scroll).scrollDirection,
+      Axis.horizontal,
+    );
+    await tester.drag(scroll, const Offset(-1000, 0));
+    await tester.pumpAndSettle();
+    final button = find.byKey(const ValueKey('change-room-preview-a'));
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomChangeDialog), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
   test('room changes are allowed only before entry in every phase', () async {
     final repo = PreviewCareRepository(client)..previewRole = 'staff';
     for (final stage in CareStage.values) {
