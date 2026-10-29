@@ -222,3 +222,14 @@
 - 검증: Flutter analyze0·전체43개·포맷24개 차이0, PGlite 기존67개+복수기기45개 및 신규 진단/로그롤백/민감값제외/권한거부 검사 통과. docs/rpc-conflict-diagnostics.md 및 BUG-20261029-01/02 기록, AGENTS/CLAUDE.local 동기화.
 - 미실행: 새 웹/Android 빌드·외부배포·재설치·커밋/푸시/PR. UI변경 없고 서버 진단은 즉시 적용됨. 기존 바이너리는 client_label이 legacy-or-external일 수 있으나 actor_id 기록 가능.
 - 남은 문제/다음: 최초 매초 반복 요청 주체는 미확인. 재발 시 gyeot_rpc_conflict 로그 actor_id를 승인 계정/담당관계와 대조. 새 클라이언트 빌드 시 채널·플랫폼 표식 전송 확인. 사용자 별도 Git 요청 시 개인파일 제외해 인계.
+## 2026-10-29 현재 기술 스택 설명
+
+- 완료: 현재 소스·pubspec·SQL 마이그레이션을 확인해 Dart/Flutter 환자 Android 앱·의료진 웹, Supabase Auth/PostgreSQL/Realtime, SQL·PL/pgSQL 서버 함수와 RLS 구성을 설명. 초기 백엔드 미결정 기록보다 후속 시연 구현·결정을 기준으로 판단.
+- 검증: 파일·코드 읽기 확인. 앱 실행·Cloud 상태 재검증·Flutter 테스트는 설명 요청으로 미실행. 기존 미커밋 구현·진단 작업 보존.
+- 다음: 기존 RPC 출처 진단 후속 작업 유지. 이번 설명으로 기술 선택·배포·Git 원격 변경 없음.
+
+## 2026-10-29 RPC 출처 진단 PR 병합 완료
+
+- 개인 브랜치 `feat/codex/request-source-diagnostics`에 진단 변경과 개인 TreeTodo를 `944d99f`로 커밋. 최신 `origin/main`에서 별도 `feat/codex/request-source-diagnostics-pr`를 만들고 개인 파일을 제외한 6개만 `3ac581d`로 커밋·푸시.
+- PR #10 https://github.com/sooyeon0o0/with/pull/10 생성 후 최종승인자 계정에서 사용자 명시 요청에 따라 머지. 원격 main `e962bf2168fd80a7ec0a4d6071055dbab7fc7bb7` 확인. 충돌 없음, GitHub 검사 0개(로컬 검사 결과는 PR 본문), 개인 TreeTodo/roadmap은 main에서 제외됨.
+- 남음: 최초 반복 호출자 미확인. 다음 웹/Android 빌드·배포 시 x-client-info 표식 전송 확인. PR #9의 별도 변경은 이번 범위에 포함하지 않음.
