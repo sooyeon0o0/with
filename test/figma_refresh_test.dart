@@ -42,7 +42,7 @@ void main() {
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 1);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      final dir = Directory('docs/figma-app-20261021')
+      final dir = Directory('docs/figma-app-20261119')
         ..createSync(recursive: true);
       await File(
         '${dir.path}/$name.png',
@@ -58,6 +58,11 @@ void main() {
     'recovery',
     'ward',
     'guidance',
+    'guidanceRecovery',
+    'guidanceWard',
+    'guidanceDetails',
+    'sharing',
+    'usabilityFeedback',
     'patientDelay',
     'patientAfterSchedule',
     'patientAlerts',
@@ -79,9 +84,9 @@ void main() {
           'room_number': 9,
           'room_order': 1,
           'version': 8,
-          'stage': screen == 'ward'
+          'stage': screen == 'ward' || screen == 'guidanceWard'
               ? 'ward'
-              : screen == 'recovery'
+              : screen == 'recovery' || screen == 'guidanceRecovery'
               ? 'recovery'
               : 'surgery',
           'expected_min': '2026-10-01T01:20:00Z',
@@ -112,7 +117,11 @@ void main() {
               key: const ValueKey('capture'),
               child: PatientFrame(
                 store: store,
-                screen: screen == 'unread' ? 'patient' : screen,
+                screen: screen == 'unread'
+                    ? 'patient'
+                    : {'guidanceRecovery', 'guidanceWard'}.contains(screen)
+                    ? 'guidance'
+                    : screen,
                 navigate: (_) {},
                 now: DateTime.utc(2026, 10, 1, 8),
               ),
@@ -124,16 +133,16 @@ void main() {
       expect(tester.takeException(), isNull);
       if (screen == 'patient' || screen == 'unread') {
         expect(find.text('10월 1일 목요일'), findsOneWidget);
-        expect(find.text('배정 수술방 · 9번 수술방'), findsOneWidget);
-        expect(find.text('투약·수액·회진 안내'), findsOneWidget);
+        expect(find.text('지금과 다음 단계'), findsOneWidget);
+        expect(find.text('안내 탭에서 확인하기 ›'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('unread-alert-dot')),
           screen == 'unread' ? findsOneWidget : findsNothing,
         );
       }
       if (screen == 'patientAlerts') {
-        expect(find.text('새 알림 · 안내 변경'), findsOneWidget);
-        expect(find.text('읽음 · 일정 변경'), findsOneWidget);
+        expect(find.text('새 알림 · 안내 변경 · 17:42 갱신'), findsOneWidget);
+        expect(find.text('읽음 · 일정 변경 · 17:42 갱신'), findsOneWidget);
       }
       await capture(tester, screen);
       await tester.pumpWidget(const SizedBox());
@@ -193,4 +202,81 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     store.dispose();
   });
+
+  for (final size in [const Size(412, 892), const Size(320, 640)]) {
+    testWidgets('revision two navigation, sharing and chat at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = DemoStore(client, 'patient', localPreview: true);
+      await tester.pump();
+      await store.refresh();
+      var screen = 'patientDelay';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'NotoSansKR'),
+          home: StatefulBuilder(
+            builder: (context, setScreen) => Scaffold(
+              body: RepaintBoundary(
+                key: const ValueKey('capture'),
+                child: PatientFrame(
+                  store: store,
+                  screen: screen,
+                  navigate: (value) => setScreen(() => screen = value),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('AI 안내'));
+      await tester.pumpAndSettle();
+      expect(find.text('정해진 답변으로 안내해요'), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, '전송').evaluate().single.widget,
+        isA<FilledButton>().having(
+          (button) => button.onPressed,
+          'disabled without selection',
+          isNull,
+        ),
+      );
+      await capture(tester, size.width == 412 ? 'chat' : 'chat-narrow');
+      await tester.tap(find.text('수술 예상시간을 알려주세요'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('전송'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('전송'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('예상시간은 달라질 수 있어요.'), findsWidgets);
+      await tester.tap(find.byTooltip('대화창 닫기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('보호자 공유'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('공유 시작 시연'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('공유 시작 시연'));
+      await tester.pumpAndSettle();
+      expect(find.text('공유 중 · 시연'), findsOneWidget);
+      await tester.tap(find.text('공유 중지 시연'));
+      await tester.pumpAndSettle();
+      expect(find.text('공유하지 않음'), findsOneWidget);
+      final before = store.cases.single;
+      await tester.tap(find.text('가').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('오늘').last);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.text('지금과 다음 단계')).style!.fontSize, 24);
+      await tester.tap(find.text('나의 여정').last);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.text('나의 여정').first).style!.fontSize, 32);
+      expect(store.cases.single.version, before.version);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      store.dispose();
+    });
+  }
 }
