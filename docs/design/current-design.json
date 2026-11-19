@@ -1,5 +1,14 @@
 {
   "status": "current_ui_reference",
+  "appRevisionTwo": {
+    "decidedAt": "2026-11-19",
+    "pageId": "991:906",
+    "pageName": "앱 수정 2",
+    "source": "사용자 요청: 이 페이지에 있는 앱 화면만 반영하고 없는 화면은 유지",
+    "implementationRecord": "../figma-app-20261119.md",
+    "preservedRoutes": ["recovery", "ward"],
+    "historicalFramesBelow": true
+  },
   "decidedAt": "2026-10-19",
   "source": "사용자 채팅에서 현재 사용할 웹·앱 UI로 확정",
   "fileKey": "CSwJqPcnFAbu5OwmV5ttQT",

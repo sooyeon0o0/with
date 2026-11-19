@@ -25,6 +25,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/figma/
+    - assets/figma/revision_two/
   fonts:
     - family: NotoSansKR
       fonts:

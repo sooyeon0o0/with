@@ -284,7 +284,9 @@ void main() {
       expect(store.cases.single.roomNumber, 6);
       await store.enterPreview('patient');
       await tester.pumpAndSettle();
-      expect(find.text('배정 수술방 · 6번 수술방'), findsOneWidget);
+      await tester.tap(find.text('안내').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('6번 수술방'), findsOneWidget);
       expect(find.text('수술방 변경'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
