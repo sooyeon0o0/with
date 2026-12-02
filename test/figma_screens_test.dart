@@ -64,7 +64,7 @@ void main() {
         await r.update(c, stage: stage);
         expect((await r.alerts()).first['screen'], 'surgery');
       }
-      expect((await r.cases()).single.stage, CareStage.ward);
+      expect((await r.cases()).single.stage, CareStage.discharged);
       r.previewRole = 'patient';
       await expectLater(
         r.publish((await r.cases()).single, 'guidance', {'fasting': 'x'}),

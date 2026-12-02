@@ -33,6 +33,8 @@ String stageMessage(CareStage stage) => switch (stage) {
   CareStage.surgery => '수술 진행 중',
   CareStage.recovery => '회복실에서 관찰 중',
   CareStage.ward => '병실 복귀 완료',
+  CareStage.inpatient => '입원 중',
+  CareStage.discharged => '퇴원 완료',
   _ => '${stage.label} 단계',
 };
 
@@ -580,7 +582,7 @@ class PatientFrame extends StatelessWidget {
               '이후',
               '병실 복귀',
               '회복실 관찰 후 안내',
-              c.stage == CareStage.ward ? '완료' : '예정',
+              c.stage.index >= CareStage.ward.index ? '완료' : '예정',
             ),
           ],
         ),
