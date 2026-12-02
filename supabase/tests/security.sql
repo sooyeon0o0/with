@@ -72,7 +72,18 @@ select pg_temp.expect_error($q$select public.update_care_case(id,version,stage,e
 select public.update_care_case(id,version,'anesthesia',expected_min+interval '10 min',expected_max+interval '10 min','승인된 가상 안내') from public.care_cases;
 select public.update_care_case(id,version,'surgery',expected_min,expected_max,patient_message) from public.care_cases;
 select pg_temp.expect_count($q$select count(*) from public.care_cases where stage='surgery' and patient_message='승인된 가상 안내'$q$,1);
+select public.update_care_case(id,version,'recovery',expected_min,expected_max,patient_message) from public.care_cases;
+select pg_temp.expect_error($q$select public.update_care_case(id,version,'ward',expected_min,expected_max,patient_message) from public.care_cases$q$,'42501');
+select set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000003',true);
+select pg_temp.expect_error($q$select public.update_care_case(id,version,'inpatient',expected_min,expected_max,patient_message) from public.care_cases$q$,'22023');
+select public.update_care_case(id,version,'ward',expected_min,expected_max,patient_message) from public.care_cases;
+select public.update_care_case(id,version,'inpatient',expected_min,expected_max,patient_message) from public.care_cases;
+select pg_temp.expect_error($q$select public.update_care_case(id,version-1,'discharged',expected_min,expected_max,patient_message) from public.care_cases$q$,'40001');
+select public.update_care_case(id,version,'discharged',expected_min,expected_max,patient_message) from public.care_cases;
+select pg_temp.expect_count($q$select count(*) from public.care_cases where stage='discharged'$q$,1);
+select pg_temp.expect_error($q$select public.update_care_case(id,version,'inpatient',expected_min,expected_max,patient_message) from public.care_cases$q$,'22023');
 select pg_temp.expect_error('select * from public.audit_events','42501');
+select set_config('request.jwt.claim.sub','20000000-0000-0000-0000-000000000004',true);
 reset role;
 update public.care_assignments set active=false where staff_id='20000000-0000-0000-0000-000000000004';
 set local role authenticated;

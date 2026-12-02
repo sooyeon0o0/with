@@ -227,7 +227,11 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     _ =>
       c.stage == CareStage.recovery
           ? '회복실 단계 안내'
-          : c.stage == CareStage.ward
+          : c.stage == CareStage.discharged
+          ? '퇴원 안내'
+          : c.stage == CareStage.inpatient
+          ? '입원 중 안내'
+          : c.stage.index >= CareStage.ward.index
           ? '병실 단계 안내'
           : '수술 단계 안내',
   };
@@ -243,7 +247,11 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     _ =>
       c.stage == CareStage.recovery
           ? '수술 종료 후 회복실에서 관찰 중이에요'
-          : c.stage == CareStage.ward
+          : c.stage == CareStage.discharged
+          ? '퇴원이 확인되었어요'
+          : c.stage == CareStage.inpatient
+          ? '병실에서 입원 중이에요'
+          : c.stage.index >= CareStage.ward.index
           ? '회복실 관찰 후 병실로 이동했어요'
           : '${patientDate(widget.now ?? DateTime.now())} · 단계별 자동 갱신',
   };
@@ -610,7 +618,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
           detail:
               '${c.stage == CareStage.recovery
                   ? '회복실 도착 확인 · '
-                  : c.stage == CareStage.ward
+                  : c.stage.index >= CareStage.ward.index
                   ? '병실 도착 확인 · '
                   : ''}$updated',
           color: _cardBlue,
@@ -622,9 +630,9 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
             '${c.surgeonName ?? '담당의 확인 중'} · ${c.departmentCode ?? '진료과 확인 중'} · ${c.roomLabel}',
             onTap: () => widget.navigate('guidanceDetails'),
           ),
-        if (c.stage == CareStage.ward)
+        if (c.stage.index >= CareStage.ward.index)
           action('오늘 안내 보기', () => widget.navigate('guidanceDetails')),
-        if (c.stage != CareStage.ward)
+        if (c.stage.index < CareStage.ward.index)
           TextButton(
             onPressed: () => widget.navigate('guidanceDetails'),
             child: text('오늘의 안내 확인하기 ›', 15, color: _blue),
@@ -678,16 +686,17 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
             children: [
               text('지금과 다음 단계', 24, weight: FontWeight.bold),
               const SizedBox(height: 20),
-              summaryRow('현재', stageMessage(c.stage), '진행 중'),
               summaryRow(
-                '다음',
-                next == null
-                    ? '입원 중'
-                    : c.stage == CareStage.surgery
-                    ? '수술 종료'
-                    : next.label,
-                '예정',
+                '현재',
+                stageMessage(c.stage),
+                c.stage == CareStage.discharged ? '완료' : '진행 중',
               ),
+              if (next != null)
+                summaryRow(
+                  '다음',
+                  c.stage == CareStage.surgery ? '수술 종료' : next.label,
+                  '예정',
+                ),
               TextButton(
                 onPressed: () => widget.navigate('guidance'),
                 child: text('세부 일정은 안내에서 확인 ›', 15, color: _blue),
@@ -736,6 +745,8 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
       CareStage.surgery,
       CareStage.recovery,
       CareStage.ward,
+      CareStage.inpatient,
+      CareStage.discharged,
     ];
     final names = [
       '수술 전 준비',
@@ -761,9 +772,14 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
               builder: (context) {
                 final stage = i < stages.length ? stages[i] : null;
                 final active =
-                    stage == c.stage || (i == 0 && c.stage == CareStage.moving);
+                    (stage == c.stage && c.stage != CareStage.discharged) ||
+                    (i == 0 && c.stage == CareStage.moving);
                 final complete =
-                    stage != null && stage.index < c.stage.index && !active;
+                    stage != null &&
+                    (stage.index < c.stage.index ||
+                        (stage == CareStage.discharged &&
+                            c.stage == CareStage.discharged)) &&
+                    !active;
                 final color = active
                     ? const Color(0xffb54708)
                     : complete

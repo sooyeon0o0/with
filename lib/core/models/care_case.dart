@@ -6,7 +6,9 @@ enum CareStage {
   anesthesia('마취 준비'),
   surgery('수술 중'),
   recovery('회복'),
-  ward('병실 복귀');
+  ward('병실 복귀'),
+  inpatient('입원 중'),
+  discharged('퇴원');
 
   const CareStage(this.label);
   final String label;
@@ -19,7 +21,9 @@ enum CareStage {
     CareStage.moving ||
     CareStage.waiting ||
     CareStage.entered ||
-    CareStage.ward => role == 'nurse',
+    CareStage.ward ||
+    CareStage.inpatient ||
+    CareStage.discharged => role == 'nurse',
     CareStage.anesthesia ||
     CareStage.surgery ||
     CareStage.recovery => role == 'doctor',
