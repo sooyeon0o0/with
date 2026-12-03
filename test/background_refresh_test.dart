@@ -49,11 +49,19 @@ void main() {
   Completer<void>? gate;
   late bool active, fail;
   late int version;
+  late Set<String> savedReads;
+  late bool failRead;
+  late int readCalls;
+  Completer<void>? readGate;
   setUp(() async {
     active = true;
     fail = false;
     version = 1;
     gate = null;
+    readGate = null;
+    savedReads = {};
+    failRead = false;
+    readCalls = 0;
     final expiry = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 3600;
     String part(Map<String, dynamic> value) =>
         base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
@@ -61,7 +69,7 @@ void main() {
         '${part({'alg': 'HS256', 'typ': 'JWT'})}.${part({'sub': uid, 'exp': expiry, 'role': 'authenticated'})}.synthetic';
     client = TestClient(
       MockClient((request) async {
-        Object rows;
+        Object? rows;
         if (request.url.path.contains('/auth/')) {
           rows = {
             'access_token': token,
@@ -78,6 +86,28 @@ void main() {
               'created_at': '2026-10-19T00:00:00Z',
             },
           };
+        } else if (request.url.path.endsWith('/rpc/mark_patient_alert_read')) {
+          readCalls++;
+          await readGate?.future;
+          if (failRead) return http.Response('{}', 503, request: request);
+          savedReads.add(
+            (jsonDecode(request.body) as Map)['p_alert_id'] as String,
+          );
+          rows = null;
+        } else if (request.url.path.endsWith('/patient_alerts')) {
+          rows = [
+            {
+              'id': 'synthetic-alert',
+              'case_id': 'synthetic-a',
+              'case_version': 1,
+              'screen': 'surgery',
+              'title': '가상 단계 변경',
+            },
+          ];
+        } else if (request.url.path.endsWith('/patient_alert_reads')) {
+          rows = [
+            for (final id in savedReads) {'alert_id': id},
+          ];
         } else if (request.url.path.endsWith('/profiles')) {
           final snapshot = active;
           await gate?.future;
@@ -134,6 +164,45 @@ void main() {
     store.dispose();
     await client.dispose();
   });
+
+  test('read writes are deduplicated and persist through refresh', () async {
+    readGate = Completer<void>();
+    final alert = store.alerts.single;
+    final first = store.markAlertRead(alert);
+    final duplicate = store.markAlertRead(alert);
+    await Future<void>.delayed(Duration.zero);
+    expect(readCalls, 1);
+    expect(store.isAlertUnread(alert), isTrue);
+    readGate!.complete();
+    expect(await first, isTrue);
+    expect(await duplicate, isTrue);
+    await store.refresh();
+    expect(store.isAlertUnread(alert), isFalse);
+    expect(await store.markAlertRead(alert), isTrue);
+    expect(readCalls, 1);
+  });
+
+  test(
+    'read failure remains unread and a late success cannot restore revoked data',
+    () async {
+      final alert = store.alerts.single;
+      failRead = true;
+      expect(await store.markAlertRead(alert), isFalse);
+      expect(store.isAlertUnread(alert), isTrue);
+      expect(store.alertReadError, isNotNull);
+      expect(store.cases, isNotEmpty);
+      failRead = false;
+      readGate = Completer<void>();
+      final late = store.markAlertRead(alert);
+      await Future<void>.delayed(Duration.zero);
+      active = false;
+      await store.refresh(invalidate: true);
+      readGate!.complete();
+      expect(await late, isFalse);
+      expect(store.readAlertIds, isEmpty);
+      expect(store.cases, isEmpty);
+    },
+  );
 
   test(
     'ordinary refresh keeps the current view until replacement is ready',

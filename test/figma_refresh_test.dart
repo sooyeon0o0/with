@@ -42,8 +42,12 @@ void main() {
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 1);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      final dir = Directory('docs/figma-app-20261119')
-        ..createSync(recursive: true);
+      final dir = Directory(
+        const String.fromEnvironment(
+          'FIGMA_CAPTURE_DIR',
+          defaultValue: 'docs/figma-app-20261119',
+        ),
+      )..createSync(recursive: true);
       await File(
         '${dir.path}/$name.png',
       ).writeAsBytes(bytes!.buffer.asUint8List());
@@ -58,6 +62,7 @@ void main() {
     'recovery',
     'ward',
     'guidance',
+    'guidanceOverview',
     'guidanceRecovery',
     'guidanceWard',
     'guidanceDetails',
@@ -109,6 +114,7 @@ void main() {
           ? [alert('guidance', 8), alert('patientAfterSchedule', 6)]
           : [];
       store.acknowledgements = {'preview-a': 6};
+      store.readAlertIds = {'alert-6'};
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(fontFamily: 'NotoSansKR'),
@@ -143,34 +149,65 @@ void main() {
       if (screen == 'patientAlerts') {
         expect(find.text('새 알림 · 안내 변경 · 17:42 갱신'), findsOneWidget);
         expect(find.text('읽음 · 일정 변경 · 17:42 갱신'), findsOneWidget);
+        expect(find.text('안내를 확인했어요'), findsNothing);
+      }
+      if (screen == 'guidanceOverview') {
+        expect(find.text('오늘 수술방'), findsOneWidget);
+        expect(find.text('오늘 알림'), findsOneWidget);
+        expect(find.text('오늘의 금식'), findsOneWidget);
+        expect(find.text('회진 안내'), findsOneWidget);
       }
       await capture(tester, screen);
+      if (screen == 'unread') {
+        final heading = find.text('가상환자 A님, 안녕하세요');
+        expect(tester.getSize(heading).height, lessThan(44));
+        final before = tester.getTopLeft(heading);
+        await tester.drag(
+          find.byKey(const ValueKey('scroll-patient')),
+          const Offset(0, -300),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(heading), before);
+        expect(heading.hitTestable(), findsOneWidget);
+      }
+      if (screen == 'guidanceOverview') {
+        expect(find.text('단계별 안내 보기'), findsNothing);
+        expect(find.text('금식·대기 장소 자세히 보기'), findsNothing);
+      }
+      if (screen == 'guidanceRecovery') {
+        expect(find.text('안내를 확인했어요').hitTestable(), findsOneWidget);
+        expect(
+          tester.getBottomLeft(find.text('안내를 확인했어요')).dy,
+          lessThan(tester.getTopLeft(find.text('안내').last).dy),
+        );
+      }
       await tester.pumpWidget(const SizedBox());
       store.dispose();
     });
   }
 
-  testWidgets(
-    'acknowledgement clears unread and a newer patient alert lights it again',
-    (tester) async {
-      final store = DemoStore(client, 'patient', localPreview: true);
-      await tester.pump();
-      await store.refresh();
-      store.alerts = [
-        alert('guidance', 1),
-        {...alert('guidance', 99), 'case_id': 'another-patient'},
-      ];
-      expect(store.hasUnreadAlerts('preview-a'), isTrue);
-      await store.repository.acknowledge(store.cases.single);
-      // Real repository boundaries, no UI-only read flag or new DB field.
-      await store.refresh();
-      store.alerts = [alert('guidance', 1)];
-      expect(store.hasUnreadAlerts('preview-a'), isFalse);
-      store.alerts.add(alert('guidance', 2));
-      expect(store.hasUnreadAlerts('preview-a'), isTrue);
-      store.dispose();
-    },
-  );
+  testWidgets('care acknowledgement is separate from reading individual alerts', (
+    tester,
+  ) async {
+    final store = DemoStore(client, 'patient', localPreview: true);
+    await tester.pump();
+    await store.refresh();
+    store.alerts = [
+      alert('guidance', 1),
+      {...alert('guidance', 99), 'case_id': 'another-patient'},
+    ];
+    expect(store.hasUnreadAlerts('preview-a'), isTrue);
+    await store.repository.acknowledge(store.cases.single);
+    // Clinical acknowledgement must not read notifications the patient has not opened.
+    await store.refresh();
+    store.alerts = [alert('guidance', 1)];
+    expect(store.hasUnreadAlerts('preview-a'), isTrue);
+    store.readAlertIds = {'alert-1'};
+    expect(store.hasUnreadAlerts('preview-a'), isFalse);
+    store.alerts.add(alert('guidance', 2));
+    expect(store.hasUnreadAlerts('preview-a'), isTrue);
+    store.dispose();
+  });
 
   testWidgets('narrow screen with large text keeps navigation accessible', (
     tester,
@@ -273,6 +310,12 @@ void main() {
       await tester.tap(find.text('나의 여정').last);
       await tester.pumpAndSettle();
       expect(tester.widget<Text>(find.text('나의 여정').first).style!.fontSize, 32);
+      await tester.tap(find.text('안내').last);
+      await tester.pumpAndSettle();
+      expect(find.text('오늘 수술방'), findsOneWidget);
+      await tester.tap(find.text('오늘 알림'));
+      await tester.pumpAndSettle();
+      expect(find.text('알림'), findsOneWidget);
       expect(store.cases.single.version, before.version);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

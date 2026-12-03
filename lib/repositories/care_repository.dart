@@ -27,6 +27,16 @@ class CareRepository {
       .select()
       .order('created_at', ascending: false)
       .limit(100);
+  Future<List<Map<String, dynamic>>> alertReads(List<String> alertIds) =>
+      alertIds.isEmpty
+      ? Future.value([])
+      : client
+            .from('patient_alert_reads')
+            .select('alert_id')
+            .inFilter('alert_id', alertIds);
+
+  Future<void> markAlertRead(String alertId) =>
+      client.rpc('mark_patient_alert_read', params: {'p_alert_id': alertId});
   Future<void> publish(CareCase c, String kind, Map<String, dynamic> payload) =>
       client.rpc(
         'publish_patient_update',
