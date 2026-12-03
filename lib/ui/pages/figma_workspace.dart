@@ -755,7 +755,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                       onPressed: store.busy
                           ? null
                           : () => _edit(context, c, 'guidance'),
-                      child: const Text('금식·복약·회진·면담 안내'),
+                      child: const Text('환자 안내 갱신'),
                     ),
                     if (store.editingRole == 'doctor') ...[
                       OutlinedButton(
@@ -900,7 +900,13 @@ class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
   late final fields = <String, TextEditingController>{
     if (widget.kind == 'guidance')
       for (final e in guidanceLabels.entries)
-        e.key: TextEditingController(text: widget.c.guidance[e.key] ?? '')
+        e.key: TextEditingController(
+          text:
+              e.key == 'water' &&
+                  !{'확인 중', '허용', '불허'}.contains(widget.c.guidance[e.key])
+              ? '확인 중'
+              : widget.c.guidance[e.key] ?? '',
+        )
     else ...{
       for (final e in {
         'surgery_min': widget.c.surgeryMin ?? widget.c.expectedMin,
@@ -985,7 +991,29 @@ class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
                 for (final e in fields.entries)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
-                    child: e.key.endsWith('_min') || e.key.endsWith('_max')
+                    child: e.key == 'water'
+                        ? DropdownButtonFormField<String>(
+                            key: const ValueKey('water-guidance'),
+                            initialValue:
+                                {'확인 중', '허용', '불허'}.contains(e.value.text)
+                                ? e.value.text
+                                : '확인 중',
+                            decoration: const InputDecoration(
+                              labelText: '물 허용 여부',
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: '확인 중',
+                                child: Text('확인 중'),
+                              ),
+                              DropdownMenuItem(value: '허용', child: Text('허용')),
+                              DropdownMenuItem(value: '불허', child: Text('불허')),
+                            ],
+                            onChanged: saving
+                                ? null
+                                : (value) => e.value.text = value ?? '확인 중',
+                          )
+                        : e.key.endsWith('_min') || e.key.endsWith('_max')
                         ? SeoulDateTimeField(
                             key: ValueKey(e.key),
                             controller: e.value,

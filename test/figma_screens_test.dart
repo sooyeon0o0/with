@@ -37,6 +37,20 @@ void main() {
       expect((await r.cases()).single.guidance['fasting'], '가상 금식 변경');
       expect((await r.alerts()).first['screen'], 'guidance');
       c = (await r.cases()).single;
+      await r.publish(c, 'guidance', {
+        'fasting_start': '가상 22:00',
+        'water': '불허',
+        'patient_waiting_room': '가상 1층 대기실',
+        'guardian_waiting_room': '가상 2층 보호자 대기실',
+        'pre_anesthesia_location': '가상 수술 전 대기구역',
+      });
+      c = (await r.cases()).single;
+      expect(c.guidance['water'], '불허');
+      expect(c.guidance['guardian_waiting_room'], '가상 2층 보호자 대기실');
+      await expectLater(
+        r.publish(c, 'guidance', {'water': '임의값'}),
+        throwsFormatException,
+      );
       await expectLater(r.publish(c, 'schedule', {}), throwsStateError);
       r.previewRole = 'doctor';
       final schedule = {
@@ -119,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('금식·복약·회진·면담 안내'));
+    await tester.tap(find.text('환자 안내 갱신'));
     await tester.pumpAndSettle();
     final field = find.byWidgetPredicate(
       (w) => w is TextField && w.decoration?.labelText == '금식 안내',
@@ -132,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('알림'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('금식·복약·회진·면담 안내 갱신'));
+    await tester.tap(find.text('환자 안내 갱신'));
     await tester.pumpAndSettle();
     expect(find.text('가상 금식 안내가 갱신되었어요'), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/models/care_case.dart';
@@ -10,6 +11,17 @@ const _cardBlue = Color(0xff2d98f0);
 const _muted = Color(0xff6e6e73);
 const _background = Color(0xfff5f5f7);
 const _warning = Color(0xfffff4e8);
+
+abstract final class NovemberGuidanceTokens {
+  static const background = Color(0xfff4f4f6);
+  static const blue = Color(0xff0877e5);
+  static const ink = Color(0xff1d2024);
+  static const muted = Color(0xff555a63);
+  static const warningInk = Color(0xff70432f);
+  static const questionInk = Color(0xff085ca8);
+  static const gap = 20.0;
+  static const cardPadding = 14.0;
+}
 
 /// The revised frames only. Recovery/ward routes retain the original UI.
 class PatientRevisionTwo extends StatefulWidget {
@@ -25,7 +37,10 @@ class PatientRevisionTwo extends StatefulWidget {
     'patient',
     'surgery',
     'guidance',
+    'guidanceOverview',
     'guidanceDetails',
+    'guidanceChat',
+    'guidanceUpdate',
     'patientAlerts',
     'patientDelay',
     'patientAfterSchedule',
@@ -46,16 +61,44 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
   int? draft;
   final List<int> messages = [];
   final chatScroll = ScrollController();
+  final guidanceInput = TextEditingController();
+  String? guidanceQuestion;
+  final guidanceAnswerKey = GlobalKey();
+  Map<String, dynamic>? openedAlert;
   CareCase get c => widget.careCase;
   String get page => widget.screen;
   String range(DateTime? min, DateTime? max) =>
       timeRange(min, max, now: widget.now);
   String get updated => '${clockTime(c.updatedAt)} 갱신';
-  String alertTarget(Object? screen) => screen == 'guidance'
-      ? 'guidanceDetails'
-      : {...PatientRevisionTwo.screens, 'recovery', 'ward'}.contains(screen)
-      ? screen as String
-      : 'surgery';
+  String? alertTarget(Object? screen) => switch (screen) {
+    'guidance' => 'guidanceUpdate',
+    'surgery' => 'surgery',
+    'patientDelay' => 'patientDelay',
+    'patientAfterSchedule' => 'patientAfterSchedule',
+    _ => null,
+  };
+
+  void openAlert(Map<String, dynamic> alert) {
+    final target = alertTarget(alert['screen']);
+    if (target == null) return;
+    setState(() => openedAlert = Map.of(alert));
+    widget.navigate(target);
+    // A list tap alone is not a read: wait for the destination to render.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.screen == target) {
+        unawaited(widget.store.markAlertRead(alert));
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant PatientRevisionTwo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (openedAlert != null && page != alertTarget(openedAlert!['screen'])) {
+      openedAlert = null;
+    }
+  }
+
   static const questions = [
     '수술 예상시간을 알려주세요',
     '회진 일정이 왜 바뀌었나요?',
@@ -64,6 +107,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
   @override
   void dispose() {
     chatScroll.dispose();
+    guidanceInput.dispose();
     super.dispose();
   }
 
@@ -78,7 +122,16 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     textAlign: align,
     style: TextStyle(
       fontSize: size + (large ? 2 : 0),
-      height: 1.3,
+      height: switch (size) {
+        32 => 42 / (size + (large ? 2 : 0)),
+        30 => 40 / (size + (large ? 2 : 0)),
+        24 => 32 / (size + (large ? 2 : 0)),
+        22 => 30 / (size + (large ? 2 : 0)),
+        18 => 24 / (size + (large ? 2 : 0)),
+        16 => 22 / (size + (large ? 2 : 0)),
+        14 => 20 / (size + (large ? 2 : 0)),
+        _ => 1.3,
+      },
       color: color,
       fontWeight: weight,
     ),
@@ -99,12 +152,13 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final bigger in [false, true])
+        for (final bigger in [false, true]) ...[
+          if (bigger) const SizedBox(width: 4),
           Semantics(
             selected: large == bigger,
             child: SizedBox(
               width: 46,
-              height: 44,
+              height: 40,
               child: TextButton(
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
@@ -128,6 +182,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
               ),
             ),
           ),
+        ],
       ],
     ),
   );
@@ -224,6 +279,8 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     'patientAfterSchedule' => '수술·회진 일정 안내',
     'sharing' => '보호자 공유',
     'guidanceDetails' => '오늘의 안내',
+    'guidanceOverview' => '오늘의 안내',
+    'guidanceUpdate' => '오늘의 안내',
     _ =>
       c.stage == CareStage.recovery
           ? '회복실 단계 안내'
@@ -244,6 +301,9 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
       '${patientDate(widget.now ?? DateTime.now())} · $updated',
     'sharing' => '공유 상태를 직접 설정해 보세요',
     'guidanceDetails' => '현재 단계 · ${stageMessage(c.stage)} · 자동 갱신',
+    'guidanceOverview' =>
+      '${patientDate(widget.now ?? DateTime.now())} · 오늘의 주요 안내',
+    'guidanceUpdate' => '현재 단계 · ${stageMessage(c.stage)} · 자동 갱신',
     _ =>
       c.stage == CareStage.recovery
           ? '수술 종료 후 회복실에서 관찰 중이에요'
@@ -266,220 +326,811 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     }
   }
 
+  bool get showAcknowledgement =>
+      page == 'guidanceUpdate' ||
+      (page == 'guidance' && c.stage == CareStage.recovery);
+
+  Widget acknowledgement() => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: _blue,
+        minimumSize: const Size(double.infinity, 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      onPressed:
+          widget.store.busy || widget.store.acknowledgements[c.id] == c.version
+          ? null
+          : () async {
+              await widget.store.save(
+                () => widget.store.repository.acknowledge(c),
+              );
+              if (mounted && widget.store.error == null) {
+                widget.navigate('patientAlerts');
+              }
+            },
+      child: text(
+        widget.store.acknowledgements[c.id] == c.version
+            ? '확인한 안내입니다'
+            : '안내를 확인했어요',
+        16,
+        color: Colors.white,
+        weight: FontWeight.bold,
+      ),
+    ),
+  );
+
+  bool get compactHeader =>
+      MediaQuery.sizeOf(context).height < 700 ||
+      MediaQuery.textScalerOf(context).scale(16) > 20;
+
+  Widget header() => Column(
+    key: const ValueKey('patient-fixed-header'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      text(
+        page == 'sharing'
+            ? '가상 데이터 · 공유 기능 시연'
+            : {'guidance', 'guidanceOverview', 'guidanceUpdate'}.contains(page)
+            ? '가상 데이터 · 자동 갱신 시연'
+            : '가상 데이터 시연',
+        16,
+        color: _muted,
+      ),
+      const SizedBox(height: 4),
+      SizedBox(
+        height: 60,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            alignment: Alignment.centerLeft,
+            clipBehavior: Clip.none,
+            children: [
+              if (page == 'patientAlerts' || openedAlert != null)
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                  tooltip: openedAlert != null
+                      ? '알림 목록으로 돌아가기'
+                      : '오늘 화면으로 돌아가기',
+                  onPressed: () => widget.navigate(
+                    openedAlert != null ? 'patientAlerts' : 'patient',
+                  ),
+                  icon: Text(
+                    '←',
+                    semanticsLabel: openedAlert != null
+                        ? '알림 목록으로 돌아가기'
+                        : '오늘 화면으로 돌아가기',
+                    style: TextStyle(fontSize: 32, color: _blue),
+                  ),
+                )
+              else ...[
+                svg('d3a45'),
+                Positioned(
+                  left: constraints.maxWidth * 125 / 364,
+                  child: text('곁', 30, color: _blue, weight: FontWeight.bold),
+                ),
+              ],
+              Positioned(
+                right: 0,
+                width: 100,
+                child: text('환자', 14, color: _muted),
+              ),
+              if (page != 'patientAlerts')
+                Positioned(
+                  right: -8,
+                  child: Semantics(
+                    label: widget.store.hasUnreadAlerts(c.id)
+                        ? '읽지 않은 알림 있음'
+                        : '새 알림 없음',
+                    child: IconButton(
+                      tooltip: '알림',
+                      onPressed: () => widget.navigate('patientAlerts'),
+                      icon: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          svg('f9058'),
+                          if (widget.store.hasUnreadAlerts(c.id))
+                            Positioned(
+                              right: -2,
+                              top: -2,
+                              child: Container(
+                                key: const ValueKey('unread-alert-dot'),
+                                width: 9,
+                                height: 9,
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      text(title, page == 'patient' ? 30 : 32, weight: FontWeight.w700),
+      const SizedBox(height: 4),
+      if (page == 'patient') ...[
+        if (compactHeader)
+          Wrap(
+            spacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              text(subtitle, 18, color: _muted),
+              TextButton.icon(
+                onPressed: refreshing ? null : refresh,
+                icon: svg('4eb7e', 20),
+                label: text(refreshing ? '확인 중' : '새로고침', 14, color: _muted),
+              ),
+            ],
+          )
+        else
+          SizedBox(
+            height: 26,
+            child: Row(
+              children: [
+                Expanded(child: text(subtitle, 18, color: _muted)),
+                SizedBox(
+                  width: 94,
+                  child: OverflowBox(
+                    minHeight: 48,
+                    maxHeight: 48,
+                    child: TextButton(
+                      onPressed: refreshing ? null : refresh,
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          svg('4eb7e', 20),
+                          const SizedBox(width: 4),
+                          text(refreshing ? '확인 중' : '새로고침', 14, color: _muted),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 4),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xffe8e8ec),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: text('$updated · 예상 시간은 달라질 수 있어요', 18, color: _muted),
+        ),
+      ] else
+        text(subtitle, 18, color: _muted),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => page == 'usabilityFeedback'
       ? feedbackPage()
+      : page == 'guidanceDetails' || page == 'guidanceChat'
+      ? novemberGuidancePage()
       : ColoredBox(
           color: _background,
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 36, 24, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: CustomScrollView(
-                        key: ValueKey('scroll-$page'),
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                text(
-                                  page == 'sharing'
-                                      ? '가상 데이터 · 공유 기능 시연'
-                                      : '가상 데이터 시연',
-                                  16,
-                                  color: _muted,
+          child: SafeArea(
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 36, 24, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!compactHeader) header(),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: ValueKey('scroll-$page'),
+                          padding: EdgeInsets.only(
+                            top: compactHeader
+                                ? 0
+                                : page == 'patient'
+                                ? 4
+                                : page == 'guidanceOverview'
+                                ? 24
+                                : 28,
+                            bottom: 8,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (compactHeader) ...[
+                                header(),
+                                SizedBox(height: page == 'patient' ? 4 : 28),
+                              ],
+                              if (openedAlert != null) ...[
+                                panel(
+                                  '선택한 알림',
+                                  openedAlert!['title'] as String,
+                                  detail: '아래는 현재 확인된 최신 정보입니다.',
                                 ),
-                                const SizedBox(height: 4),
-                                SizedBox(
-                                  height: 60,
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      if (page == 'patientAlerts')
-                                        TextButton(
-                                          onPressed: () =>
-                                              widget.navigate('patient'),
-                                          child: const Text(
-                                            '←',
-                                            semanticsLabel: '오늘 화면으로 돌아가기',
-                                            style: TextStyle(
-                                              fontSize: 32,
-                                              color: _blue,
-                                            ),
-                                          ),
-                                        )
-                                      else ...[
-                                        svg('d3a45'),
+                                if ((openedAlert!['title'] as String).contains(
+                                  '수술방',
+                                ))
+                                  panel('현재 배정 수술방', c.roomLabel),
+                                if (widget.store.alertReadError != null)
+                                  panel(
+                                    '읽음 저장 확인',
+                                    widget.store.alertReadError!,
+                                    detail: '읽음 저장 다시 시도 ›',
+                                    onTap: () => widget.store.markAlertRead(
+                                      openedAlert!,
+                                    ),
+                                  ),
+                              ],
+                              ...content(),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if ({
+                        'patientDelay',
+                        'patientAfterSchedule',
+                      }.contains(page))
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 28),
+                            child: Semantics(
+                              button: true,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => setState(() {
+                                  chat = true;
+                                  draft = null;
+                                  messages.clear();
+                                }),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 5,
+                                  ),
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 38,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _blue,
+                                      borderRadius: BorderRadius.circular(26),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        svg('dfb3f', 22),
+                                        const SizedBox(width: 8),
                                         text(
-                                          '곁',
-                                          30,
-                                          color: _blue,
+                                          'AI 안내',
+                                          13,
+                                          color: Colors.white,
                                           weight: FontWeight.bold,
                                         ),
                                       ],
-                                      text('환자', 14, color: _muted),
-                                      if (page != 'patientAlerts')
-                                        Semantics(
-                                          label:
-                                              widget.store.hasUnreadAlerts(c.id)
-                                              ? '읽지 않은 알림 있음'
-                                              : '새 알림 없음',
-                                          child: IconButton(
-                                            tooltip: '알림',
-                                            onPressed: () => widget.navigate(
-                                              'patientAlerts',
-                                            ),
-                                            icon: Stack(
-                                              clipBehavior: Clip.none,
-                                              children: [
-                                                svg('f9058'),
-                                                if (widget.store
-                                                    .hasUnreadAlerts(c.id))
-                                                  Positioned(
-                                                    right: -2,
-                                                    top: -2,
-                                                    child: Container(
-                                                      key: const ValueKey(
-                                                        'unread-alert-dot',
-                                                      ),
-                                                      width: 9,
-                                                      height: 9,
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                            color: Colors.red,
-                                                            shape:
-                                                                BoxShape.circle,
-                                                          ),
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                                text(
-                                  title,
-                                  page == 'patient' ? 30 : 32,
-                                  weight: FontWeight.w700,
-                                ),
-                                const SizedBox(height: 4),
-                                if (page == 'patient')
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: text(
-                                          subtitle,
-                                          18,
-                                          color: _muted,
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: refreshing ? null : refresh,
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.zero,
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            svg('4eb7e', 20),
-                                            const SizedBox(width: 4),
-                                            text(
-                                              refreshing ? '확인 중' : '새로고침',
-                                              14,
-                                              color: _muted,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                else
-                                  text(subtitle, 18, color: _muted),
-                                if (page == 'patient')
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xffe8e8ec),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: text(
-                                      '$updated · 예상 시간은 달라질 수 있어요',
-                                      18,
-                                      color: _muted,
                                     ),
                                   ),
-                                const SizedBox(height: 4),
-                              ],
+                                ),
+                              ),
                             ),
                           ),
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                top: page == 'patient' ? 0 : 24,
-                                bottom: 8,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: content(),
-                              ),
+                        ),
+                      if (showAcknowledgement) acknowledgement(),
+                      if (page != 'patientAlerts') navigation(),
+                    ],
+                  ),
+                ),
+                Positioned(right: 24, top: 8, child: fontControl()),
+                if (chat) Positioned.fill(child: chatPanel()),
+              ],
+            ),
+          ),
+        );
+
+  // November 26: only repository-approved guidance is read here.
+  String guidanceValue(String key) {
+    final value = c.guidance[key]?.trim();
+    return value == null || value.isEmpty ? '간호사 확인 중' : value;
+  }
+
+  String get fastingGuidance =>
+      c.guidance['fasting_start']?.trim().isNotEmpty == true
+      ? '시작 시간 · ${guidanceValue('fasting_start')}'
+      : c.guidance['fasting']?.trim().isNotEmpty == true
+      ? guidanceValue('fasting')
+      : '시작 시간 · 간호사 확인 중';
+
+  static const guidancePrompts = [
+    '금식은 언제부터예요?',
+    '물은 마셔도 되나요?',
+    '환자 대기실은 어디예요?',
+    '보호자 대기실은 어디예요?',
+    '마취 전에는 어디로 가나요?',
+  ];
+
+  String guidanceAnswer(String question) {
+    final key = question.contains('금식')
+        ? (c.guidance['fasting_start']?.trim().isNotEmpty == true
+              ? 'fasting_start'
+              : 'fasting')
+        : question.contains('물')
+        ? 'water'
+        : question.contains('보호자')
+        ? 'guardian_waiting_room'
+        : question.contains('마취')
+        ? 'pre_anesthesia_location'
+        : question.contains('환자') && question.contains('대기')
+        ? 'patient_waiting_room'
+        : null;
+    if (key == null) {
+      return '등록된 금식·물 안내와 대기 장소만 알려드릴 수 있어요.\n다른 질문은 간호사에게 확인해 주세요.';
+    }
+    if (guidanceValue(key) == '간호사 확인 중') {
+      return '아직 등록된 안내가 없어요.\n안내가 등록되면 여기에서 확인할 수 있어요.\n지금 필요한 내용은 간호사에게 확인해 주세요.';
+    }
+    return '등록된 안내 · ${guidanceValue(key)}';
+  }
+
+  void sendGuidance([String? question]) {
+    final value = (question ?? guidanceInput.text).trim();
+    if (value.isEmpty) return;
+    setState(() {
+      guidanceQuestion = value;
+      guidanceInput.clear();
+    });
+    FocusScope.of(context).unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = guidanceAnswerKey.currentContext;
+      if (mounted && target != null) {
+        Scrollable.ensureVisible(target, alignment: 1);
+      }
+    });
+  }
+
+  Widget novemberSvg(String file, {double? width, double? height}) =>
+      SvgPicture.asset(
+        'assets/figma/november_26/$file.svg',
+        width: width,
+        height: height,
+        excludeFromSemantics: true,
+      );
+
+  Widget novemberSurface(String asset, Widget child, {double minHeight = 0}) =>
+      ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: SvgPicture.asset(
+                'assets/figma/november_26/$asset.svg',
+                fit: BoxFit.fill,
+                excludeFromSemantics: true,
+              ),
+            ),
+            child,
+          ],
+        ),
+      );
+
+  Widget novemberText(String value, double size, {Color? color}) => Text(
+    value,
+    style: TextStyle(
+      fontSize: large
+          ? switch (size) {
+              27 => 34,
+              24 => 28,
+              18 => 23,
+              17 => 21,
+              14 => 16,
+              15 => 17,
+              12 => 15,
+              _ => size + 2,
+            }
+          : size,
+      height: 1.2,
+      color: color ?? NovemberGuidanceTokens.ink,
+      fontWeight: FontWeight.bold,
+    ),
+  );
+
+  Widget novemberGuidancePage() {
+    if (page == 'guidanceChat') return novemberGuidanceChat();
+    Widget location(String label, String key, String detail) => Padding(
+      padding: const EdgeInsets.only(bottom: NovemberGuidanceTokens.gap),
+      child: novemberSurface(
+        '1f3ce',
+        Padding(
+          padding: const EdgeInsets.all(NovemberGuidanceTokens.cardPadding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              novemberText(label, 14, color: NovemberGuidanceTokens.muted),
+              const SizedBox(height: 8),
+              novemberText('장소 · ${guidanceValue(key)}', 18),
+              const SizedBox(height: 8),
+              novemberText(detail, 14, color: NovemberGuidanceTokens.muted),
+            ],
+          ),
+        ),
+        minHeight: 98,
+      ),
+    );
+    return ColoredBox(
+      color: NovemberGuidanceTokens.background,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  novemberText(
+                    '가상 데이터 · 자동 갱신 시연',
+                    14,
+                    color: NovemberGuidanceTokens.muted,
+                  ),
+                  fontControl(),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    tooltip: '단계별 안내로 돌아가기',
+                    onPressed: () => widget.navigate('guidance'),
+                    icon: novemberSvg('7ee98', width: 13, height: 12),
+                  ),
+                  novemberText('곁', 24, color: NovemberGuidanceTokens.blue),
+                  novemberText('환자', 14, color: NovemberGuidanceTokens.muted),
+                  IconButton(
+                    tooltip: '알림',
+                    onPressed: () => widget.navigate('patientAlerts'),
+                    icon: novemberSvg('516df', width: 15, height: 16),
+                  ),
+                ],
+              ),
+              Expanded(
+                child: ListView(
+                  key: const ValueKey('november-guidance-scroll'),
+                  children: [
+                    novemberText('오늘의 안내', 27),
+                    const SizedBox(height: 8),
+                    novemberText(
+                      '현재 단계 · ${stageMessage(c.stage)} · 자동 갱신',
+                      15,
+                      color: NovemberGuidanceTokens.muted,
+                    ),
+                    const SizedBox(height: 20),
+                    novemberSurface(
+                      'e4289',
+                      Padding(
+                        padding: const EdgeInsets.all(
+                          NovemberGuidanceTokens.cardPadding,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            novemberText(
+                              '금식 안내',
+                              14,
+                              color: NovemberGuidanceTokens.warningInk,
                             ),
+                            const SizedBox(height: 8),
+                            novemberText(
+                              fastingGuidance,
+                              18,
+                              color: NovemberGuidanceTokens.warningInk,
+                            ),
+                            const SizedBox(height: 8),
+                            novemberText(
+                              '물 · ${guidanceValue('water')}',
+                              18,
+                              color: NovemberGuidanceTokens.warningInk,
+                            ),
+                          ],
+                        ),
+                      ),
+                      minHeight: 109,
+                    ),
+                    const SizedBox(height: NovemberGuidanceTokens.gap),
+                    location(
+                      '환자 대기실',
+                      'patient_waiting_room',
+                      '안내받은 곳에서 기다리세요.',
+                    ),
+                    location(
+                      '보호자 대기실',
+                      'guardian_waiting_room',
+                      '보호자가 기다릴 곳을 알려드려요.',
+                    ),
+                    location(
+                      '마취 전 대기 장소',
+                      'pre_anesthesia_location',
+                      '호출 전에는 안내받은 곳에서 기다리세요.',
+                    ),
+                  ],
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => widget.navigate('guidanceChat'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(112, 48),
+                    padding: EdgeInsets.zero,
+                  ),
+                  child: novemberSurface(
+                    '27d6d',
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 15,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          novemberSvg('f3546', width: 17, height: 15),
+                          const SizedBox(width: 8),
+                          novemberText('AI 안내', 15, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextButton(
+                  onPressed: () => widget.navigate('patient'),
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  child: novemberSurface(
+                    'b93fc',
+                    SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Center(
+                          child: novemberText(
+                            '오늘 일정 확인하기',
+                            17,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    minHeight: 49,
+                  ),
+                ),
+              ),
+              novemberNavigation(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget novemberNavigation() => novemberSurface(
+    'e347e',
+    Row(
+      children: [
+        for (var i = 0; i < 4; i++)
+          Expanded(
+            child: Semantics(
+              selected: i == 2,
+              child: InkWell(
+                onTap: () => widget.navigate(
+                  ['patient', 'surgery', 'guidance', 'sharing'][i],
+                ),
+                child: novemberSurface(
+                  i == 2 ? '763e2' : 'e347e',
+                  SizedBox(
+                    width: double.infinity,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          novemberSvg(
+                            ['84f90', '08b5a', 'dc772', 'ba319'][i],
+                            width: i == 1 ? 18 : 16,
+                            height: 20,
+                          ),
+                          const SizedBox(height: 4),
+                          novemberText(
+                            ['오늘', '나의 여정', '안내', '보호자 공유'][i],
+                            12,
+                            color: i == 2
+                                ? NovemberGuidanceTokens.blue
+                                : NovemberGuidanceTokens.muted,
                           ),
                         ],
                       ),
                     ),
-                    if ({'patientDelay', 'patientAfterSchedule'}.contains(page))
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: FilledButton(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: _blue,
-                              minimumSize: const Size(128, 52),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget novemberGuidanceChat() => ColoredBox(
+    color: NovemberGuidanceTokens.background,
+    child: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: novemberText(
+                    '곁 AI',
+                    28,
+                    color: NovemberGuidanceTokens.blue,
+                  ),
+                ),
+                IconButton(
+                  tooltip: '오늘의 안내로 돌아가기',
+                  onPressed: () => widget.navigate('guidanceDetails'),
+                  icon: svg('2b6cc', 20),
+                ),
+              ],
+            ),
+            Expanded(
+              child: ListView(
+                key: const ValueKey('november-guidance-chat-scroll'),
+                children: [
+                  novemberSurface(
+                    'bac11',
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          novemberText('무엇이 궁금하세요?', 22),
+                          const SizedBox(height: 12),
+                          novemberText('등록된 금식 시간과 대기 장소를 알려드려요.', 16),
+                        ],
+                      ),
+                    ),
+                    minHeight: 112,
+                  ),
+                  const SizedBox(height: 16),
+                  for (final prompt in guidancePrompts)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Semantics(
+                        button: true,
+                        child: InkWell(
+                          onTap: () => sendGuidance(prompt),
+                          child: novemberSurface(
+                            '3aeeb',
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
+                              child: novemberText(
+                                prompt,
+                                18,
+                                color: NovemberGuidanceTokens.questionInk,
+                              ),
                             ),
-                            onPressed: () => setState(() {
-                              chat = true;
-                              draft = null;
-                              messages.clear();
-                            }),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                svg('dfb3f', 22),
-                                const SizedBox(width: 8),
-                                text(
-                                  'AI 안내',
-                                  16,
-                                  color: Colors.white,
-                                  weight: FontWeight.bold,
-                                ),
-                              ],
-                            ),
+                            minHeight: 50,
                           ),
                         ),
                       ),
-                    if (page != 'patientAlerts') ...[
-                      const SizedBox(height: 4),
-                      navigation(),
-                    ],
+                    ),
+                  const SizedBox(height: 14),
+                  novemberSurface(
+                    'fa74f',
+                    Padding(
+                      key: guidanceAnswerKey,
+                      padding: const EdgeInsets.all(16),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (guidanceQuestion != null) ...[
+                              novemberText(
+                                guidanceQuestion!,
+                                17,
+                                color: NovemberGuidanceTokens.questionInk,
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                            novemberText(
+                              guidanceQuestion == null
+                                  ? '아직 선택한 질문이 없어요.'
+                                  : guidanceAnswer(guidanceQuestion!),
+                              17,
+                            ),
+                            if (guidanceQuestion == null) ...[
+                              const SizedBox(height: 8),
+                              novemberText('질문을 고르거나 아래에 입력해 주세요.', 15),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    minHeight: 91,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.zero,
+              child: novemberSurface(
+                '8989c',
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: guidanceInput,
+                        maxLength: 200,
+                        style: TextStyle(
+                          fontSize: large ? 19 : 17,
+                          color: NovemberGuidanceTokens.ink,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        decoration: const InputDecoration(
+                          hintText: '질문을 입력하세요',
+                          labelText: '질문을 입력하세요',
+                          floatingLabelBehavior: FloatingLabelBehavior.never,
+                          counterText: '',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                        ),
+                        onSubmitted: (_) => sendGuidance(),
+                      ),
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: guidanceInput,
+                      builder: (context, value, _) => TextButton(
+                        onPressed: value.text.trim().isEmpty
+                            ? null
+                            : () => sendGuidance(),
+                        child: novemberText(
+                          '전송',
+                          18,
+                          color: value.text.trim().isEmpty
+                              ? NovemberGuidanceTokens.muted
+                              : NovemberGuidanceTokens.blue,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Positioned(right: 24, top: 8, child: fontControl()),
-              if (chat) Positioned.fill(child: chatPanel()),
-            ],
-          ),
-        );
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   List<Widget> content() {
     if (page == 'sharing') {
@@ -520,22 +1171,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
             color: widget.store.isAlertUnread(a)
                 ? const Color(0xffe8f2ff)
                 : Colors.white,
-            onTap: () => widget.navigate(alertTarget(a['screen'])),
-          ),
-        if (widget.store.channel == 'patient')
-          TextButton(
-            onPressed:
-                widget.store.busy ||
-                    widget.store.acknowledgements[c.id] == c.version
-                ? null
-                : () => widget.store.save(
-                    () => widget.store.repository.acknowledge(c),
-                  ),
-            child: Text(
-              widget.store.acknowledgements[c.id] == c.version
-                  ? '확인한 안내입니다'
-                  : '안내를 확인했어요',
-            ),
+            onTap: alertTarget(a['screen']) == null ? null : () => openAlert(a),
           ),
       ];
     }
@@ -587,27 +1223,102 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
         panel('면담 일정 안내', c.meeting, detail: '의료진이 일정을 등록하면 알림으로 안내합니다.'),
       ];
     }
-    if (page == 'guidanceDetails') {
+    if (page == 'guidanceUpdate') {
       return [
-        for (final key in ['fasting', 'medication', 'rounds', 'infusion'])
-          panel(
-            {
-              'fasting': '금식 안내',
-              'medication': '복약 안내',
-              'rounds': '회진·면담 안내',
-              'infusion': '수액 안내',
-            }[key]!,
-            guidanceText(c, key, now: widget.now),
-            detail: switch (key) {
-              'fasting' => '금식 시간은 의료진의 확인 후 표시됩니다.',
-              'medication' => '투여 완료 여부는 의료진 확인 후 표시됩니다.',
-              'rounds' => '면담 · ${c.meeting}',
-              _ => '$updated · 달라질 수 있어요.',
-            },
-            color: key == 'fasting' ? _warning : Colors.white,
-            gap: 8,
-          ),
+        for (final key in [
+          'fasting',
+          'fasting_start',
+          'water',
+          'medication',
+          'rounds',
+          'infusion',
+          'patient_waiting_room',
+          'guardian_waiting_room',
+          'pre_anesthesia_location',
+        ])
+          if ({'fasting', 'medication', 'rounds', 'infusion'}.contains(key) ||
+              c.guidance[key]?.trim().isNotEmpty == true)
+            panel(
+              {
+                'fasting': '금식 안내',
+                'fasting_start': '금식 시작 시간',
+                'water': '물 허용 여부',
+                'medication': '복약 안내',
+                'rounds': '회진·면담 안내',
+                'infusion': '수액 안내',
+                'patient_waiting_room': '환자 대기실',
+                'guardian_waiting_room': '보호자 대기실',
+                'pre_anesthesia_location': '마취 전 대기 장소',
+              }[key]!,
+              c.guidance[key]?.trim().isNotEmpty == true
+                  ? c.guidance[key]!.trim()
+                  : guidanceText(c, key, now: widget.now),
+              detail: switch (key) {
+                'fasting' => '금식 시간은 의료진의 확인 후 표시됩니다.',
+                'fasting_start' || 'water' => '섭취 전 의료진에게 확인해 주세요.',
+                'medication' => '투여 완료 여부는 의료진 확인 후 표시됩니다.',
+                'rounds' => '면담 · ${c.meeting}',
+                'patient_waiting_room' ||
+                'guardian_waiting_room' ||
+                'pre_anesthesia_location' => '이동 전 의료진에게 확인해 주세요.',
+                _ => '$updated · 달라질 수 있어요.',
+              },
+              color: key == 'fasting' ? _warning : Colors.white,
+              gap: 8,
+            ),
         action('오늘 일정 확인하기', () => widget.navigate('patient')),
+      ];
+    }
+    if (page == 'guidanceOverview') {
+      final latestAlert = widget.store.alerts.where(
+        (a) => a['case_id'] == c.id,
+      );
+      final unreadCount = latestAlert.where(widget.store.isAlertUnread).length;
+      final fasting = c.guidance['fasting_start']?.trim().isNotEmpty == true
+          ? '시작 시간 · ${guidanceValue('fasting_start')}'
+          : guidanceValue('fasting');
+      final latest = latestAlert.isEmpty ? null : latestAlert.first;
+      final hasFasting =
+          c.guidance['fasting_start']?.trim().isNotEmpty == true ||
+          c.guidance['fasting']?.trim().isNotEmpty == true;
+      final hasWater = c.guidance['water']?.trim().isNotEmpty == true;
+      return [
+        panel(
+          latestAlert.any((a) => (a['title'] as String? ?? '').contains('수술방'))
+              ? '오늘 수술방 변경'
+              : '오늘 수술방',
+          c.roomLabel,
+          detail: '이동 전 간호사에게 확인해 주세요.',
+          color: const Color(0xffe8f2ff),
+          onTap: () => widget.navigate('guidance'),
+          gap: 12,
+        ),
+        panel(
+          '오늘 알림',
+          latest?['title'] as String? ?? '새 알림이 없어요',
+          detail: latest == null
+              ? '변경된 안내가 등록되면 알려드려요.'
+              : '${clockTime(DateTime.tryParse(latest['created_at'] as String? ?? ''))} 갱신 · ${unreadCount > 0 ? '새 알림 $unreadCount개' : '읽은 알림'}',
+          onTap: () => widget.navigate('patientAlerts'),
+          gap: 12,
+        ),
+        panel(
+          '오늘의 금식',
+          !hasFasting && !hasWater
+              ? '금식 시간 · 물 허용 확인 중'
+              : '$fasting · 물 ${guidanceValue('water')}',
+          detail: '섭취 전 의료진에게 확인해 주세요.',
+          color: _warning,
+          onTap: () => widget.navigate('guidanceDetails'),
+          gap: 12,
+        ),
+        panel(
+          '회진 안내',
+          guidanceText(c, 'rounds', now: widget.now),
+          detail: '면담 · ${c.meeting}',
+          onTap: () => widget.navigate('patientAfterSchedule'),
+          gap: 12,
+        ),
       ];
     }
     if (page == 'guidance') {
@@ -631,12 +1342,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
             onTap: () => widget.navigate('guidanceDetails'),
           ),
         if (c.stage.index >= CareStage.ward.index)
-          action('오늘 안내 보기', () => widget.navigate('guidanceDetails')),
-        if (c.stage.index < CareStage.ward.index)
-          TextButton(
-            onPressed: () => widget.navigate('guidanceDetails'),
-            child: text('오늘의 안내 확인하기 ›', 15, color: _blue),
-          ),
+          action('오늘 안내 보기', () => widget.navigate('guidanceUpdate')),
       ];
     }
     if (page == 'surgery') {
@@ -673,35 +1379,38 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
               ? '입실 예상 ${range(c.expectedMin, c.expectedMax)}'
               : '변경된 일정이 있어요',
           detail: '변경 내용은 안내에서 확인 ›',
-          onTap: () => widget.navigate(alertTarget(change['screen'])),
+          onTap: () => openAlert(change),
           gap: 19,
         ),
       Material(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              text('지금과 다음 단계', 24, weight: FontWeight.bold),
-              const SizedBox(height: 20),
-              summaryRow(
-                '현재',
-                stageMessage(c.stage),
-                c.stage == CareStage.discharged ? '완료' : '진행 중',
-              ),
-              if (next != null)
-                summaryRow(
-                  '다음',
-                  c.stage == CareStage.surgery ? '수술 종료' : next.label,
-                  '예정',
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => widget.navigate('guidanceOverview'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: text('지금과 다음 단계', 24, weight: FontWeight.bold),
                 ),
-              TextButton(
-                onPressed: () => widget.navigate('guidance'),
-                child: text('세부 일정은 안내에서 확인 ›', 15, color: _blue),
-              ),
-            ],
+                summaryRow(
+                  '현재',
+                  stageMessage(c.stage),
+                  c.stage == CareStage.discharged ? '완료' : '진행 중',
+                ),
+                if (next != null)
+                  summaryRow(
+                    '다음',
+                    c.stage == CareStage.surgery ? '수술 종료' : next.label,
+                    '예정',
+                  ),
+                Center(child: text('세부 일정은 안내에서 확인 ›', 15, color: _blue)),
+              ],
+            ),
           ),
         ),
       ),
@@ -709,7 +1418,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
       panel(
         '시간 · 약 이름 등 자세한 정보',
         '안내 탭에서 확인하기 ›',
-        onTap: () => widget.navigate('guidanceDetails'),
+        onTap: () => widget.navigate('guidanceOverview'),
       ),
       if (beforeEntry)
         panel(
@@ -720,21 +1429,22 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     ];
   }
 
-  Widget summaryRow(String label, String value, String status) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      children: [
-        SizedBox(width: 56, child: text(label, 13)),
-        Expanded(child: text(value, 18)),
-        const SizedBox(width: 8),
-        text(
-          status,
-          16,
-          color: status == '진행 중' ? const Color(0xffb54708) : _muted,
+  Widget summaryRow(String label, String value, String status) =>
+      ConstrainedBox(
+        constraints: BoxConstraints(minHeight: label == '현재' ? 44 : 26),
+        child: Row(
+          children: [
+            SizedBox(width: 56, child: text(label, 13)),
+            Expanded(child: text(value, 18)),
+            const SizedBox(width: 8),
+            text(
+              status,
+              16,
+              color: status == '진행 중' ? const Color(0xffb54708) : _muted,
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
   Widget journey() {
     final stages = [
@@ -861,7 +1571,12 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
   Widget navigation() {
     final selected = page == 'sharing'
         ? 3
-        : {'guidance', 'guidanceDetails'}.contains(page)
+        : {
+            'guidance',
+            'guidanceOverview',
+            'guidanceDetails',
+            'guidanceUpdate',
+          }.contains(page)
         ? 2
         : page == 'surgery'
         ? 1
@@ -876,7 +1591,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
                 color: i == selected ? const Color(0xffe8f2ff) : Colors.white,
                 child: InkWell(
                   onTap: () => widget.navigate(
-                    ['patient', 'surgery', 'guidance', 'sharing'][i],
+                    ['patient', 'surgery', 'guidanceOverview', 'sharing'][i],
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -952,20 +1667,30 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
                       alignment: Alignment.center,
                       child: svg('a9620', 22),
                     ),
-                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           text('곁 AI 안내', 22, weight: FontWeight.bold),
-                          text('정해진 답변으로 안내해요', 12, color: _muted),
+                          text(
+                            '정해진 답변으로 안내해요',
+                            12,
+                            color: _muted,
+                            align: TextAlign.center,
+                          ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: '대화창 닫기',
-                      onPressed: () => setState(() => chat = false),
-                      icon: svg('2b6cc', 20),
+                    DecoratedBox(
+                      decoration: const BoxDecoration(
+                        color: _background,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        tooltip: '대화창 닫기',
+                        onPressed: () => setState(() => chat = false),
+                        icon: svg('2b6cc', 20),
+                      ),
                     ),
                   ],
                 ),
@@ -978,7 +1703,10 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        bubble('안녕하세요. 곁 AI 안내예요.\n궁금한 항목을 아래에서 선택해 주세요.'),
+                        bubble(
+                          '안녕하세요. 곁 AI 안내예요.\n궁금한 항목을 아래에서 선택해 주세요.',
+                          centered: true,
+                        ),
                         for (final question in messages) ...[
                           bubble(questions[question], mine: true),
                           bubble(answer(question)),
@@ -989,19 +1717,24 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
                 ),
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.32,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.34,
                   ),
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        text('질문을 고른 뒤 전송해 주세요', 14, color: _muted),
+                        text(
+                          '질문을 고른 뒤 전송해 주세요',
+                          14,
+                          color: _muted,
+                          align: TextAlign.center,
+                        ),
                         for (var i = 0; i < questions.length; i++)
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: OutlinedButton(
                               style: OutlinedButton.styleFrom(
-                                alignment: Alignment.centerLeft,
+                                alignment: Alignment.center,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
                                   vertical: 10,
@@ -1068,6 +1801,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
                           '추천 질문 입력·전송을 시연합니다.\n진료·치료 판단은 의료진에게 문의해 주세요.',
                           12,
                           color: _muted,
+                          align: TextAlign.center,
                         ),
                       ],
                     ),
@@ -1278,15 +2012,16 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
     );
   }
 
-  Widget bubble(String value, {bool mine = false}) => Padding(
-    padding: EdgeInsets.only(bottom: 12, left: mine ? 28 : 0),
-    child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: mine ? const Color(0xffe8f2ff) : _background,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: text(value, 16),
-    ),
-  );
+  Widget bubble(String value, {bool mine = false, bool centered = false}) =>
+      Padding(
+        padding: EdgeInsets.only(bottom: 12, left: mine ? 28 : 0),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: mine ? const Color(0xffe8f2ff) : _background,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: text(value, 16, align: centered ? TextAlign.center : null),
+        ),
+      );
 }
