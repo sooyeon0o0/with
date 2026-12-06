@@ -8,6 +8,8 @@
   <img src="docs/room-change-patient.png" width="28%" alt="환자 앱: 변경된 수술방 안내" />
 </p>
 
+> 오른쪽 환자 앱 화면은 초기 UI/UX 버전입니다. 현재 디자인은 [FIGMA.md](FIGMA.md)에서 확인할 수 있습니다.
+
 ## 무엇을 하나요
 
 | 시점 | 환자 앱에서 보는 정보 |
