@@ -488,6 +488,10 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
 
   // ---------------------------------------------------------------- shell
 
+  /// Narrowest page the clinician web lays out for; narrower windows scroll
+  /// sideways. Pages below adapt between this and the 1440px Figma frame.
+  static const _minPageWidth = 1100.0;
+
   Widget _web(BuildContext context) {
     if (store.loading) return const Center(child: CircularProgressIndicator());
     if (store.error != null && store.cases.isEmpty) {
@@ -497,10 +501,10 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
       builder: (context, box) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
-          width: box.maxWidth < 1440 ? 1440 : box.maxWidth,
+          width: box.maxWidth < _minPageWidth ? _minPageWidth : box.maxWidth,
           child: Column(
             children: [
-              _header(),
+              _header(compact: box.maxWidth < 1440),
               Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -556,7 +560,9 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
   }
 
   /// `Web / 공통 헤더` (1323:10014).
-  Widget _header() {
+  /// [compact]: page narrower than the 1440px Figma frame. The brand area
+  /// matches the sidebar width and the long refresh time is left to the pages.
+  Widget _header({bool compact = false}) {
     final updated = store.cases.isEmpty
         ? DateTime.now()
         : store.cases.first.updatedAt;
@@ -571,7 +577,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
       child: Row(
         children: [
           SizedBox(
-            width: 330,
+            width: compact ? 224 : 330,
             child: Row(
               children: [
                 _svg('brand', 28),
@@ -688,8 +694,10 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
               weight: FontWeight.w700,
             ),
           ),
-          const SizedBox(width: 12),
-          _t('마지막 갱신 ${_korClock(updated)}', 15),
+          if (!compact) ...[
+            const SizedBox(width: 12),
+            _t('마지막 갱신 ${_korClock(updated)}', 15),
+          ],
           const SizedBox(width: 12),
           SizedBox(
             width: 82,
@@ -1004,10 +1012,14 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
 
   /// `오늘 수술 현황 표` (`내 오늘 일정`).
   Widget _homeTable(List<CareCase> cases) {
-    Widget head(String label, double width) => SizedBox(
-      width: width,
-      child: _t(label, 12, weight: FontWeight.w700, color: _sub),
-    );
+    // Figma widths act as proportions so the table also fits narrower pages.
+    Widget head(String label, double width) {
+      final text = _t(label, 12, weight: FontWeight.w700, color: _sub);
+      return label == '관리'
+          ? SizedBox(width: width, child: text)
+          : Expanded(flex: width.round(), child: text);
+    }
+
     return _box(
       Padding(
         padding: const EdgeInsets.fromLTRB(15, 9, 15, 16),
@@ -1091,8 +1103,8 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
             ),
       child: Row(
         children: [
-          SizedBox(
-            width: 288,
+          Expanded(
+            flex: 288,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1108,8 +1120,8 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
               ],
             ),
           ),
-          SizedBox(
-            width: 112,
+          Expanded(
+            flex: 112,
             child: _t(
               c.roomNumber == null ? '확인 중' : '${c.roomNumber}번방',
               14,
@@ -1117,8 +1129,8 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
               color: _ink,
             ),
           ),
-          SizedBox(
-            width: 256,
+          Expanded(
+            flex: 256,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1138,8 +1150,8 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
               ],
             ),
           ),
-          SizedBox(
-            width: 160,
+          Expanded(
+            flex: 160,
             child: Align(
               alignment: Alignment.centerLeft,
               child: _badge(
@@ -1148,13 +1160,19 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
               ),
             ),
           ),
-          _button(
-            action,
-            () => _openDetail(c),
-            width: 96,
-            height: 32,
-            text: delay ? _red : _ink,
-            border: delay ? const Color(0xffe5b8b5) : _line,
+          SizedBox(
+            width: 120,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _button(
+                action,
+                () => _openDetail(c),
+                width: 96,
+                height: 32,
+                text: delay ? _red : _ink,
+                border: delay ? const Color(0xffe5b8b5) : _line,
+              ),
+            ),
           ),
         ],
       ),
@@ -1270,8 +1288,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
         height: 48,
         child: Row(
           children: [
-            _t(title, 28, weight: FontWeight.w700),
-            const Spacer(),
+            Expanded(child: _t(title, 28, weight: FontWeight.w700, lines: 1)),
             ...actions,
           ],
         ),
@@ -1560,8 +1577,9 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
       110.0,
     ];
     // Fit the table to the panel when possible so the last column (수술방
-    // 변경) is not clipped; text columns shrink at most to 82% and wrap. When
-    // even that does not fit (narrow window / large text) the table scrolls
+    // 변경) is not clipped on common laptop widths (about 1080px and wider):
+    // text columns shrink at most to 55% and wrap, rows grow to fit. When even
+    // that does not fit (narrower window / large text) the table scrolls
     // horizontally with a visible scrollbar.
     const tableOverhead = 12.0 * 2 + 12.0 * 8;
     List<double> fitWidths(double available) {
@@ -1570,7 +1588,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
           .take(baseWidths.length - 1)
           .fold(0.0, (a, b) => a + b);
       final scale = ((available - tableOverhead - fixed) / flexible).clamp(
-        0.82,
+        0.55,
         1.6,
       );
       return [
@@ -1606,7 +1624,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
             ),
             const SizedBox(width: 10),
             _filterBox('담당 환자', width: 132),
-            const SizedBox(width: 76),
+            const SizedBox(width: 24),
             SizedBox(
               height: 36,
               child: FilledButton(
@@ -1706,8 +1724,14 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                 text: _ink2,
                 weight: FontWeight.w500,
               ),
-              const Spacer(),
-              _t('총 ${rows.length}명 · 마지막 갱신 ${_korClock(updated)}', 12),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _t(
+                  '총 ${rows.length}명 · 마지막 갱신 ${_korClock(updated)}',
+                  12,
+                  align: TextAlign.right,
+                ),
+              ),
               const SizedBox(width: 10),
             ],
           ),
@@ -1732,7 +1756,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                         horizontalMargin: 12,
                         headingRowHeight: 48,
                         dataRowMinHeight: 68,
-                        dataRowMaxHeight: 82,
+                        dataRowMaxHeight: double.infinity,
                         dividerThickness: 1,
                         showCheckboxColumn: false,
                         headingRowColor: const WidgetStatePropertyAll(

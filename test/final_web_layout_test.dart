@@ -107,4 +107,79 @@ void main() {
     store.dispose();
     client.dispose();
   });
+
+  for (final width in [1366.0, 1280.0, 1180.0, 1100.0]) {
+    testWidgets('patient list last column stays on screen at $width px', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final client = SupabaseClient(
+        'https://example.supabase.co',
+        'sb_publishable_test',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+      final store = DemoStore(client, 'staff', localPreview: true);
+      await tester.pump();
+      await store.refresh();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'NotoSansKR'),
+          home: FigmaWorkspace(store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, '담당 환자'));
+      await tester.pumpAndSettle();
+      final button = tester.getRect(
+        find.byKey(const ValueKey('change-room-preview-a')),
+      );
+      expect(button.right, lessThanOrEqualTo(width));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      store.dispose();
+      client.dispose();
+    });
+  }
+
+  for (final width in [1280.0, 1100.0]) {
+    testWidgets('every clinician page lays out at $width px', (tester) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final client = SupabaseClient(
+        'https://example.supabase.co',
+        'sb_publishable_test',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+      final store = DemoStore(client, 'staff', localPreview: true);
+      await tester.pump();
+      await store.refresh();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'NotoSansKR'),
+          home: FigmaWorkspace(store: store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      for (final page in ['수술실 현황', '담당 환자', '수술 일정', '문구 승인', '홈']) {
+        await tester.tap(find.widgetWithText(TextButton, page));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: page);
+      }
+      await tester.tap(find.widgetWithText(TextButton, '수술실 현황'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
+      await tester.pumpAndSettle();
+      expect(find.text('환자 상세'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: '환자 상세');
+      await tester.pumpWidget(const SizedBox());
+      store.dispose();
+      client.dispose();
+    });
+  }
 }
