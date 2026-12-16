@@ -5,6 +5,7 @@ import '../../core/models/patient_update.dart';
 import '../../services/demo_store.dart';
 import '../common/connection_notice.dart';
 import '../common/seoul_date_time_field.dart';
+import '../common/staff_modal.dart';
 import 'dashboard.dart';
 import 'figma_patient.dart';
 
@@ -65,77 +66,74 @@ class _RoomChangeDialogState extends State<RoomChangeDialog> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.store,
-    builder: (context, _) => PopScope(
-      canPop: !saving,
-      child: AlertDialog(
-        title: const Text('수술방 변경'),
-        content: SizedBox(
-          width: 360,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  '${widget.careCase.name}\n현재 ${widget.careCase.roomLabel}',
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<int>(
-                  key: const ValueKey('destination-room'),
-                  initialValue: destination,
-                  decoration: const InputDecoration(labelText: '변경할 수술방'),
-                  items: [
-                    for (final room in widget.store.rooms)
-                      DropdownMenuItem<int>(
-                        value: room['number'] as int,
-                        enabled: room['is_open'] == true,
-                        child: Text(
-                          '${room['number']}번 수술방${room['is_open'] != true
-                              ? ' · 미개설'
-                              : room['is_cleaning'] == true
-                              ? ' · 소독 중'
-                              : ''}',
-                        ),
-                      ),
-                  ],
-                  onChanged: saving || !editable
-                      ? null
-                      : (value) => setState(() => destination = value),
-                ),
-                const SizedBox(height: 12),
-                const Text('선택한 방의 마지막 순서로 배정되며 환자 앱에도 바로 반영됩니다.'),
-                if (!editable) const Text('입실 이후에는 수술방을 변경할 수 없습니다.'),
-                if (error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      error!,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ),
-              ],
+    builder: (context, _) {
+      final c = widget.careCase;
+      final current = c.roomNumber;
+      final picked = destination != null && destination != current;
+      return StaffModal(
+        title: '수술방 변경',
+        subtitle: staffSubtitle(c),
+        width: 480,
+        busy: saving,
+        primaryLabel: saving ? '변경 중…' : '변경하고 환자에게 반영',
+        onPrimary: editable && picked ? save : null,
+        children: [
+          StaffStatRow(
+            StaffStat('현재 배정', c.roomLabel),
+            StaffStat(
+              '변경 후',
+              picked ? '$destination번 수술방' : '선택 전',
+              highlight: picked,
             ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: saving ? null : () => Navigator.pop(context),
-            child: const Text('취소'),
+          const StaffLabel('변경할 수술방'),
+          Wrap(
+            key: const ValueKey('destination-room'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final room
+                  in [...widget.store.rooms]..sort(
+                    (a, b) =>
+                        (a['number'] as int).compareTo(b['number'] as int),
+                  ))
+                _roomChip(room['number'] as int, room, current),
+            ],
           ),
-          FilledButton(
-            onPressed:
-                saving ||
-                    !editable ||
-                    destination == null ||
-                    destination == widget.careCase.roomNumber
-                ? null
-                : save,
-            child: Text(saving ? '변경 중…' : '변경하고 환자에게 반영'),
+          StaffNotice(
+            editable
+                ? '선택한 방의 마지막 순서로 배정되며 환자 앱에도 바로 반영됩니다. 입실 이후에는 변경할 수 없어요.'
+                : '입실 이후에는 수술방을 변경할 수 없습니다.',
+            warning: !editable,
           ),
+          if (error != null) StaffNotice(error!, warning: true),
         ],
-      ),
-    ),
+      );
+    },
   );
+
+  Widget _roomChip(int n, Map<String, dynamic> room, int? current) {
+    final open = room['is_open'] == true;
+    final selected = n == destination && n != current;
+    return StaffChip(
+      key: ValueKey('room-option-$n'),
+      width: 100,
+      label: '$n번',
+      sub: !open
+          ? '미개설'
+          : selected
+          ? '선택'
+          : n == current
+          ? '현재'
+          : room['is_cleaning'] == true
+          ? '소독 중'
+          : '운영 중',
+      selected: selected,
+      onTap: saving || !editable || !open
+          ? null
+          : () => setState(() => destination = n),
+    );
+  }
 }
 
 class FigmaWorkspace extends StatefulWidget {
@@ -3605,20 +3603,27 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
   }
 
   Future<void> _advance(BuildContext context, CareCase c) async {
+    final next = c.stage.next!;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('단계 변경'),
-        content: Text('${c.name}\n${c.stage.label} → ${c.stage.next!.label}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
+      builder: (context) => StaffModal(
+        title: '단계 변경',
+        subtitle: staffSubtitle(c),
+        width: 480,
+        primaryLabel: '${next.label} 단계로 변경',
+        onPrimary: () => Navigator.pop(context, true),
+        onCancel: () => Navigator.pop(context, false),
+        children: [
+          StaffStatRow(
+            StaffStat('현재 단계', c.stage.label),
+            StaffStat('다음 단계', next.label, highlight: true),
+            arrow: true,
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('변경'),
+          Text(
+            '변경하면 환자 앱의 전체 여정과 수술 진행 화면이 ${next.label} 단계로 바뀌고, 환자에게 알림이 갑니다.',
+            style: const TextStyle(fontSize: 14, color: staffSlate),
           ),
+          const StaffNotice('단계는 정해진 순서대로 한 단계씩만 바꿀 수 있어요.'),
         ],
       ),
     );
@@ -3726,83 +3731,114 @@ class _PatientUpdateDialogState extends State<PatientUpdateDialog> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !saving,
-    child: AlertDialog(
-      title: Text(widget.kind == 'guidance' ? '환자 공개 안내 갱신' : '수술·회진 일정 변경'),
-      content: SizedBox(
-        width: 520,
-        child: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('가상 시연용 확인된 안내만 입력합니다. 저장하면 환자 화면과 알림에 반영됩니다.'),
-                const SizedBox(height: 16),
-                for (final e in fields.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: e.key == 'water'
-                        ? DropdownButtonFormField<String>(
-                            key: const ValueKey('water-guidance'),
-                            initialValue:
-                                {'확인 중', '허용', '불허'}.contains(e.value.text)
-                                ? e.value.text
-                                : '확인 중',
-                            decoration: const InputDecoration(
-                              labelText: '물 허용 여부',
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                value: '확인 중',
-                                child: Text('확인 중'),
-                              ),
-                              DropdownMenuItem(value: '허용', child: Text('허용')),
-                              DropdownMenuItem(value: '불허', child: Text('불허')),
-                            ],
-                            onChanged: saving
-                                ? null
-                                : (value) => e.value.text = value ?? '확인 중',
-                          )
-                        : e.key.endsWith('_min') || e.key.endsWith('_max')
-                        ? SeoulDateTimeField(
-                            key: ValueKey(e.key),
-                            controller: e.value,
-                            enabled: !saving,
-                            label: {
-                              'surgery_min': '수술 종료 예상 시작 (한국 시간)',
-                              'surgery_max': '수술 종료 예상 끝 (한국 시간)',
-                              'rounds_min': '회진 예상 시작 (한국 시간)',
-                              'rounds_max': '회진 예상 끝 (한국 시간)',
-                            }[e.key]!,
-                          )
-                        : TextField(
-                            controller: e.value,
-                            enabled: !saving,
-                            maxLength: 500,
-                            decoration: InputDecoration(
-                              labelText: guidanceLabels[e.key] ?? '면담 안내',
-                            ),
-                          ),
-                  ),
-                if (error != null) Text(error!),
-              ],
-            ),
-          ),
+  Widget _input(MapEntry<String, TextEditingController> e) {
+    if (e.key == 'water') {
+      return StaffField(
+        label: '물 허용 여부',
+        child: DropdownButtonFormField<String>(
+          key: const ValueKey('water-guidance'),
+          initialValue: {'확인 중', '허용', '불허'}.contains(e.value.text)
+              ? e.value.text
+              : '확인 중',
+          icon: staffIcon('chev_down'),
+          items: const [
+            DropdownMenuItem(value: '확인 중', child: Text('확인 중')),
+            DropdownMenuItem(value: '허용', child: Text('허용')),
+            DropdownMenuItem(value: '불허', child: Text('불허')),
+          ],
+          onChanged: saving ? null : (value) => e.value.text = value ?? '확인 중',
+        ),
+      );
+    }
+    if (e.key.endsWith('_min') || e.key.endsWith('_max')) {
+      return SeoulDateTimeField(
+        key: ValueKey(e.key),
+        controller: e.value,
+        enabled: !saving,
+        label: {
+          'surgery_min': '수술 종료 예상 · 이르면',
+          'surgery_max': '수술 종료 예상 · 늦으면',
+          'rounds_min': '회진 예상 · 이르면',
+          'rounds_max': '회진 예상 · 늦으면',
+        }[e.key]!,
+      );
+    }
+    return StaffField(
+      label: guidanceLabels[e.key] ?? '면담 안내',
+      child: TextField(
+        key: ValueKey('field-${e.key}'),
+        controller: e.value,
+        enabled: !saving,
+        maxLength: 500,
+        decoration: InputDecoration(
+          counterText: '',
+          hintText: widget.kind == 'guidance' ? '비워 두면 ‘확인 중’' : null,
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: saving ? null : () => Navigator.pop(context),
-          child: const Text('취소'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final guidance = widget.kind == 'guidance';
+    final entries = fields.entries.toList();
+    return StaffModal(
+      title: guidance ? '환자 공개 안내 갱신' : '수술·회진 일정 변경',
+      subtitle: staffSubtitle(widget.c),
+      width: guidance ? 640 : 560,
+      busy: saving,
+      primaryLabel: saving ? '저장 중…' : '저장하고 환자에게 반영',
+      onPrimary: _save,
+      children: [
+        Form(
+          key: formKey,
+          child: guidance
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      '확인된 안내만 입력하세요. 비워 둔 항목은 환자 앱에 ‘확인 중’으로 표시됩니다.',
+                      style: TextStyle(fontSize: 14, color: staffSlate),
+                    ),
+                    const SizedBox(height: 16),
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final width = box.maxWidth >= 480
+                            ? (box.maxWidth - 16) / 2
+                            : box.maxWidth;
+                        return Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          children: [
+                            for (final e in entries)
+                              SizedBox(width: width, child: _input(e)),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final e in entries) ...[
+                      _input(e),
+                      const SizedBox(height: 16),
+                    ],
+                    const Text(
+                      '한국 시간 기준 · 이르면 시각이 늦으면 시각보다 앞서야 해요.',
+                      style: TextStyle(fontSize: 12, color: staffSub),
+                    ),
+                  ],
+                ),
         ),
-        FilledButton(
-          onPressed: saving ? null : _save,
-          child: Text(saving ? '저장 중…' : '저장하고 환자에게 반영'),
+        StaffNotice(
+          guidance
+              ? '저장하면 환자 앱 안내 탭과 알림에 바로 반영됩니다.'
+              : '저장하면 환자 앱 일정 화면과 알림에 바로 반영됩니다.',
         ),
+        if (error != null) StaffNotice(error!, warning: true),
       ],
-    ),
-  );
+    );
+  }
 }

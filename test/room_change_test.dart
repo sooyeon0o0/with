@@ -5,6 +5,7 @@ import 'package:gyeot/app/demo_app.dart';
 import 'package:gyeot/repositories/preview_care_repository.dart';
 import 'package:gyeot/services/demo_store.dart';
 import 'package:gyeot/core/models/care_case.dart';
+import 'package:gyeot/ui/common/staff_modal.dart';
 import 'package:gyeot/ui/pages/figma_workspace.dart';
 
 void main() {
@@ -110,9 +111,7 @@ void main() {
       expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
       await tester.tap(button);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('destination-room')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('6번 수술방').last);
+      await tester.tap(find.byKey(const ValueKey('room-option-6')));
       await tester.pumpAndSettle();
       for (final stage in [CareStage.waiting, CareStage.entered]) {
         await store.repository.update(store.cases.single, stage: stage);
@@ -129,10 +128,8 @@ void main() {
       );
       expect(
         tester
-            .widget<DropdownButtonFormField<int>>(
-              find.byKey(const ValueKey('destination-room')),
-            )
-            .onChanged,
+            .widget<StaffChip>(find.byKey(const ValueKey('room-option-6')))
+            .onTap,
         isNull,
       );
       expect(store.cases.single.roomNumber, 4);
@@ -291,9 +288,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('change-room-preview-a')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('destination-room')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('6번 수술방').last);
+      await tester.tap(find.byKey(const ValueKey('room-option-6')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('변경하고 환자에게 반영'));
       await tester.pumpAndSettle();

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'staff_modal.dart';
+
 /// Accepts 2030 / 930 / 20:30 and rejects out-of-range clock values.
 String? normalizeClockInput(String text) {
   final value = text.trim();
@@ -110,17 +112,19 @@ class _SeoulDateTimeFieldState extends State<SeoulDateTimeField> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(widget.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-      const SizedBox(height: 8),
-      OutlinedButton.icon(
-        onPressed: widget.enabled ? selectDate : null,
-        icon: const Icon(Icons.calendar_month_outlined),
-        label: Text(dateText),
-      ),
-      const SizedBox(height: 8),
+      StaffLabel(widget.label),
+      const SizedBox(height: 6),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: widget.enabled ? selectDate : null,
+              icon: staffIcon('calendar'),
+              label: Text(dateText),
+            ),
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: Focus(
               onFocusChange: (focused) {
@@ -146,9 +150,13 @@ class _SeoulDateTimeFieldState extends State<SeoulDateTimeField> {
                     return newValue;
                   }),
                 ],
-                decoration: const InputDecoration(
-                  labelText: '시간 (24시간)',
+                decoration: InputDecoration(
                   hintText: '20:30 또는 2030',
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: staffIcon('clock'),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(),
                 ),
                 validator: (value) => normalizeClockInput(value ?? '') == null
                     ? '00:00~23:59로 입력해 주세요.'
@@ -158,7 +166,14 @@ class _SeoulDateTimeFieldState extends State<SeoulDateTimeField> {
               ),
             ),
           ),
-          IconButton(
+          const SizedBox(width: 8),
+          IconButton.outlined(
+            style: IconButton.styleFrom(
+              side: const BorderSide(color: staffLine),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
             tooltip: dropdown ? '직접 입력으로 전환' : '시·분 선택 열기',
             onPressed: !widget.enabled
                 ? null
@@ -167,7 +182,10 @@ class _SeoulDateTimeFieldState extends State<SeoulDateTimeField> {
                     FocusScope.of(context).unfocus();
                     setState(() => dropdown = !dropdown);
                   },
-            icon: Icon(dropdown ? Icons.arrow_drop_up : Icons.arrow_drop_down),
+            icon: RotatedBox(
+              quarterTurns: dropdown ? 2 : 0,
+              child: staffIcon('chev_down'),
+            ),
           ),
         ],
       ),
