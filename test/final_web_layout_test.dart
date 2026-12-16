@@ -86,13 +86,27 @@ void main() {
     expect(find.text('환자 상세'), findsOneWidget);
     expect(find.text('선택한 환자'), findsOneWidget);
     expect(find.text('진행 단계'), findsOneWidget);
-    expect(find.text('수술·입원'), findsWidgets);
-    expect(find.text('담당의 방문·면담'), findsOneWidget);
+    expect(find.text('수술·회진 일정'), findsOneWidget);
+    for (final tab in ['진행·일정', '수술·입원', '지연·알림', '처방·수액']) {
+      expect(find.widgetWithText(TextButton, tab), findsOneWidget);
+    }
     expect(find.text('앱 공개 미리보기'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await capture('detail');
     expect(find.text('지연·공개'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, '예상시간 수정'), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, '수술·입원'));
+    await tester.pumpAndSettle();
+    expect(find.text('담당의 방문·면담'), findsOneWidget);
     expect(find.text('가상 복약 안내 확인 중 · 투여 전'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, '지연·알림'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(OutlinedButton, '예상시간 수정'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, '지연 안내'), findsOneWidget);
+    expect(find.text('지연 안내·공개'), findsOneWidget);
+    expect(find.text('최근 알림'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await capture('detail-delay');
     await tester.tap(find.widgetWithText(TextButton, '처방·수액'));
     await tester.pumpAndSettle();
     expect(find.text('처방·수액 안내'), findsOneWidget);
