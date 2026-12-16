@@ -1265,7 +1265,11 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
         _card(
           '입실 예상시간 안내',
           '${_range(c.expectedMin, c.expectedMax)} 예상',
-          detail: '일정이 다소 늦어지고 있어요.\n변경이 생기면 확인된 내용으로 다시 알려드려요.',
+          // The wording the doctor approved for the patient; a fixed
+          // 'running late' line would be wrong when the time moved earlier.
+          detail:
+              '${c.message.trim().isEmpty ? '일정이 다소 늦어지고 있어요.' : c.message.trim()}'
+              '\n변경이 생기면 확인된 내용으로 다시 알려드려요.',
           detailColor: _brown,
         ),
         _card(

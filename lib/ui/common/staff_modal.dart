@@ -363,6 +363,9 @@ class StaffChip extends StatelessWidget {
       selected: selected,
       enabled: !disabled,
       label: sub == null ? label : '$label $sub',
+      // excludeSemantics drops the InkWell's tap action, so expose it here
+      // or screen-reader users cannot pick a room or a time shift.
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: selected
