@@ -127,7 +127,15 @@ void main() {
         expect(store.isAlertUnread(a), isFalse);
         expect(store.readAlertIds.length, ++readCount);
         expect(store.acknowledgements, isEmpty);
-        await tester.tap(find.byType(IconButton).last);
+        if (a['screen'] == 'patientDelay') {
+          expect(
+            find.text('일정이 다소 늦어지고 있어요.\n변경이 생기면 확인된 내용으로 다시 알려드려요.'),
+            findsOneWidget,
+          );
+          expect(find.text('일정 지연 안내'), findsNothing);
+        }
+        // A screen opened from an alert has a back arrow to the alert list.
+        await tester.tap(find.bySemanticsLabel('알림 목록으로 돌아가기'));
         await tester.pumpAndSettle();
         expect(page, 'patientAlerts');
         expect(find.textContaining('읽음 ·'), findsNWidgets(readCount));
