@@ -6,16 +6,24 @@ enum CareStage {
   anesthesia('마취 준비'),
   surgery('수술 중'),
   recovery('회복'),
-  ward('병실 복귀');
+  ward('병실 복귀'),
+  inpatient('입원 중'),
+  discharged('퇴원');
 
   const CareStage(this.label);
   final String label;
+  bool get canChangeRoom => switch (this) {
+    preparing || moving || waiting => true,
+    _ => false,
+  };
   CareStage? get next => index == values.length - 1 ? null : values[index + 1];
   bool mayAdvance(String role) => switch (next) {
     CareStage.moving ||
     CareStage.waiting ||
     CareStage.entered ||
-    CareStage.ward => role == 'nurse',
+    CareStage.ward ||
+    CareStage.inpatient ||
+    CareStage.discharged => role == 'nurse',
     CareStage.anesthesia ||
     CareStage.surgery ||
     CareStage.recovery => role == 'doctor',
@@ -53,6 +61,20 @@ class CareCase {
   final String id, name, message;
   final int? roomNumber, roomOrder, age;
   final String? sex, departmentCode, surgeonName;
+
+  /// Short virtual patient number for screens (e.g. 'P-001'). The full id
+  /// stays the data key; only the display is shortened.
+  String get displayNo {
+    if (id == 'preview-a') return 'P-001';
+    final match = RegExp(
+      r'^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}([0-9a-f]{12})$',
+      caseSensitive: false,
+    ).firstMatch(id);
+    if (match == null) return id;
+    final tail = match.group(1)!;
+    return 'P-${tail.substring(tail.length - 3)}';
+  }
+
   String get roomLabel => roomNumber == null ? '수술방 확인 중' : '$roomNumber번 수술방';
   String roomSummary({int? position}) => [
     if (position != null) '$position',

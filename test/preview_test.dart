@@ -63,6 +63,8 @@ void main() {
     expect(find.text('가상환자 A님, 안녕하세요'), findsOneWidget);
     await tester.tap(find.text('의료진 화면'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('수술실 현황'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
     await tester.pumpAndSettle();
     expect(find.text('이동 단계로 변경'), findsOneWidget);
@@ -74,11 +76,14 @@ void main() {
     for (final stage in CareStage.values.skip(1)) {
       final c = store.cases.single;
       expect(store.canAdvance(c.stage), isTrue);
+      expect(find.text('${stage.label} 단계로 변경'), findsOneWidget);
       await store.repository.update(c, stage: stage);
       await store.refresh();
+      await tester.pumpAndSettle();
     }
-    expect(store.cases.single.stage, CareStage.ward);
-    expect(store.canAdvance(CareStage.ward), isFalse);
+    expect(store.cases.single.stage, CareStage.discharged);
+    expect(store.canAdvance(CareStage.discharged), isFalse);
+    expect(find.text('퇴원 단계로 변경'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

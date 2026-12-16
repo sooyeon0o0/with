@@ -5,6 +5,8 @@ import '../../core/models/care_case.dart';
 import '../../core/models/patient_update.dart';
 import '../../services/demo_store.dart';
 import '../common/connection_notice.dart';
+import 'patient_revision_two.dart';
+import 'patient_final_app.dart';
 
 const figmaBlue = Color(0xff00749e);
 const figmaMuted = Color(0xff5b6063);
@@ -32,6 +34,8 @@ String stageMessage(CareStage stage) => switch (stage) {
   CareStage.surgery => '수술 진행 중',
   CareStage.recovery => '회복실에서 관찰 중',
   CareStage.ward => '병실 복귀 완료',
+  CareStage.inpatient => '입원 중',
+  CareStage.discharged => '퇴원 완료',
   _ => '${stage.label} 단계',
 };
 
@@ -81,6 +85,26 @@ class PatientFrame extends StatelessWidget {
       (c) => c.id == caseId,
       orElse: () => store.cases.first,
     );
+    if (PatientFinalApp.screens.contains(screen)) {
+      return PatientFinalApp(
+        key: ValueKey(c.id),
+        store: store,
+        careCase: c,
+        screen: screen,
+        navigate: navigate,
+        now: now,
+      );
+    }
+    if (PatientRevisionTwo.screens.contains(screen)) {
+      return PatientRevisionTwo(
+        key: ValueKey(c.id),
+        store: store,
+        careCase: c,
+        screen: screen,
+        navigate: navigate,
+        now: now,
+      );
+    }
     final page =
         screen == 'surgery' && c.stage.index >= CareStage.recovery.index
         ? c.stage.name
@@ -569,7 +593,7 @@ class PatientFrame extends StatelessWidget {
               '이후',
               '병실 복귀',
               '회복실 관찰 후 안내',
-              c.stage == CareStage.ward ? '완료' : '예정',
+              c.stage.index >= CareStage.ward.index ? '완료' : '예정',
             ),
           ],
         ),

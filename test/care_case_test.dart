@@ -11,7 +11,28 @@ void main() {
       expect(stage.mayAdvance('patient'), isFalse);
       expect(stage.mayAdvance('guardian'), isFalse);
     }
-    expect(CareStage.ward.next, isNull);
+    expect(CareStage.ward.next, CareStage.inpatient);
+    expect(CareStage.inpatient.next, CareStage.discharged);
+    expect(CareStage.ward.mayAdvance('nurse'), isTrue);
+    expect(CareStage.inpatient.mayAdvance('doctor'), isFalse);
+    expect(CareStage.inpatient.mayAdvance('nurse'), isTrue);
+    expect(CareStage.discharged.next, isNull);
+  });
+  test('screens show a short virtual number instead of the full id', () {
+    CareCase at(String id) => CareCase.fromJson({
+      'id': id,
+      'display_name': '가상환자',
+      'stage': 'preparing',
+      'version': 1,
+      'expected_min': '2026-12-16T01:00:00Z',
+      'expected_max': '2026-12-16T01:30:00Z',
+      'updated_at': '2026-12-16T00:00:00Z',
+      'patient_message': '',
+    });
+    expect(at('10000000-0000-0000-0000-000000000001').displayNo, 'P-001');
+    expect(at('10000000-0000-0000-0000-000000000008').displayNo, 'P-008');
+    expect(at('preview-a').displayNo, 'P-001');
+    expect(at('fixture-3').displayNo, 'fixture-3');
   });
   test('Seoul time handles midnight independent of device timezone', () {
     expect(seoulTime(DateTime.parse('2026-10-15T16:30:00Z')), '10/16 01:30');

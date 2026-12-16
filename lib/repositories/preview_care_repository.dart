@@ -14,6 +14,9 @@ class PreviewCareRepository extends CareRepository {
     if (!{'nurse', 'doctor', 'staff'}.contains(previewRole)) {
       throw StateError('access denied');
     }
+    if (!c.stage.canChangeRoom) {
+      throw StateError('room change forbidden after entry');
+    }
     final destination = (await rooms()).where(
       (r) => r['number'] == roomNumber && r['is_open'] == true,
     );
@@ -38,6 +41,7 @@ class PreviewCareRepository extends CareRepository {
   late Map<String, dynamic> _row;
   int? _acknowledged;
   final List<Map<String, dynamic>> _alerts = [];
+  final Set<String> _readAlerts = {};
   void reset({int version = 1}) {
     final now = DateTime.now().toUtc();
     final baseline = DateTime.fromMillisecondsSinceEpoch(
@@ -68,6 +72,7 @@ class PreviewCareRepository extends CareRepository {
     };
     _acknowledged = null;
     _alerts.clear();
+    _readAlerts.clear();
     _row['guidance'] = {
       'fasting': '가상 금식 안내 확인 중',
       'medication': '가상 복약 안내 확인 중 · 투여 전',
@@ -98,6 +103,24 @@ class PreviewCareRepository extends CareRepository {
   @override
   Future<List<Map<String, dynamic>>> alerts() async =>
       _alerts.map((a) => Map<String, dynamic>.of(a)).toList();
+  @override
+  Future<List<Map<String, dynamic>>> alertReads(List<String> alertIds) async =>
+      previewRole == 'patient'
+      ? [
+          for (final id in _readAlerts.where(alertIds.contains))
+            {'alert_id': id},
+        ]
+      : [];
+
+  @override
+  Future<void> markAlertRead(String alertId) async {
+    if (previewRole != 'patient' ||
+        !_alerts.any((a) => a['id'] == alertId && a['case_id'] == _row['id'])) {
+      throw StateError('access denied');
+    }
+    _readAlerts.add(alertId);
+  }
+
   @override
   Future<void> publish(
     CareCase c,
@@ -131,7 +154,7 @@ class PreviewCareRepository extends CareRepository {
     _row['updated_at'] = DateTime.now().toUtc().toIso8601String();
     _alert(
       kind == 'guidance' ? 'guidance' : 'patientAfterSchedule',
-      kind == 'guidance' ? '금식·복약·회진·면담 안내 갱신' : '수술·회진 일정 변경',
+      kind == 'guidance' ? '환자 안내 갱신' : '수술·회진 일정 변경',
     );
   }
 

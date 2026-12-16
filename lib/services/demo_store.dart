@@ -6,10 +6,14 @@ import '../repositories/care_repository.dart';
 import '../repositories/preview_care_repository.dart';
 
 class DemoStore extends ChangeNotifier {
-  DemoStore(this.client, this.channel, {this.localPreview = false})
-    : repository = localPreview
-          ? PreviewCareRepository(client)
-          : CareRepository(client) {
+  DemoStore(
+    this.client,
+    this.channel, {
+    this.localPreview = false,
+    this.previewRoleSwitch = true,
+  }) : repository = localPreview
+           ? PreviewCareRepository(client)
+           : CareRepository(client) {
     if (localPreview) {
       enterPreview(channel == 'staff' ? 'staff' : 'patient');
       return;
@@ -26,6 +30,11 @@ class DemoStore extends ChangeNotifier {
   final SupabaseClient client;
   String channel;
   final bool localPreview;
+
+  /// Local demo only: whether one screen may switch between the patient and
+  /// staff views. The shipped entry point turns this off so the web shows
+  /// only the staff screen and the Android app only the patient screen.
+  final bool previewRoleSwitch;
   String get editingRole =>
       localPreview && role == 'staff' ? 'doctor' : role ?? '';
   bool canAdvance(CareStage stage, {String? caseId}) =>
@@ -39,6 +48,7 @@ class DemoStore extends ChangeNotifier {
       return;
     }
     (repository as PreviewCareRepository).previewRole = selectedRole;
+    if (role != selectedRole) _clear();
     role = selectedRole;
     channel = selectedRole == 'patient' ? 'patient' : 'staff';
     name = selectedRole == 'patient' ? '가상환자 A' : '가상의료진';
@@ -83,9 +93,12 @@ class DemoStore extends ChangeNotifier {
   Map<String, int> acknowledgements = {};
   Map<String, String> notes = {};
   List<Map<String, dynamic>> alerts = [];
+  Set<String> readAlertIds = {};
+  String? alertReadError;
+  int _accessEpoch = 0;
+  final Map<String, Future<bool>> _readingAlerts = {};
   bool isAlertUnread(Map<String, dynamic> alert) =>
-      (alert['case_version'] as int) >
-      (acknowledgements[alert['case_id'] as String] ?? 0);
+      !readAlertIds.contains(alert['id']);
   bool hasUnreadAlerts(String caseId) =>
       alerts.any((alert) => alert['case_id'] == caseId && isAlertUnread(alert));
   bool get signedIn => localPreview || client.auth.currentSession != null;
@@ -95,6 +108,10 @@ class DemoStore extends ChangeNotifier {
   }
 
   void _clear() {
+    ++_accessEpoch;
+    readAlertIds = {};
+    alertReadError = null;
+    _readingAlerts.clear();
     pendingDeviceId = null;
     approvedDemoStaff = false;
     cases = [];
@@ -127,6 +144,7 @@ class DemoStore extends ChangeNotifier {
       'demo_patient_devices',
       'profiles',
       'patient_alerts',
+      'patient_alert_reads',
       'operating_rooms',
     ]) {
       realtime.onPostgresChanges(
@@ -179,11 +197,15 @@ class DemoStore extends ChangeNotifier {
           : <Map<String, dynamic>>[];
       final receipts = await repository.receipts();
       final updates = await repository.alerts();
+      final reads = await repository.alertReads([
+        for (final a in updates) a['id'] as String,
+      ]);
       final staffNotes = await repository.notes();
       if (_disposed || generation != _generation) return;
       cases = rows;
       rooms = roomRows;
       alerts = updates;
+      readAlertIds = {for (final r in reads) r['alert_id'] as String};
       acknowledgements = {
         for (final r in receipts)
           r['case_id'] as String: r['acknowledged_version'] as int,
@@ -238,6 +260,9 @@ class DemoStore extends ChangeNotifier {
           : <Map<String, dynamic>>[];
       final receipts = await repository.receipts();
       final updates = await repository.alerts();
+      final reads = await repository.alertReads([
+        for (final a in updates) a['id'] as String,
+      ]);
       final staffNotes = channel == 'staff'
           ? await repository.notes()
           : <Map<String, dynamic>>[];
@@ -252,6 +277,7 @@ class DemoStore extends ChangeNotifier {
       cases = rows;
       rooms = roomRows;
       alerts = updates;
+      readAlertIds = {for (final r in reads) r['alert_id'] as String};
       acknowledgements = {
         for (final r in receipts)
           r['case_id'] as String: r['acknowledged_version'] as int,
@@ -267,6 +293,61 @@ class DemoStore extends ChangeNotifier {
     } finally {
       if (!_disposed && generation == _generation) {
         loading = false;
+        _notify();
+      }
+    }
+  }
+
+  Future<bool> markAlertRead(Map<String, dynamic> alert) {
+    final id = alert['id'];
+    final caseId = alert['case_id'];
+    if (_disposed ||
+        channel != 'patient' ||
+        role != 'patient' ||
+        loading ||
+        error != null ||
+        id is! String ||
+        !cases.any((c) => c.id == caseId) ||
+        !alerts.any((a) => a['id'] == id && a['case_id'] == caseId) ||
+        !{
+          'surgery',
+          'guidance',
+          'patientDelay',
+          'patientAfterSchedule',
+        }.contains(alert['screen'])) {
+      return Future.value(false);
+    }
+    if (!isAlertUnread(alert)) return Future.value(true);
+    return _readingAlerts[id] ??= _saveAlertRead(id);
+  }
+
+  Future<bool> _saveAlertRead(String id) async {
+    final epoch = _accessEpoch;
+    final uid = client.auth.currentUser?.id;
+    bool current() =>
+        !_disposed &&
+        epoch == _accessEpoch &&
+        uid == client.auth.currentUser?.id &&
+        role == 'patient' &&
+        channel == 'patient';
+    alertReadError = null;
+    try {
+      await repository.markAlertRead(id).timeout(const Duration(seconds: 10));
+      if (!current()) return false;
+      // Read server truth after the commit; supersede polls started before it.
+      await refresh();
+      return current() && readAlertIds.contains(id);
+    } catch (failure) {
+      if (!current()) return false;
+      if (failure is PostgrestException && failure.code == '42501') {
+        await refresh(invalidate: true);
+      } else {
+        alertReadError = '읽음 상태를 저장하지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.';
+      }
+      return false;
+    } finally {
+      if (current()) {
+        _readingAlerts.remove(id);
         _notify();
       }
     }
