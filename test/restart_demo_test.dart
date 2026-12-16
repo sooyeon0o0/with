@@ -27,7 +27,7 @@ void main() {
         await expectLater(repo.restartDemo(c), throwsStateError);
       }
       repo.previewRole = 'staff';
-      await repo.update(c, stage: CareStage.moving, message: 'OLD');
+      await repo.update(c, stage: CareStage.waiting, message: 'OLD');
       c = (await repo.cases()).single;
       repo.previewRole = 'patient';
       await repo.acknowledge(c);
@@ -69,7 +69,7 @@ void main() {
       await tester.pumpAndSettle();
       await store.repository.update(
         store.cases.single,
-        stage: CareStage.moving,
+        stage: CareStage.waiting,
       );
       await store.refresh();
       await tester.pumpAndSettle();

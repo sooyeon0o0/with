@@ -66,7 +66,7 @@ void main() {
   });
   test('room changes are allowed only before entry in every phase', () async {
     final repo = PreviewCareRepository(client)..previewRole = 'staff';
-    for (final stage in CareStage.values) {
+    for (final stage in CareStage.flow) {
       var c = (await repo.cases()).single;
       expect(c.stage, stage);
       final destination = c.roomNumber == 6 ? 8 : 6;
@@ -114,11 +114,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('6번 수술방').last);
       await tester.pumpAndSettle();
-      for (final stage in [
-        CareStage.moving,
-        CareStage.waiting,
-        CareStage.entered,
-      ]) {
+      for (final stage in [CareStage.waiting, CareStage.entered]) {
         await store.repository.update(store.cases.single, stage: stage);
         await store.refresh();
         await tester.pumpAndSettle();

@@ -78,7 +78,7 @@ try {
     `update public.demo_patient_devices set active=true`,
     `insert into public.demo_patient_devices(device_id) values('${id(5)}')`,
     `delete from public.demo_patient_devices`,
-    `select public.update_care_case('${caseA}',20,'moving',now(),now(),'x')`,
+    `select public.update_care_case('${caseA}',20,'waiting',now(),now(),'x')`,
     `select public.restart_demo('${caseA}',20)`,
     `select public.change_care_room('${caseA}',20,1)`,
     `select public.acknowledge_care('${caseB}',5)`]) {

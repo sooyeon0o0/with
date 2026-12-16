@@ -11,6 +11,11 @@ void main() {
       expect(stage.mayAdvance('patient'), isFalse);
       expect(stage.mayAdvance('guardian'), isFalse);
     }
+    // The clinician flow matches the 9-step patient journey (no 이동).
+    expect(CareStage.flow, isNot(contains(CareStage.moving)));
+    expect(CareStage.flow.length, 9);
+    expect(CareStage.preparing.next, CareStage.waiting);
+    expect(CareStage.moving.next, CareStage.waiting);
     expect(CareStage.ward.next, CareStage.inpatient);
     expect(CareStage.inpatient.next, CareStage.discharged);
     expect(CareStage.ward.mayAdvance('nurse'), isTrue);

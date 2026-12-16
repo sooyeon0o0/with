@@ -40,7 +40,7 @@ try {
     grant execute on function auth.uid() to anon,authenticated;
     create publication supabase_realtime;`);
   for (const file of ['202610150001_demo', '202610180001_patient_screens',
-    '202610190001_approved_demo_devices', '202610190002_restart_demo']) {
+    '202610190001_approved_demo_devices', '202610190002_restart_demo', '202612170001_remove_moving_stage']) {
     await db.exec(await readFile(new URL(`supabase/migrations/${file}.sql`, root), 'utf8'));
   }
   // Run all existing permission and transition suites in the same PostgreSQL engine.
@@ -92,7 +92,7 @@ try {
     await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${id(n)}',false);`);
     check(await rows('select id from public.care_cases'), [{ id: caseA }]);
     check((await rows(`select public.is_demo_staff('${caseA}') as allowed`))[0].allowed, true);
-    const stage = n === 2 ? 'moving' : n === 3 ? 'waiting' : 'entered';
+    const stage = n === 2 ? 'waiting' : n === 3 ? 'entered' : 'anesthesia';
     await db.exec(`select public.update_care_case(id,version,'${stage}',expected_min,expected_max,patient_message)
       from public.care_cases where id='${caseA}'; reset role;`);
     check((await rows(`select stage from public.care_cases where id='${caseA}'`))[0].stage, stage);
