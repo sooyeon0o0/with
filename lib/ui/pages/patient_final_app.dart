@@ -371,12 +371,22 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
 
   Widget _brand() => _text('곁', 32, color: _blue, height: 40);
 
-  /// Where the header back arrow goes: the alert list returns home, and a
-  /// screen opened from an alert returns to the alert list.
+  static const _guidanceDetailPages = {
+    'guidancePreop',
+    'guidanceRecovery',
+    'guidanceInpatient',
+    'guidanceSurgeryWard',
+  };
+
+  /// Where the header back arrow goes: the alert list returns home, a
+  /// screen opened from an alert returns to the alert list, and a guidance
+  /// detail returns to the 안내 tab.
   String? get _backTarget => page == 'patientAlerts'
       ? 'patient'
       : openedAlert != null
       ? 'patientAlerts'
+      : _guidanceDetailPages.contains(page)
+      ? 'guidanceOverview'
       : null;
 
   List<Widget> _backButton() {
@@ -385,7 +395,11 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
     return [
       Semantics(
         button: true,
-        label: target == 'patientAlerts' ? '알림 목록으로 돌아가기' : '이전 화면',
+        label: switch (target) {
+          'patientAlerts' => '알림 목록으로 돌아가기',
+          'guidanceOverview' => '안내 목록으로 돌아가기',
+          _ => '이전 화면',
+        },
         child: InkWell(
           onTap: () => widget.navigate(target),
           child: SizedBox(
