@@ -1560,16 +1560,14 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
           selected: _tab == i,
           label: _tabLabels[i],
           child: InkWell(
-            borderRadius: BorderRadius.circular(_v4 ? 14 : 0),
+            borderRadius: BorderRadius.circular(14),
             onTap: () => widget.navigate(_tabRoutes[i]),
             child: Container(
               constraints: const BoxConstraints(minHeight: 68),
-              padding: _v4
-                  ? const EdgeInsets.symmetric(horizontal: 4, vertical: 14)
-                  : const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
               decoration: BoxDecoration(
                 color: _tab == i ? _softBlue : Colors.transparent,
-                borderRadius: BorderRadius.circular(_v4 ? 14 : 0),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: ExcludeSemantics(
                 child: Column(
@@ -1582,64 +1580,30 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
         ),
       );
 
-  /// `Bottom navigation` (v3) and `하단 탐색` (v4).
+  /// One bottom bar on every screen: the final `하단 탐색` design.
   Widget _navigation() {
-    if (_v4) {
-      const icons = ['tab_house', 'tab_calendar', 'tab_book_open', 'tab_users'];
-      return Container(
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Color(0xffececef))),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: 2),
-              _tabButton(
-                i,
-                icon: _icon(icons[i], 28, color: _tab == i ? _blue : null),
-                label: _text(
-                  _tabLabels[i],
-                  i == 3 ? 14 : 16,
-                  color: _tab == i ? _blue : _muted2,
-                  weight: _tab == i ? FontWeight.w700 : FontWeight.w500,
-                  align: TextAlign.center,
-                  height: i == 3 ? 20 : 22,
-                ),
-              ),
-            ],
-          ],
-        ),
-      );
-    }
-    const icons = [
-      'nav_house',
-      'nav_list_checks',
-      'nav_map_pin',
-      'nav_shield_check',
-    ];
+    const icons = ['tab_house', 'tab_calendar', 'tab_book_open', 'tab_users'];
     return Container(
-      constraints: const BoxConstraints(minHeight: 105),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 16),
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        border: Border(top: BorderSide(color: Color(0xffececef))),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < 4; i++) ...[
             if (i > 0) const SizedBox(width: 2),
             _tabButton(
               i,
-              icon: _icon(icons[i], 24, color: _tab == i ? _blue : null),
+              icon: _icon(icons[i], 28, color: _tab == i ? _blue : null),
               label: _text(
                 _tabLabels[i],
-                i == 3 && page == 'patient' ? 14 : 16,
-                color: _tab == i ? _blue : _muted,
+                i == 3 ? 14 : 16,
+                color: _tab == i ? _blue : _muted2,
+                weight: _tab == i ? FontWeight.w700 : FontWeight.w500,
                 align: TextAlign.center,
-                height: 20,
+                height: i == 3 ? 20 : 22,
               ),
             ),
           ],
@@ -2025,7 +1989,7 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
               ],
             ),
             if (page == 'patient')
-              Positioned(right: 40, bottom: 123, child: _aiButton()),
+              Positioned(right: 40, bottom: 108, child: _aiButton()),
             if (chatOpen) _chatOverlay(),
           ],
         ),

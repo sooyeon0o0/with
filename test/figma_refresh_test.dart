@@ -306,4 +306,49 @@ void main() {
       store.dispose();
     });
   }
+
+  testWidgets('bottom bar stays the same on every patient screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = DemoStore(client, 'patient', localPreview: true);
+    await tester.pump();
+    await store.refresh();
+    var screen = 'patient';
+    late void Function(String) go;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatefulBuilder(
+          builder: (context, setScreen) {
+            go = (value) => setScreen(() => screen = value);
+            return Scaffold(
+              body: PatientFrame(store: store, screen: screen, navigate: go),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Rect? first;
+    for (final target in [
+      'patient',
+      'surgery',
+      'patientSchedule',
+      'guidanceOverview',
+      'guidancePreop',
+      'sharing',
+    ]) {
+      go(target);
+      await tester.pumpAndSettle();
+      final home = tester.getRect(find.bySemanticsLabel('홈').last);
+      first ??= home;
+      expect(home, first, reason: 'bottom bar moved on $target');
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    store.dispose();
+  });
 }
