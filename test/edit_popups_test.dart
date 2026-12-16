@@ -85,6 +85,12 @@ void main() {
     });
   }
 
+  /// Detail tab that holds each opener in the wide (tabbed) layout.
+  const openerTabs = {
+    'delay': '지연·알림',
+    'guidance': '수술·입원',
+    'schedule': '진행·일정',
+  };
   final openers = <String, Finder Function(CareCase)>{
     'stage': (c) =>
         find.widgetWithText(FilledButton, '${c.stage.next!.label} 단계로 변경'),
@@ -110,6 +116,14 @@ void main() {
       (tester) async {
         final store = await openDetail(tester, size, textScale: scale);
         for (final entry in openers.entries) {
+          final tab = find.widgetWithText(
+            TextButton,
+            openerTabs[entry.key] ?? '',
+          );
+          if (tab.evaluate().isNotEmpty) {
+            await tester.tap(tab);
+            await tester.pumpAndSettle();
+          }
           final opener = entry.value(store.cases.single);
           await tester.ensureVisible(opener.first);
           await tester.pumpAndSettle();
@@ -163,6 +177,8 @@ void main() {
   ) async {
     final store = await openDetail(tester, const Size(1440, 1024));
     final c = store.cases.single;
+    await tester.tap(find.widgetWithText(TextButton, '지연·알림'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, '예상시간 수정'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('shift-10')));

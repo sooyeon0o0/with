@@ -71,8 +71,11 @@ void main() {
     expect(store.role, 'staff');
     expect(find.text('의사 화면'), findsNothing);
     expect(find.text('간호사 화면'), findsNothing);
-    expect(find.text('예상시간 수정·지연 안내'), findsOneWidget);
     expect(find.text('수술·회진 일정 변경'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, '지연·알림'));
+    await tester.pumpAndSettle();
+    expect(find.text('예상시간 수정'), findsOneWidget);
+    expect(find.text('지연 안내'), findsOneWidget);
     for (final stage in CareStage.flow.skip(1)) {
       final c = store.cases.single;
       expect(store.canAdvance(c.stage), isTrue);
