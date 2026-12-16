@@ -99,6 +99,15 @@ try {
   }
   await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${id(1)}',false);`);
   check((await rows(`select id from public.care_cases where id='${caseA}'`)).length, 1);
+  // Seeded room-display patients B~H are linked too; other cases are not.
+  await db.exec(`reset role;
+    insert into public.care_cases(id,patient_id,display_name,scheduled_at,expected_min,expected_max,version) values
+    ('10000000-0000-0000-0000-000000000002','${id(1)}','가상환자 B',now(),now(),now(),1),
+    ('10000000-0000-0000-0000-000000000003','${id(1)}','다른 사례',now(),now(),now(),1);`);
+  await approve(4);
+  check(await rows(`select case_id from public.care_assignments where staff_id='${id(4)}' and active order by case_id`),
+    [caseA, '10000000-0000-0000-0000-000000000002'].map(case_id => ({ case_id })));
+  check(await rows(`select * from public.care_assignments where case_id in ('${caseB}','10000000-0000-0000-0000-000000000003')`), []);
   console.log(`PASS additive approval: ${checks} assertions; existing devices and data preserved`);
 } finally {
   await db.close();

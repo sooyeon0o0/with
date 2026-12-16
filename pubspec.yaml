@@ -26,6 +26,8 @@ flutter:
   assets:
     - assets/figma/
     - assets/figma/revision_two/
+    - assets/figma/final_ui/
+    - assets/figma/final_ui/web/
     - assets/figma/november_26/
   fonts:
     - family: NotoSansKR

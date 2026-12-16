@@ -110,9 +110,9 @@ void main() {
           page,
           {
             'surgery': 'surgery',
-            'guidance': 'guidanceUpdate',
+            'guidance': 'guidancePreop',
             'patientDelay': 'patientDelay',
-            'patientAfterSchedule': 'patientAfterSchedule',
+            'patientAfterSchedule': 'patientSchedule',
           }[a['screen']],
         );
         expect(find.text('선택한 알림'), findsOneWidget);
@@ -122,12 +122,12 @@ void main() {
           expect(find.text('가상 금식 원문'), findsOneWidget);
           expect(find.text('가상 복약 확인 중'), findsOneWidget);
           expect(find.text('불허'), findsOneWidget);
-          expect(find.text('가상 2층 보호자 대기실'), findsOneWidget);
+          expect(find.text('수술 전 안내'), findsOneWidget);
         }
         expect(store.isAlertUnread(a), isFalse);
         expect(store.readAlertIds.length, ++readCount);
         expect(store.acknowledgements, isEmpty);
-        await tester.tap(find.bySemanticsLabel('알림 목록으로 돌아가기'));
+        await tester.tap(find.byType(IconButton).last);
         await tester.pumpAndSettle();
         expect(page, 'patientAlerts');
         expect(find.textContaining('읽음 ·'), findsNWidgets(readCount));
