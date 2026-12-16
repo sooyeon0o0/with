@@ -143,7 +143,7 @@ class Dashboard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final stage in CareStage.values)
+                for (final stage in CareStage.flow)
                   Chip(
                     label: Text(
                       '${stage.index < c.stage.index ? '✓ ' : ''}${stage.label}',

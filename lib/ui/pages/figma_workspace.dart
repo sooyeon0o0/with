@@ -3228,7 +3228,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          for (final stage in CareStage.values.take(8))
+                          for (final stage in CareStage.flow)
                             Expanded(
                               child: Container(
                                 margin: const EdgeInsets.only(right: 5),
@@ -3536,7 +3536,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final stage in CareStage.values)
+                    for (final stage in CareStage.flow)
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(

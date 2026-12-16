@@ -54,7 +54,7 @@ void main() {
       await store.enterPreview('staff');
       await store.repository.update(
         store.cases.single,
-        stage: CareStage.moving,
+        stage: CareStage.waiting,
         shiftMinutes: 15,
       );
       await store.refresh();
@@ -147,7 +147,7 @@ void main() {
       await store.enterPreview('staff');
       await store.repository.update(
         store.cases.single,
-        stage: CareStage.waiting,
+        stage: CareStage.entered,
       );
       await store.enterPreview('patient');
       expect(store.readAlertIds.length, 4);
@@ -166,7 +166,7 @@ void main() {
       await store.enterPreview('staff');
       await store.repository.update(
         store.cases.single,
-        stage: CareStage.moving,
+        stage: CareStage.waiting,
       );
       await store.refresh();
       final alert = store.alerts.single;
