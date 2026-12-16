@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/models/care_case.dart';
 import '../../services/demo_store.dart';
+import '../common/staff_modal.dart';
+import 'figma_patient.dart' show timeRange;
 
 class Dashboard extends StatelessWidget {
   const Dashboard({super.key, required this.store});
@@ -260,51 +262,56 @@ class _EditCareDialogState extends State<EditCareDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_saving,
-    child: AlertDialog(
-      title: Text('${widget.careCase.name} · 공개 안내 승인'),
-      content: SizedBox(
-        width: 440,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('입실 예상 범위 이동 (시연용 10분 간격)'),
-              DropdownButton<int>(
-                value: _shift,
-                isExpanded: true,
-                onChanged: _saving ? null : (v) => setState(() => _shift = v!),
-                items: [
-                  for (final n in [-20, -10, 0, 10, 20, 30])
-                    DropdownMenuItem(value: n, child: Text('$n분')),
-                ],
-              ),
-              TextFormField(
-                controller: _message,
-                maxLength: 500,
-                minLines: 3,
-                maxLines: 6,
-                enabled: !_saving,
-                decoration: const InputDecoration(labelText: '환자에게 보이는 안내'),
-              ),
-              const Text('저장하면 환자 앱에 바로 반영됩니다. 내부 상세를 입력하지 마세요.'),
-              if (_error != null) Text(_error!),
-            ],
+  Widget build(BuildContext context) {
+    final c = widget.careCase;
+    final shift = Duration(minutes: _shift);
+    return StaffModal(
+      title: '예상시간 수정·지연 안내',
+      subtitle: staffSubtitle(c),
+      busy: _saving,
+      primaryLabel: _saving ? '저장 중…' : '승인하고 저장',
+      onPrimary: _save,
+      children: [
+        StaffStatRow(
+          StaffStat('현재 입실 예상', timeRange(c.expectedMin, c.expectedMax)),
+          StaffStat(
+            '저장 후 입실 예상',
+            timeRange(c.expectedMin.add(shift), c.expectedMax.add(shift)),
+            highlight: _shift != 0,
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.pop(context),
-          child: const Text('취소'),
+        const StaffLabel('입실 예상 범위 이동 · 시연용 10분 간격'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final n in [-20, -10, 0, 10, 20, 30])
+              StaffChip(
+                key: ValueKey('shift-$n'),
+                label: n == 0
+                    ? '변경 없음'
+                    : n > 0
+                    ? '+$n분'
+                    : '−${-n}분',
+                selected: _shift == n,
+                onTap: _saving ? null : () => setState(() => _shift = n),
+              ),
+          ],
         ),
-        FilledButton(
-          onPressed: _saving ? null : _save,
-          child: Text(_saving ? '저장 중…' : '승인하고 저장'),
+        StaffField(
+          label: '환자에게 보이는 안내',
+          child: TextFormField(
+            controller: _message,
+            maxLength: 500,
+            minLines: 3,
+            maxLines: 6,
+            enabled: !_saving,
+          ),
         ),
+        const StaffNotice('진단·다른 환자 정보 등 내부 상세 사유는 입력하지 마세요.', warning: true),
+        const StaffNotice('의사 승인으로 저장되며 환자 앱과 알림에 바로 반영됩니다.'),
+        if (_error != null) StaffNotice(_error!, warning: true),
       ],
-    ),
-  );
+    );
+  }
 }
