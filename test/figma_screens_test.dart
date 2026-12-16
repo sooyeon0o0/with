@@ -135,6 +135,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, '수술·입원'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('환자 안내 갱신'));
     await tester.pumpAndSettle();
     final field = find.byKey(const ValueKey('field-fasting'));

@@ -2953,7 +2953,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
         );
         final canAdvance = store.canAdvance(c.stage, caseId: c.id);
         final doctor = store.editingRole == 'doctor';
-        final tabs = ['진행·일정', '수술·입원', '처방·수액'];
+        final tabs = ['진행·일정', '수술·입원', '지연·알림', '처방·수액'];
         String? shared(String key) {
           final value = c.guidance[key]?.trim();
           return value == null || value.isEmpty ? null : value;
@@ -3009,6 +3009,78 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
             item('보호자 앱', '환자가 허용한 경우에만 표시 · 기본 비공개'),
             item('의료진 내부', '내부 메모는 환자·보호자에게 공개하지 않음'),
           ]),
+        ];
+        final caseAlerts = store.alerts
+            .where((a) => a['case_id'] == c.id)
+            .take(5)
+            .toList();
+        VoidCallback? openDelay = store.busy || !doctor
+            ? null
+            : () => showDialog<void>(
+                context: context,
+                builder: (_) => EditCareDialog(store: store, careCase: c),
+              );
+        List<Widget> delayTab() => [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  '지연·알림',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: openDelay,
+                child: const Text('예상시간 수정'),
+              ),
+              const SizedBox(width: 6),
+              OutlinedButton(onPressed: openDelay, child: const Text('지연 안내')),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            doctor
+                ? '예상시간을 옮기거나 지연 안내 문구를 승인하면 환자 앱에 알림이 가요. 내부 사유는 적지 않습니다.'
+                : '예상시간 수정과 지연 안내 승인은 담당 의사만 할 수 있어요.',
+            style: const TextStyle(color: muted, fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: section('지연 안내·공개', [
+                    item('최신 입실 예상', timeRange(c.expectedMin, c.expectedMax)),
+                    item('환자 안내', c.message),
+                    item('갱신 시각', clockTime(c.updatedAt)),
+                    Text(
+                      stageMessage(c.stage),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: section('최근 알림', [
+                    if (caseAlerts.isEmpty)
+                      const Text(
+                        '이 환자에게 보낸 알림이 아직 없어요.',
+                        style: TextStyle(color: muted, fontSize: 12),
+                      ),
+                    for (final a in caseAlerts)
+                      item(
+                        clockTime(
+                          DateTime.tryParse('${a['created_at']}') ??
+                              c.updatedAt,
+                        ),
+                        '${a['title'] ?? '변경된 내용 확인'}',
+                      ),
+                  ]),
+                ),
+              ],
+            ),
+          ),
         ];
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -3166,28 +3238,6 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                                 : () => _advance(context, c),
                             child: Text('${c.stage.next!.label} 단계로 변경'),
                           ),
-                        const SizedBox(width: 6),
-                        OutlinedButton(
-                          onPressed: store.busy || !doctor
-                              ? null
-                              : () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) =>
-                                      EditCareDialog(store: store, careCase: c),
-                                ),
-                          child: const Text('예상시간 수정'),
-                        ),
-                        const SizedBox(width: 6),
-                        OutlinedButton(
-                          onPressed: store.busy || !doctor
-                              ? null
-                              : () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) =>
-                                      EditCareDialog(store: store, careCase: c),
-                                ),
-                          child: const Text('지연 안내'),
-                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -3306,10 +3356,20 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                         ],
                       ),
                       const SizedBox(height: 12),
+                      section('수술·회진 일정', [
+                        item('수술방', c.roomLabel),
+                        item('예상 입실', timeRange(c.expectedMin, c.expectedMax)),
+                        item('예상 종료', timeRange(c.surgeryMin, c.surgeryMax)),
+                        item('회진 예상', timeRange(c.roundsMin, c.roundsMax)),
+                        link(
+                          '수술·회진 일정 변경',
+                          store.busy || !doctor
+                              ? null
+                              : () => _edit(context, c, 'schedule'),
+                        ),
+                      ]),
                     ],
-                    if (detailTab == 2)
-                      ...rxTab()
-                    else ...[
+                    if (detailTab == 1) ...[
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3317,37 +3377,15 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                             Expanded(
                               child: section('수술·입원', [
                                 item('수술방', c.roomLabel),
+                                item('진료과', c.departmentCode ?? '확인 중'),
+                                item('담당의', c.surgeonName ?? '확인 중'),
                                 item(
                                   '예상 종료',
                                   timeRange(c.surgeryMin, c.surgeryMax),
                                 ),
-                                link(
-                                  '수술·회진 일정 변경',
-                                  store.busy || !doctor
-                                      ? null
-                                      : () => _edit(context, c, 'schedule'),
-                                ),
                               ]),
                             ),
                             const SizedBox(width: 12),
-                            Expanded(
-                              child: section('선택된 처방·수액', [
-                                item('복약', medication ?? '등록된 안내 없음'),
-                                item('수액', infusion ?? '등록된 안내 없음'),
-                                link(
-                                  '처방·수액 자세히',
-                                  () => setState(() => detailTab = 2),
-                                ),
-                              ]),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
                             Expanded(
                               child: section('담당의 방문·면담', [
                                 item(
@@ -3363,33 +3401,18 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                                 ),
                               ]),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: section('지연 안내·공개', [
-                                item('환자 안내', c.message),
-                                item('갱신 시각', clockTime(c.updatedAt)),
-                                Text(
-                                  stageMessage(c.stage),
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                                link(
-                                  '예상시간 수정·지연 안내',
-                                  store.busy || !doctor
-                                      ? null
-                                      : () => showDialog<void>(
-                                          context: context,
-                                          builder: (_) => EditCareDialog(
-                                            store: store,
-                                            careCase: c,
-                                          ),
-                                        ),
-                                ),
-                              ]),
-                            ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      section('선택된 처방·수액', [
+                        item('복약', medication ?? '등록된 안내 없음'),
+                        item('수액', infusion ?? '등록된 안내 없음'),
+                        link('처방·수액 자세히', () => setState(() => detailTab = 3)),
+                      ]),
                     ],
+                    if (detailTab == 2) ...delayTab(),
+                    if (detailTab == 3) ...rxTab(),
                     const SizedBox(height: 12),
                     section('앱 공개 미리보기', [
                       Text(
@@ -3529,7 +3552,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                const Text('진행·일정     수술·입원     지연·공개     처방·수액'),
+                const Text('진행·일정     수술·입원     지연·알림     처방·수액'),
                 const SizedBox(height: 20),
                 Wrap(
                   spacing: 8,
