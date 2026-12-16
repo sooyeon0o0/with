@@ -14,7 +14,17 @@ Future<void> main() async {
       'sb_publishable_local_preview',
       authOptions: const AuthClientOptions(autoRefreshToken: false),
     );
-    runApp(DemoApp(store: DemoStore(client, 'patient', localPreview: true)));
+    // Web is the staff console; the Android app is the patient app.
+    runApp(
+      DemoApp(
+        store: DemoStore(
+          client,
+          kIsWeb ? 'staff' : 'patient',
+          localPreview: true,
+          previewRoleSwitch: false,
+        ),
+      ),
+    );
     return;
   }
   const url = String.fromEnvironment('SUPABASE_URL');
@@ -70,7 +80,15 @@ Future<void> main() async {
         data: {'demo_channel': channel},
       );
     }
-    runApp(DemoApp(store: DemoStore(Supabase.instance.client, channel)));
+    runApp(
+      DemoApp(
+        store: DemoStore(
+          Supabase.instance.client,
+          channel,
+          previewRoleSwitch: false,
+        ),
+      ),
+    );
   } catch (_) {
     runApp(
       const MaterialApp(

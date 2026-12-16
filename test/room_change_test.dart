@@ -39,7 +39,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('수술 환자 목록'));
+    await tester.tap(find.widgetWithText(TextButton, '담당 환자'));
     await tester.pumpAndSettle();
     final scroll = find
         .ancestor(
@@ -51,9 +51,11 @@ void main() {
       tester.widget<SingleChildScrollView>(scroll).scrollDirection,
       Axis.horizontal,
     );
-    await tester.drag(scroll, const Offset(-1000, 0));
+    await tester.drag(scroll, const Offset(-2400, 0));
     await tester.pumpAndSettle();
     final button = find.byKey(const ValueKey('change-room-preview-a'));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
     expect(button.hitTestable(), findsOneWidget);
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -92,6 +94,8 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final store = DemoStore(client, 'staff', localPreview: true);
       await tester.pumpWidget(DemoApp(store: store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('수술실 현황'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
       await tester.pumpAndSettle();
@@ -140,7 +144,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
       expect(find.text('입실 이후에는 수술방을 변경할 수 없습니다.'), findsOneWidget);
-      await tester.tap(find.text('수술 환자 목록'));
+      await tester.tap(find.widgetWithText(TextButton, '담당 환자'));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -183,6 +187,8 @@ void main() {
       ];
       await tester.pumpWidget(MaterialApp(home: FigmaWorkspace(store: store)));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('수술실 현황'));
+      await tester.pumpAndSettle();
       expect(find.text('1 · 가상환자 B'), findsOneWidget);
       expect(find.text('1 · 가상환자 A'), findsOneWidget);
       expect(find.text('2 · 가상환자 F'), findsOneWidget);
@@ -205,6 +211,8 @@ void main() {
           home: FigmaWorkspace(key: const ValueKey('moved'), store: store),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('수술실 현황'));
       await tester.pumpAndSettle();
       expect(find.text('1 · 가상환자 A'), findsOneWidget);
       expect(find.text('1 · 가상환자 F'), findsOneWidget);
@@ -254,6 +262,8 @@ void main() {
       final store = DemoStore(client, 'staff', localPreview: true);
       await tester.pumpWidget(DemoApp(store: store));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('수술실 현황'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('수술방 변경'));
@@ -271,7 +281,17 @@ void main() {
       await tester.pumpAndSettle();
       tester.view.physicalSize = const Size(1440, 1100);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('수술 환자 목록'));
+      await tester.tap(find.widgetWithText(TextButton, '담당 환자'));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find
+            .ancestor(
+              of: find.byType(DataTable),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+        const Offset(-1000, 0),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('change-room-preview-a')));
       await tester.pumpAndSettle();

@@ -53,7 +53,7 @@ class Dashboard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (store.localPreview) ...[
+                  if (store.localPreview && store.previewRoleSwitch) ...[
                     const Text('로컬 가상 시연 · 로그인 없이 이용 · 새로고침하면 초기화됩니다.'),
                     Wrap(
                       spacing: 8,

@@ -1,6 +1,6 @@
 -- SQL Editor / project admin only. Add ONE personally verified teammate device.
 -- Replace STAFF_DEVICE_UUID with the code shown on their clinician web screen.
--- Preserves all existing devices, patient identity, care data and versions.
+-- Links synthetic A and, when seeded, B~H. Preserves all existing devices, patient identity, care data and versions.
 begin;
 
 do $demo$
@@ -25,6 +25,14 @@ begin
       where public.profiles.role='doctor' and public.profiles.demo_staff;
   insert into public.care_assignments(case_id,staff_id)
     values(demo_case,staff_device)
+    on conflict(case_id,staff_id) do update set active=true;
+  -- Also link synthetic room-display patients B~H (seed_room_display.sql) when present,
+  -- so a newly approved clinician sees the same eight virtual patients as earlier devices.
+  insert into public.care_assignments(case_id,staff_id)
+    select c.id,staff_device from public.care_cases c
+    where c.id between '10000000-0000-0000-0000-000000000002'
+                   and '10000000-0000-0000-0000-000000000008'
+      and c.display_name like '가상환자 %'
     on conflict(case_id,staff_id) do update set active=true;
 end $demo$;
 

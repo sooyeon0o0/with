@@ -6,10 +6,14 @@ import '../repositories/care_repository.dart';
 import '../repositories/preview_care_repository.dart';
 
 class DemoStore extends ChangeNotifier {
-  DemoStore(this.client, this.channel, {this.localPreview = false})
-    : repository = localPreview
-          ? PreviewCareRepository(client)
-          : CareRepository(client) {
+  DemoStore(
+    this.client,
+    this.channel, {
+    this.localPreview = false,
+    this.previewRoleSwitch = true,
+  }) : repository = localPreview
+           ? PreviewCareRepository(client)
+           : CareRepository(client) {
     if (localPreview) {
       enterPreview(channel == 'staff' ? 'staff' : 'patient');
       return;
@@ -26,6 +30,11 @@ class DemoStore extends ChangeNotifier {
   final SupabaseClient client;
   String channel;
   final bool localPreview;
+
+  /// Local demo only: whether one screen may switch between the patient and
+  /// staff views. The shipped entry point turns this off so the web shows
+  /// only the staff screen and the Android app only the patient screen.
+  final bool previewRoleSwitch;
   String get editingRole =>
       localPreview && role == 'staff' ? 'doctor' : role ?? '';
   bool canAdvance(CareStage stage, {String? caseId}) =>

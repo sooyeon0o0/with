@@ -6,6 +6,7 @@ import '../../core/models/patient_update.dart';
 import '../../services/demo_store.dart';
 import '../common/connection_notice.dart';
 import 'patient_revision_two.dart';
+import 'patient_final_app.dart';
 
 const figmaBlue = Color(0xff00749e);
 const figmaMuted = Color(0xff5b6063);
@@ -84,6 +85,16 @@ class PatientFrame extends StatelessWidget {
       (c) => c.id == caseId,
       orElse: () => store.cases.first,
     );
+    if (PatientFinalApp.screens.contains(screen)) {
+      return PatientFinalApp(
+        key: ValueKey(c.id),
+        store: store,
+        careCase: c,
+        screen: screen,
+        navigate: navigate,
+        now: now,
+      );
+    }
     if (PatientRevisionTwo.screens.contains(screen)) {
       return PatientRevisionTwo(
         key: ValueKey(c.id),

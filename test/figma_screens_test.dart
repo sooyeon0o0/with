@@ -131,6 +131,8 @@ void main() {
     final store = DemoStore(client, 'staff', localPreview: true);
     await tester.pumpWidget(DemoApp(store: store));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('수술실 현황'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('환자 안내 갱신'));
@@ -144,7 +146,7 @@ void main() {
     expect(store.cases.single.guidance['fasting'], '가상 금식 안내가 갱신되었어요');
     await tester.tap(find.text('환자 화면'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('알림'));
+    await tester.tap(find.byTooltip('읽지 않은 알림'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('환자 안내 갱신'));
     await tester.pumpAndSettle();
@@ -192,6 +194,8 @@ void main() {
           }),
       ];
       await tester.pumpWidget(DemoApp(store: store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('수술실 현황'));
       await tester.pumpAndSettle();
       expect(find.text('8건'), findsOneWidget);
       for (var i = 0; i < 8; i++) {
