@@ -137,9 +137,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('환자 안내 갱신'));
     await tester.pumpAndSettle();
-    final field = find.byWidgetPredicate(
-      (w) => w is TextField && w.decoration?.labelText == '금식 안내',
-    );
+    final field = find.byKey(const ValueKey('field-fasting'));
     await tester.enterText(field, '가상 금식 안내가 갱신되었어요');
     await tester.tap(find.text('저장하고 환자에게 반영'));
     await tester.pumpAndSettle();
