@@ -658,6 +658,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                   width: 38,
                   height: 38,
                   radius: 4,
+                  border: Colors.transparent,
                 ),
               ),
             ),
