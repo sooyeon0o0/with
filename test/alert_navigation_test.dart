@@ -56,6 +56,7 @@ void main() {
         store.cases.single,
         stage: CareStage.waiting,
         shiftMinutes: 15,
+        message: '가상 승인 문구 · 예정대로 진행돼요',
       );
       await store.refresh();
       await store.repository.publish(store.cases.single, 'guidance', {
@@ -129,7 +130,7 @@ void main() {
         expect(store.acknowledgements, isEmpty);
         if (a['screen'] == 'patientDelay') {
           expect(
-            find.text('일정이 다소 늦어지고 있어요.\n변경이 생기면 확인된 내용으로 다시 알려드려요.'),
+            find.text('가상 승인 문구 · 예정대로 진행돼요\n변경이 생기면 확인된 내용으로 다시 알려드려요.'),
             findsOneWidget,
           );
           expect(find.text('일정 지연 안내'), findsNothing);
