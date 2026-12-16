@@ -371,26 +371,40 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
 
   Widget _brand() => _text('곁', 32, color: _blue, height: 40);
 
+  /// Where the header back arrow goes: the alert list returns home, and a
+  /// screen opened from an alert returns to the alert list.
+  String? get _backTarget => page == 'patientAlerts'
+      ? 'patient'
+      : openedAlert != null
+      ? 'patientAlerts'
+      : null;
+
+  List<Widget> _backButton() {
+    final target = _backTarget;
+    if (target == null) return const [];
+    return [
+      Semantics(
+        button: true,
+        label: target == 'patientAlerts' ? '알림 목록으로 돌아가기' : '이전 화면',
+        child: InkWell(
+          onTap: () => widget.navigate(target),
+          child: SizedBox(
+            width: 40,
+            height: 48,
+            child: Center(child: _brandArrow()),
+          ),
+        ),
+      ),
+      const SizedBox(width: 4),
+    ];
+  }
+
   /// `App Header` (v3): brand · 글씨 크기 · 알림, height 60.
   Widget _headerV3() => SizedBox(
     height: 60,
     child: Row(
       children: [
-        if (page == 'patientAlerts') ...[
-          Semantics(
-            button: true,
-            label: '이전 화면',
-            child: InkWell(
-              onTap: () => widget.navigate('patient'),
-              child: SizedBox(
-                width: 40,
-                height: 48,
-                child: Center(child: _brandArrow()),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
+        ..._backButton(),
         _brand(),
         const Spacer(),
         _fontControl(),
@@ -408,6 +422,7 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: Row(
       children: [
+        ..._backButton(),
         _brand(),
         const Spacer(),
         _fontControlV4(),
@@ -588,6 +603,7 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
     bool warning = false,
     bool blueValue = false,
     FontWeight detailWeight = FontWeight.w700,
+    Color? detailColor,
     double titleSize = 18,
     double valueSize = 24,
     double detailSize = 18,
@@ -625,11 +641,13 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
               _text(
                 detail,
                 detailSize,
-                color: warning
-                    ? _brown
-                    : blueValue
-                    ? _blue
-                    : _muted,
+                color:
+                    detailColor ??
+                    (warning
+                        ? _brown
+                        : blueValue
+                        ? _blue
+                        : _muted),
                 weight: detailWeight,
                 height: 22,
               ),
@@ -1233,14 +1251,8 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
         _card(
           '입실 예상시간 안내',
           '${_range(c.expectedMin, c.expectedMax)} 예상',
-          detail: '확정 시간은 의료진 확인 후 안내합니다.',
-        ),
-        _card(
-          '일정 지연 안내',
-          c.message,
-          detail: '변경이 생기면 확인된 내용으로 다시 알려드려요.',
-          detailWeight: FontWeight.w400,
-          warning: true,
+          detail: '일정이 다소 늦어지고 있어요.\n변경이 생기면 확인된 내용으로 다시 알려드려요.',
+          detailColor: _brown,
         ),
         _card(
           '다음 안내',
