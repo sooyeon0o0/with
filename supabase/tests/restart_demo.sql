@@ -51,7 +51,7 @@ select pg_temp.expect_count($q$select count(*) from public.patient_receipts wher
 select pg_temp.expect_count($q$select count(*) from public.care_cases where id='70000000-0000-0000-0000-000000000003' and version=1$q$,1);
 select pg_temp.expect_count($q$select count(*) from public.care_assignments where staff_id=auth.uid() and active$q$,2);
 select pg_temp.expect_error($q$select public.restart_demo('10000000-0000-0000-0000-000000000001',99)$q$,'40001');
-select pg_temp.expect_error($q$select public.update_care_case(id,99,'moving',expected_min,expected_max,patient_message) from public.care_cases where id='10000000-0000-0000-0000-000000000001'$q$,'40001');
+select pg_temp.expect_error($q$select public.update_care_case(id,99,'waiting',expected_min,expected_max,patient_message) from public.care_cases where id='10000000-0000-0000-0000-000000000001'$q$,'40001');
 select set_config('request.jwt.claim.sub','70000000-0000-0000-0000-000000000001',true);
 select pg_temp.expect_error($q$select public.acknowledge_care('10000000-0000-0000-0000-000000000001',99)$q$,'40001');
 select set_config('request.jwt.claim.sub','70000000-0000-0000-0000-000000000002',true);

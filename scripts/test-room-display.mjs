@@ -28,7 +28,7 @@ try {
     create publication supabase_realtime;`);
   for (const name of ['202610150001_demo','202610180001_patient_screens',
     '202610190001_approved_demo_devices','202610190002_restart_demo','202610200001_room_display',
-    '202610200002_change_care_room','202610210001_room_change_before_entry']) {
+    '202610200002_change_care_room','202610210001_room_change_before_entry','202612170001_remove_moving_stage']) {
     await db.exec(await sql(`supabase/migrations/${name}.sql`));
   }
   for (const name of ['security','patient_screens','approved_demo_devices','restart_demo']) {

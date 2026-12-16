@@ -12,13 +12,31 @@ enum CareStage {
 
   const CareStage(this.label);
   final String label;
+
+  /// Stages a case moves through, in order. Matches the patient app's 9-step
+  /// journey. [moving] is no longer used but stays so older rows still parse.
+  static const flow = <CareStage>[
+    preparing,
+    waiting,
+    entered,
+    anesthesia,
+    surgery,
+    recovery,
+    ward,
+    inpatient,
+    discharged,
+  ];
   bool get canChangeRoom => switch (this) {
     preparing || moving || waiting => true,
     _ => false,
   };
-  CareStage? get next => index == values.length - 1 ? null : values[index + 1];
+  CareStage? get next {
+    if (this == moving) return waiting;
+    final i = flow.indexOf(this);
+    return i == flow.length - 1 ? null : flow[i + 1];
+  }
+
   bool mayAdvance(String role) => switch (next) {
-    CareStage.moving ||
     CareStage.waiting ||
     CareStage.entered ||
     CareStage.ward ||

@@ -471,7 +471,7 @@ class PatientFrame extends StatelessWidget {
               ),
               Column(
                 children: [
-                  for (final stage in CareStage.values)
+                  for (final stage in CareStage.flow)
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 46),
                       child: IntrinsicHeight(

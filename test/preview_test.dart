@@ -22,13 +22,13 @@ void main() {
       final repo = PreviewCareRepository(client);
       final initial = (await repo.cases()).single;
       await expectLater(
-        repo.update(initial, stage: CareStage.moving),
+        repo.update(initial, stage: CareStage.waiting),
         throwsStateError,
       );
       repo.previewRole = 'nurse';
-      await repo.update(initial, stage: CareStage.moving);
+      await repo.update(initial, stage: CareStage.waiting);
       await expectLater(
-        repo.update(initial, stage: CareStage.moving),
+        repo.update(initial, stage: CareStage.waiting),
         throwsStateError,
       );
       final moved = (await repo.cases()).single;
@@ -67,13 +67,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('room-case-preview-a')));
     await tester.pumpAndSettle();
-    expect(find.text('이동 단계로 변경'), findsOneWidget);
+    expect(find.text('대기 단계로 변경'), findsOneWidget);
     expect(store.role, 'staff');
     expect(find.text('의사 화면'), findsNothing);
     expect(find.text('간호사 화면'), findsNothing);
     expect(find.text('예상시간 수정·지연 안내'), findsOneWidget);
     expect(find.text('수술·회진 일정 변경'), findsOneWidget);
-    for (final stage in CareStage.values.skip(1)) {
+    for (final stage in CareStage.flow.skip(1)) {
       final c = store.cases.single;
       expect(store.canAdvance(c.stage), isTrue);
       expect(find.text('${stage.label} 단계로 변경'), findsOneWidget);

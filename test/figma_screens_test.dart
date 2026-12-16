@@ -72,7 +72,7 @@ void main() {
       );
       await r.update(c, shiftMinutes: 10, message: '승인된 가상 지연 안내');
       expect((await r.alerts()).first['screen'], 'patientDelay');
-      for (final stage in CareStage.values.skip(1)) {
+      for (final stage in CareStage.flow.skip(1)) {
         c = (await r.cases()).single;
         r.previewRole = c.stage.mayAdvance('nurse') ? 'nurse' : 'doctor';
         await r.update(c, stage: stage);
