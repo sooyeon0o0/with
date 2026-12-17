@@ -318,16 +318,16 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
 
   DateTime _kst(DateTime value) => value.toUtc().add(const Duration(hours: 9));
 
-  String _korClock(DateTime value, {bool period = true}) {
+  /// 24-hour KST clock, e.g. 15:20 (same as the patient app).
+  String _korClock(DateTime value) {
     final t = _kst(value);
-    final hour = t.hour % 12 == 0 ? 12 : t.hour % 12;
-    final minute = t.minute == 0 ? '' : ' ${t.minute}분';
-    return '${period ? (t.hour < 12 ? '오전 ' : '오후 ') : ''}$hour시$minute';
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(t.hour)}:${two(t.minute)}';
   }
 
   String _korRange(DateTime? first, DateTime? last) {
     if (first == null || last == null) return '예상시간 재산정 중';
-    return '${_korClock(first)}~${_korClock(last)}';
+    return '${_korClock(first)}–${_korClock(last)}';
   }
 
   String _ymd(DateTime value) {
@@ -2295,7 +2295,7 @@ class _FigmaWorkspaceState extends State<FigmaWorkspace> {
                                   left: 0,
                                   top: (h - firstHour) * hourHeight + 2,
                                   child: _t(
-                                    '${h < 12 ? '오전' : '오후'} ${h % 12 == 0 ? 12 : h % 12}시',
+                                    '${h.toString().padLeft(2, '0')}:00',
                                     11,
                                     color: _ink2,
                                   ),
