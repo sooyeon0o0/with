@@ -197,6 +197,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('환자 상세'), findsOneWidget);
       expect(tester.takeException(), isNull, reason: '환자 상세');
+      // Narrow windows keep the final detail design, not the old compact one.
+      for (final tab in ['진행·일정', '수술·입원', '지연·알림', '처방·수액']) {
+        expect(find.widgetWithText(TextButton, tab), findsOneWidget);
+      }
+      expect(find.text('앱 공개 미리보기'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       store.dispose();
       client.dispose();
