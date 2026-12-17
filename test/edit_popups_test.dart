@@ -121,6 +121,8 @@ void main() {
             openerTabs[entry.key] ?? '',
           );
           if (tab.evaluate().isNotEmpty) {
+            await tester.ensureVisible(tab);
+            await tester.pumpAndSettle();
             await tester.tap(tab);
             await tester.pumpAndSettle();
           }
