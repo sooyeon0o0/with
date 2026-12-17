@@ -184,6 +184,12 @@ void main() {
         await tester.tap(find.widgetWithText(TextButton, page));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: page);
+        // Every time is 24-hour HH:mm, like the patient app.
+        expect(
+          find.textContaining(RegExp('오전|오후|\\d+시')),
+          findsNothing,
+          reason: page,
+        );
       }
       await tester.tap(find.widgetWithText(TextButton, '수술실 현황'));
       await tester.pumpAndSettle();
