@@ -117,6 +117,8 @@ void main() {
           }[a['screen']],
         );
         expect(find.text('선택한 알림'), findsOneWidget);
+        expect(find.text('아래는 현재 확인된 최신 정보입니다.'), findsNothing);
+        expect(find.textContaining(RegExp('바뀌었어요|갱신됐어요')), findsWidgets);
         expect(find.text(a['title'] as String), findsOneWidget);
         await capture(tester, 'destination-${a['screen']}');
         if (a['screen'] == 'guidance') {

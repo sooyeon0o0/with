@@ -1,3 +1,4 @@
+import '../common/alert_summary.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -550,7 +551,7 @@ class _PatientRevisionTwoState extends State<PatientRevisionTwo> {
                                 panel(
                                   '선택한 알림',
                                   openedAlert!['title'] as String,
-                                  detail: '아래는 현재 확인된 최신 정보입니다.',
+                                  detail: alertChangeSummary(openedAlert!, c),
                                 ),
                                 if ((openedAlert!['title'] as String).contains(
                                   '수술방',

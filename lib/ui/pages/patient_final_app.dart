@@ -1,3 +1,4 @@
+import '../common/alert_summary.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -151,11 +152,13 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
 
   DateTime _seoul(DateTime value) =>
       value.toUtc().add(const Duration(hours: 9));
+
+  /// 24-hour KST clock, e.g. 15:20.
   String _clock(DateTime? value) {
     if (value == null) return '시간 확인 중';
     final t = _seoul(value);
-    final minute = t.minute == 0 ? '' : ' ${t.minute}분';
-    return '${t.hour < 12 ? '오전' : '오후'} ${t.hour % 12 == 0 ? 12 : t.hour % 12}시$minute';
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(t.hour)}:${two(t.minute)}';
   }
 
   String _range(DateTime? first, DateTime? last) =>
@@ -163,14 +166,10 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
       ? '예상시간 재산정 중'
       : '${_clock(first)}–${_clock(last)}';
 
-  /// Keeps the whole range for the 84px schedule column without repeating
-  /// the same 오전/오후 prefix.
+  /// Keeps the whole range for the 84px schedule column.
   String _rangeColumn(DateTime? first, DateTime? last) {
     if (first == null || last == null) return '재산정 중';
-    final start = _clock(first);
-    final end = _clock(last);
-    final samePeriod = start.substring(0, 2) == end.substring(0, 2);
-    return '$start\n~${samePeriod ? end.substring(3) : end}';
+    return '${_clock(first)}\n~${_clock(last)}';
   }
 
   String _date(DateTime date) {
@@ -1985,7 +1984,7 @@ class _PatientFinalAppState extends State<PatientFinalApp> {
                         _card(
                           '선택한 알림',
                           openedAlert!['title'] as String? ?? '변경된 내용',
-                          detail: '아래는 현재 확인된 최신 정보입니다.',
+                          detail: alertChangeSummary(openedAlert!, c),
                         ),
                         const SizedBox(height: 20),
                       ],
